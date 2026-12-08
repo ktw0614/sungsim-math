@@ -131,6 +131,142 @@
     </header>
 
     <main class="w-full max-w-7xl px-4 py-12 flex flex-col gap-14 relative z-10">
+
+        <!-- ====================================================================== -->
+        <!-- [임시] 연구수업 · 2차 수행평가 섹션 시작 (수업 후 아래 Archive로 이동 가능) -->
+        <!-- ====================================================================== -->
+        <section class="rounded-[2rem] p-6 sm:p-8 bg-white/55 backdrop-blur-md border-2 border-pink-200/80 shadow-lg shadow-pink-100/50">
+            <div class="flex flex-col mb-7 ml-1">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="text-3xl">✨</span>
+                    <h2 class="text-2xl font-black text-slate-800 tracking-tight">[연구수업] AI 활용 기하 코딩 프로젝트</h2>
+                    <span class="bg-gradient-to-r from-pink-500 to-indigo-500 text-white text-[11px] font-black px-3 py-1 rounded-full shadow-sm tracking-wider">LIVE · 수업 나눔</span>
+                </div>
+                <p class="text-sm text-slate-500 font-medium sm:ml-10 mt-1.5">
+                    ① 탐구 기획안 작성 → ② AI 코딩 시뮬레이터 제작 → ③ 전용 갤러리 조작·확인 → ④ 탐구 성찰 보고서 작성
+                </p>
+            </div>
+
+            <!-- 6컬럼 반응형 그리드: 윗줄 3개(기획·코딩) + 아랫줄 2개(전용 갤러리·성찰 보고서) -->
+            <div class="grid grid-cols-1 md:grid-cols-6 gap-6">
+
+                <!-- STEP 1: 마스터 프롬프트 (1차시 가이드) -->
+                <a href="assessment2_1_prompt.html" target="_blank" rel="noopener noreferrer" class="md:col-span-2 block glass-card rounded-3xl p-6 group" style="border-color: #c7d2fe; background: linear-gradient(to bottom right, rgba(255,255,255,0.92), rgba(224,231,255,0.5));">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-13 h-13 w-14 h-14 shrink-0 rounded-2xl bg-indigo-50 text-indigo-500 flex items-center justify-center text-3xl font-bold group-hover:bg-indigo-500 group-hover:text-white transition-colors duration-300 shadow-sm border border-indigo-200">
+                            🤖
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-extrabold text-indigo-500 tracking-wider">STEP 1 · 1차시 가이드</div>
+                            <h3 class="text-lg font-bold text-slate-800 group-hover:text-indigo-600 transition-colors">마스터 프롬프트</h3>
+                        </div>
+                    </div>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-5 font-medium">
+                        전공 공식은 배제하고 고교 기하 수식만 추출하도록 설계된 AI 시스템 프롬프트를 원클릭 복사합니다.
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="text-xs font-bold text-indigo-700 bg-indigo-100/80 border border-indigo-200 px-3 py-1 rounded-full">📋 원클릭 복사</span>
+                        <span class="text-xs font-bold text-indigo-700 bg-indigo-100/80 border border-indigo-200 px-3 py-1 rounded-full">🎯 주제 3선 추천</span>
+                    </div>
+                </a>
+
+                <!-- STEP 2: 탐구 기획안 작성 캔버스 -->
+                <a href="assessment2_1_canvas.html" target="_blank" rel="noopener noreferrer" class="md:col-span-2 block glass-card rounded-3xl p-6 group" style="border-color: #bae6fd; background: linear-gradient(to bottom right, rgba(255,255,255,0.92), rgba(224,242,254,0.5));">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-14 h-14 shrink-0 rounded-2xl bg-sky-50 text-sky-500 flex items-center justify-center text-3xl font-bold group-hover:bg-sky-500 group-hover:text-white transition-colors duration-300 shadow-sm border border-sky-200">
+                            📝
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-extrabold text-sky-600 tracking-wider">STEP 2 · 기획 설계</div>
+                            <h3 class="text-lg font-bold text-slate-800 group-hover:text-sky-600 transition-colors">주제 탐구 기획안 캔버스</h3>
+                        </div>
+                    </div>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-5 font-medium">
+                        최종 주제명, 상세 기획 배경, 교과 연계 수식 및 3D 시뮬레이터 입출력(Input/Output)을 구조화합니다.
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="text-xs font-bold text-sky-700 bg-sky-100/80 border border-sky-200 px-3 py-1 rounded-full">📐 수식 모델링</span>
+                        <span class="text-xs font-bold text-sky-700 bg-sky-100/80 border border-sky-200 px-3 py-1 rounded-full">🖨️ A4 1장 양식</span>
+                    </div>
+                </a>
+
+                <!-- STEP 3: 코드 결합 및 제출 가이드 (2차시 가이드) -->
+                <a href="assessment2_2_prompt.html" target="_blank" rel="noopener noreferrer" class="md:col-span-2 block glass-card rounded-3xl p-6 group" style="border-color: #fde68a; background: linear-gradient(to bottom right, rgba(255,255,255,0.92), rgba(254,243,199,0.5));">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-14 h-14 shrink-0 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center text-3xl font-bold group-hover:bg-amber-500 group-hover:text-white transition-colors duration-300 shadow-sm border border-amber-200">
+                            💻
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-extrabold text-amber-600 tracking-wider">STEP 3 · AI 코딩 조립</div>
+                            <h3 class="text-lg font-bold text-slate-800 group-hover:text-amber-600 transition-colors">코드 결합 및 제출 가이드</h3>
+                        </div>
+                    </div>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-5 font-medium">
+                        Three.js·MathJax가 세팅된 HTML 뼈대 코드에 AI 코드를 결합해 브라우저에서 실행·저장합니다.
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="text-xs font-bold text-amber-700 bg-amber-100/80 border border-amber-200 px-3 py-1 rounded-full">🧩 HTML 뼈대 복사</span>
+                        <span class="text-xs font-bold text-amber-700 bg-amber-100/80 border border-amber-200 px-3 py-1 rounded-full">💾 UTF-8 저장</span>
+                    </div>
+                </a>
+
+                <!-- STEP 4: 전용 갤러리 페이지 (학생 3D 시뮬레이터 쇼케이스) -->
+                <a href="gallery.html" target="_blank" rel="noopener noreferrer" class="md:col-span-3 block glass-card rounded-3xl p-6 lg:p-7 group relative overflow-hidden" style="border: 2px solid #f472b6; background: linear-gradient(135deg, rgba(255,255,255,0.96), rgba(252,231,243,0.72), rgba(224,231,255,0.65));">
+                    <div class="flex items-center justify-between gap-4 mb-4">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 shrink-0 rounded-2xl bg-gradient-to-br from-pink-500 to-fuchsia-500 text-white flex items-center justify-center text-3xl font-bold shadow-md">
+                                🌐
+                            </div>
+                            <div>
+                                <div class="text-[11px] font-extrabold text-pink-600 tracking-wider">STEP 4 · 시뮬레이터 조작 및 확인</div>
+                                <h3 class="text-xl font-black text-slate-800 group-hover:text-pink-600 transition-colors">학생 3D 시뮬레이터 전용 갤러리</h3>
+                            </div>
+                        </div>
+                        <span class="hidden sm:inline-flex items-center px-3 py-1 rounded-full text-xs font-black bg-pink-500 text-white shadow-sm shrink-0">
+                            바로가기 →
+                        </span>
+                    </div>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-5 font-medium">
+                        학생들이 직접 기획·구현한 진로 연계 3D 기하 시뮬레이터 14종을 한곳에서 탐색하고, 슬라이더를 움직여 교과서 수식과 도형 변화를 실시간으로 확인해 보세요.
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="text-xs font-bold text-pink-700 bg-pink-100/90 border border-pink-200 px-3 py-1 rounded-full">🧊 3D 작품 14종</span>
+                        <span class="text-xs font-bold text-fuchsia-700 bg-fuchsia-100/90 border border-fuchsia-200 px-3 py-1 rounded-full">🏷️ 단원별 필터 탐색</span>
+                        <span class="text-xs font-bold text-indigo-700 bg-indigo-100/90 border border-indigo-200 px-3 py-1 rounded-full">🎤 대표 사례 시연</span>
+                    </div>
+                </a>
+
+                <!-- STEP 5: 탐구 과정 성찰 보고서 -->
+                <a href="assessment2_2_report.html" target="_blank" rel="noopener noreferrer" class="md:col-span-3 block glass-card rounded-3xl p-6 lg:p-7 group" style="border-color: #a7f3d0; background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(209,250,229,0.55));">
+                    <div class="flex items-center justify-between gap-4 mb-4">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 shrink-0 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-3xl font-bold group-hover:bg-emerald-500 group-hover:text-white transition-colors duration-300 shadow-sm border border-emerald-200">
+                                📄
+                            </div>
+                            <div>
+                                <div class="text-[11px] font-extrabold text-emerald-600 tracking-wider">STEP 5 · 탐구 성찰 정리</div>
+                                <h3 class="text-xl font-black text-slate-800 group-hover:text-emerald-600 transition-colors">탐구 과정 성찰 보고서</h3>
+                            </div>
+                        </div>
+                        <span class="hidden sm:inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 border border-emerald-200 shrink-0">
+                            웹 작성 →
+                        </span>
+                    </div>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-5 font-medium">
+                        제작 과정의 경험·핵심 프롬프트, 시뮬레이터 구현 결과, 기하학적 배운 점과 진로 인사이트를 웹에서 바로 작성하고 PDF로 저장합니다.
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="text-xs font-bold text-emerald-700 bg-emerald-100/80 border border-emerald-200 px-3 py-1 rounded-full">✍️ 웹 직접 입력</span>
+                        <span class="text-xs font-bold text-emerald-700 bg-emerald-100/80 border border-emerald-200 px-3 py-1 rounded-full">💾 자동 임시 저장</span>
+                        <span class="text-xs font-bold text-emerald-700 bg-emerald-100/80 border border-emerald-200 px-3 py-1 rounded-full">🖨️ PDF 1장 출력</span>
+                    </div>
+                </a>
+
+            </div>
+        </section>
+        <!-- ====================================================================== -->
+        <!-- [임시] 연구수업 · 2차 수행평가 섹션 끝                                   -->
+        <!-- ====================================================================== -->
         
         <!-- Ⅲ. 벡터 -->
         <section>
