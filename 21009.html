@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>기하 융합 주제 탐구 시뮬레이터</title>
+    
+    <!-- 필수 라이브러리 및 환경 세팅 (CDN, 폰트, MathJax) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<!-- ====================================================================== -->
+<!-- 🚨 [학생 코딩 영역] 기존 코드를 지우지 말고, 아래 빈칸에 AI 코드를 그대로 붙여넣으세요! 🚨 -->
+<!-- ====================================================================== -->
+
+<style>
+  :root {
+    --bg-dark: #070c18;
+    --card-bg: rgba(15, 23, 42, 0.75);
+    --border-color: rgba(0, 242, 254, 0.2);
+    --accent-cyan: #00f2fe;
+    --accent-teal: #4facfe;
+    --accent-amber: #ffb703;
+    --accent-green: #38ef7d;
+    --accent-pink: #ff4b72;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Noto Sans KR', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  body {
+    background: radial-gradient(circle at 50% 0%, #0d1b2a 0%, #070c18 70%);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .app-container {
+    width: 100%;
+    max-width: 1400px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Header */
+  .app-header {
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 20px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  }
+
+  .header-title-group h1 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, #00f2fe, #4facfe);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .header-title-group p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .badge-group {
+    display: flex;
+    gap: 8px;
+  }
+
+  .badge {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    border: 1px solid rgba(0, 242, 254, 0.3);
+    background: rgba(0, 242, 254, 0.1);
+    color: var(--accent-cyan);
+  }
+
+  .badge.teal {
+    border-color: rgba(79, 172, 254, 0.3);
+    background: rgba(79, 172, 254, 0.1);
+    color: var(--accent-teal);
+  }
+
+  /* Main Grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 1024px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Glass Card Common */
+  .glass-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* 3D Canvas Area */
+  .canvas-container-box {
+    position: relative;
+    width: 100%;
+    height: 540px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: rgba(7, 12, 24, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  /* [수정] 리사이즈 시 캔버스가 컨테이너 크기를 고정·팽창시키지 않도록 절대 배치 */
+  .canvas-container-box canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+  }
+
+  .canvas-overlay-tag {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 2;
+    background: rgba(15, 23, 42, 0.85);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 0.8rem;
+    color: var(--text-main);
+    pointer-events: none;
+    line-height: 1.5;
+  }
+
+  .canvas-overlay-tag span {
+    color: var(--accent-cyan);
+    font-weight: 600;
+  }
+
+  /* Right Control & Dashboard */
+  .section-header {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--accent-cyan);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 8px;
+  }
+
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .slider-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .slider-label-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+  }
+
+  .slider-label-row span.name {
+    color: var(--text-muted);
+  }
+
+  .slider-label-row span.val {
+    color: var(--accent-cyan);
+    font-weight: 600;
+    font-family: monospace;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.1);
+    outline: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent-cyan);
+    cursor: pointer;
+    box-shadow: 0 0 10px var(--accent-cyan);
+    transition: transform 0.1s ease;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+  }
+
+  /* Dashboard Metrics Grid */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .metric-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .metric-card.highlight {
+    border-color: rgba(0, 242, 254, 0.3);
+    background: rgba(0, 242, 254, 0.04);
+  }
+
+  .metric-title {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .metric-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-main);
+    font-family: monospace;
+  }
+
+  .metric-value.cyan { color: var(--accent-cyan); }
+  .metric-value.amber { color: var(--accent-amber); }
+  .metric-value.green { color: var(--accent-green); }
+  .metric-value.pink { color: var(--accent-pink); }
+
+  .metric-desc {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+  }
+
+  .status-badge-box {
+    grid-column: span 2;
+    background: rgba(0, 242, 254, 0.06);
+    border: 1px solid rgba(0, 242, 254, 0.2);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .status-badge-title {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .status-badge-val {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--accent-green);
+  }
+
+  /* Footer Section */
+  .app-footer {
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 20px 28px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  }
+
+  .footer-header {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--accent-cyan);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .formula-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  @media (max-width: 768px) {
+    .formula-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .formula-item {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 10px;
+    padding: 14px;
+    line-height: 1.5;
+  }
+
+  .formula-item h4 {
+    font-size: 0.82rem;
+    color: var(--accent-teal);
+    margin-bottom: 6px;
+  }
+
+  .formula-item p {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .formula-math {
+    margin-top: 8px;
+    font-size: 0.85rem;
+    color: var(--text-main);
+  }
+</style>
+
+<div class="app-container">
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-title-group">
+      <h1>🔬 반도체 방열 에폭시(EMC) 구형 충전재 3D 시뮬레이터</h1>
+      <p>반도체 패키징 충전재 입자의 공간좌표(구의 방정식)와 xy-평면 접촉 및 정사영 수치 해석</p>
+    </div>
+    <div class="badge-group">
+      <span class="badge">2022 개정 기하 연계</span>
+      <span class="badge teal">반도체공학 세특</span>
+    </div>
+  </header>
+
+  <!-- Main Grid -->
+  <main class="main-grid">
+    <!-- 3D Canvas Box -->
+    <div class="glass-card">
+      <div class="section-header">
+        🌐 3D 공간좌표계 시각화 (EMC 패키징 내부)
+      </div>
+      <div class="canvas-container-box" id="canvas-container">
+        <div class="canvas-overlay-tag">
+          <div>🔵 <span>구형 충전재(Sphere Filler)</span>: (x - x₀)² + (y - y₀)² + (z - z₀)² = R²</div>
+          <div>🟦 <span>xy-평면 기판(Substrate)</span>: 기준 평면 z = 0</div>
+          <div>🔴 <span>수선의 발 H(x₀, y₀, 0)</span>: 최단 거리 d = |z₀|</div>
+          <div>🟡 <span>접촉 단면 원(Cross Circle)</span>: z = 0 대입, S_cross = π(R² - z₀²)</div>
+          <div>🟢 <span>기판 정사영 영역(Projection)</span>: S' = S cosθ = π R² cosθ</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Controls & Dashboard -->
+    <div class="glass-card">
+      <div class="section-header">
+        ⚙️ 기하학적 파라미터 조작 (Input)
+      </div>
+
+      <div class="control-group">
+        <!-- Slider X0 -->
+        <div class="slider-item">
+          <div class="slider-label-row">
+            <span class="name">충전재 X 좌표 ($x_0$)</span>
+            <span class="val" id="val-x0">0.0</span>
+          </div>
+          <input type="range" id="slider-x0" min="-2.0" max="2.0" step="0.1" value="0.0">
+        </div>
+
+        <!-- Slider Y0 -->
+        <div class="slider-item">
+          <div class="slider-label-row">
+            <span class="name">충전재 Y 좌표 ($y_0$)</span>
+            <span class="val" id="val-y0">0.0</span>
+          </div>
+          <input type="range" id="slider-y0" min="-2.0" max="2.0" step="0.1" value="0.0">
+        </div>
+
+        <!-- Slider Z0 -->
+        <div class="slider-item">
+          <div class="slider-label-row">
+            <span class="name">충전재 Z 좌표 ($z_0$)</span>
+            <span class="val" id="val-z0">1.0</span>
+          </div>
+          <input type="range" id="slider-z0" min="0.0" max="3.0" step="0.1" value="1.0">
+        </div>
+
+        <!-- Slider R -->
+        <div class="slider-item">
+          <div class="slider-label-row">
+            <span class="name">충전재 반지름 ($R$)</span>
+            <span class="val" id="val-r">1.5</span>
+          </div>
+          <input type="range" id="slider-r" min="0.5" max="2.5" step="0.1" value="1.5">
+        </div>
+
+        <!-- Slider Theta -->
+        <div class="slider-item">
+          <div class="slider-label-row">
+            <span class="name">기판 이면각 ($\theta$)</span>
+            <span class="val" id="val-theta">20°</span>
+          </div>
+          <input type="range" id="slider-theta" min="0" max="60" step="1" value="20">
+        </div>
+      </div>
+
+      <div class="section-header" style="margin-top: 10px;">
+        📊 수학적 연산 대시보드 (Output)
+      </div>
+
+      <div class="metrics-grid">
+        <!-- Metric 1: Center Distance d -->
+        <div class="metric-card highlight">
+          <span class="metric-title">중심-평면 최단거리 ($d$)</span>
+          <span class="metric-value pink" id="out-d">1.00</span>
+          <span class="metric-desc">$d = |z_0|$ (수선의 발 H 거리)</span>
+        </div>
+
+        <!-- Metric 2: Radius Comparison -->
+        <div class="metric-card">
+          <span class="metric-title">반지름 비교 ($R$ vs $d$)</span>
+          <span class="metric-value cyan" id="out-compare">R &gt; d</span>
+          <span class="metric-desc">교차 단면 유무 판별</span>
+        </div>
+
+        <!-- Metric 3: Cross Circle Area -->
+        <div class="metric-card">
+          <span class="metric-title">단면 원 넓이 ($S_{\text{cross}}$)</span>
+          <span class="metric-value amber" id="out-scross">3.93</span>
+          <span class="metric-desc">$S_{\text{cross}} = \pi(R^2 - z_0^2)$</span>
+        </div>
+
+        <!-- Metric 4: Orthogonal Projection Area -->
+        <div class="metric-card highlight">
+          <span class="metric-title">기판 정사영 넓이 ($S'$)</span>
+          <span class="metric-value green" id="out-sproj">6.64</span>
+          <span class="metric-desc">$S' = S \cos\theta = \pi R^2 \cos\theta$</span>
+        </div>
+
+        <!-- Status Badge Box -->
+        <div class="status-badge-box">
+          <span class="status-badge-title">패키징 수지 접촉 상태</span>
+          <span class="status-badge-val" id="out-status">🟢 단면 원 형성 (에폭시 수지 방열 접촉)</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer Textbook Principles -->
+  <footer class="app-footer">
+    <div class="footer-header">
+      📐 고등학교 기하 교과서 수식 원리 (2022 개정 교육과정 연계)
+    </div>
+    <div class="formula-grid">
+      <div class="formula-item">
+        <h4>1. 공간좌표와 구의 방정식</h4>
+        <p>좌표공간에서 중심이 $(x_0, y_0, z_0)$이고 반지름이 $R$인 구형 충전재의 방정식은 다음과 같습니다.</p>
+        <div class="formula-math">$(x - x_0)^2 + (y - y_0)^2 + (z - z_0)^2 = R^2$</div>
+      </div>
+
+      <div class="formula-item">
+        <h4>2. 수선의 발과 단면 원의 방정식</h4>
+        <p>구의 중심에서 $xy$-평면($z=0$)에 내린 수선의 발까지의 거리는 $d = |z_0|$이며, $z=0$ 대입 시 피타고라스 정리로 단면 원 넓이가 유도됩니다.</p>
+        <div class="formula-math">$r' = \sqrt{R^2 - z_0^2}, \quad S_{\text{cross}} = \pi (R^2 - z_0^2)$</div>
+      </div>
+
+      <div class="formula-item">
+        <h4>3. 정사영의 넓이 공식</h4>
+        <p>구의 최대 단면적 $S = \pi R^2$이 기판 평면과 이면각 $\theta$를 이룰 때, 기판 위로 투영된 정사영의 넓이 $S'$은 교과서 정사영 공식에 따릅니다.</p>
+        <div class="formula-math">$S' = S \cos\theta = \pi R^2 \cos\theta$</div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function() {
+  // DOM Elements
+  const container = document.getElementById('canvas-container');
+  if (!container) return;
+
+  const sliderX0 = document.getElementById('slider-x0');
+  const sliderY0 = document.getElementById('slider-y0');
+  const sliderZ0 = document.getElementById('slider-z0');
+  const sliderR = document.getElementById('slider-r');
+  const sliderTheta = document.getElementById('slider-theta');
+
+  const valX0 = document.getElementById('val-x0');
+  const valY0 = document.getElementById('val-y0');
+  const valZ0 = document.getElementById('val-z0');
+  const valR = document.getElementById('val-r');
+  const valTheta = document.getElementById('val-theta');
+
+  const outD = document.getElementById('out-d');
+  const outCompare = document.getElementById('out-compare');
+  const outScross = document.getElementById('out-scross');
+  const outSproj = document.getElementById('out-sproj');
+  const outStatus = document.getElementById('out-status');
+
+  // Scene setup (초기 크기 0 방어)
+  const initW = container.clientWidth || 640;
+  const initH = container.clientHeight || 540;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, initW / initH, 0.1, 1000);
+  camera.position.set(6, 6, 8);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setSize(initW, initH);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  container.appendChild(renderer.domElement);
+
+  // Controls
+  let controls;
+  if (typeof THREE.OrbitControls !== 'undefined') {
+    controls = new THREE.OrbitControls(camera, renderer.domElement);
+  } else if (typeof OrbitControls !== 'undefined') {
+    controls = new OrbitControls(camera, renderer.domElement);
+  }
+  if (controls) {
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+  }
+
+  // Lights
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+  scene.add(ambientLight);
+
+  const dirLight1 = new THREE.DirectionalLight(0x00f2fe, 0.8);
+  dirLight1.position.set(5, 10, 7);
+  scene.add(dirLight1);
+
+  const dirLight2 = new THREE.DirectionalLight(0xffb703, 0.5);
+  dirLight2.position.set(-5, -5, -5);
+  scene.add(dirLight2);
+
+  // Grid & Axes
+  const gridHelper = new THREE.GridHelper(10, 20, 0x00f2fe, 0x1e2942);
+  gridHelper.position.y = 0;
+  scene.add(gridHelper);
+
+  const axesHelper = new THREE.AxesHelper(3);
+  scene.add(axesHelper);
+
+  // THREE Objects Declarations for Recycling
+  let sphereMesh, sphereWireframe, centerDot, footDot;
+  let substratePlane;
+  let distanceLine;
+  let crossSectionRing, crossSectionDisc;
+  let projLineCircle;
+
+  /**
+   * 3D 구형 충전재, 기판 평면, 수선의 발, 단면 원 및 정사영 객체 초기화
+   */
+  function initObjects() {
+    // 1. Sphere Filler
+    // [수정] depthWrite: false 적용으로 반투명 구 내부의 중심점·수선·단면 원이 가려지지 않도록 교정
+    const sphereGeo = new THREE.SphereGeometry(1, 48, 48);
+    const sphereMat = new THREE.MeshStandardMaterial({
+      color: 0x00f2fe,
+      transparent: true,
+      opacity: 0.45,
+      roughness: 0.2,
+      metalness: 0.3,
+      depthWrite: false
+    });
+    sphereMesh = new THREE.Mesh(sphereGeo, sphereMat);
+    scene.add(sphereMesh);
+
+    const wireMat = new THREE.MeshBasicMaterial({
+      color: 0x00f2fe,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.18,
+      depthWrite: false
+    });
+    sphereWireframe = new THREE.Mesh(sphereGeo, wireMat);
+    scene.add(sphereWireframe);
+
+    // 2. Sphere Center Dot C(x0, y0, z0)
+    centerDot = new THREE.Mesh(
+      new THREE.SphereGeometry(0.06, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0xff4b72 })
+    );
+    scene.add(centerDot);
+
+    // 3. Foot of Perpendicular Dot H(x0, y0, 0)
+    footDot = new THREE.Mesh(
+      new THREE.SphereGeometry(0.06, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0xff4b72 })
+    );
+    scene.add(footDot);
+
+    // 4. Substrate Plane (xy-plane z=0 visualization)
+    // [수정] gridHelper(y=0)와의 Z-fighting 방지를 위해 depthWrite: false 및 미세 오프셋 적용
+    const planeGeo = new THREE.PlaneGeometry(8, 8, 16, 16);
+    const planeMat = new THREE.MeshStandardMaterial({
+      color: 0x4facfe,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.25,
+      roughness: 0.1,
+      metalness: 0.5,
+      depthWrite: false
+    });
+    substratePlane = new THREE.Mesh(planeGeo, planeMat);
+    substratePlane.rotation.x = -Math.PI / 2;
+    substratePlane.position.y = -0.005;
+    scene.add(substratePlane);
+
+    // 5. Distance Line (Center -> Foot H)
+    const lineGeo = new THREE.BufferGeometry();
+    const lineMat = new THREE.LineBasicMaterial({ color: 0xff4b72, linewidth: 2 });
+    distanceLine = new THREE.Line(lineGeo, lineMat);
+    // [수정] 동적 선분 좌표 갱신 시 시점 회전 중 사라지지 않도록 frustumCulled 비활성화
+    distanceLine.frustumCulled = false;
+    scene.add(distanceLine);
+
+    // 6. Cross Section Ring & Disc
+    const ringGeo = new THREE.RingGeometry(0.97, 1.03, 64);
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0xffb703, side: THREE.DoubleSide });
+    crossSectionRing = new THREE.Mesh(ringGeo, ringMat);
+    crossSectionRing.rotation.x = -Math.PI / 2;
+    scene.add(crossSectionRing);
+
+    const discGeo = new THREE.CircleGeometry(1, 64);
+    const discMat = new THREE.MeshBasicMaterial({
+      color: 0xffb703,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.4,
+      depthWrite: false
+    });
+    crossSectionDisc = new THREE.Mesh(discGeo, discMat);
+    crossSectionDisc.rotation.x = -Math.PI / 2;
+    scene.add(crossSectionDisc);
+
+    // 7. Orthogonal Projection Circle
+    const projPoints = [];
+    const segments = 64;
+    for (let i = 0; i < segments; i++) {
+      const thetaVal = (i / segments) * Math.PI * 2;
+      projPoints.push(new THREE.Vector3(Math.cos(thetaVal), 0.01, Math.sin(thetaVal)));
+    }
+    const projLineGeo = new THREE.BufferGeometry().setFromPoints(projPoints);
+    const projLineMat = new THREE.LineBasicMaterial({ color: 0x38ef7d, linewidth: 2 });
+    projLineCircle = new THREE.LineLoop(projLineGeo, projLineMat);
+    projLineCircle.frustumCulled = false;
+    scene.add(projLineCircle);
+  }
+
+  /**
+   * 슬라이더 입력값에 따른 구형 충전재, 접촉 단면 원, 정사영 및 대시보드 수치 갱신
+   */
+  function updateGeometry() {
+    const x0 = parseFloat(sliderX0.value);
+    const y0 = parseFloat(sliderY0.value);
+    const z0 = parseFloat(sliderZ0.value);
+    const R = parseFloat(sliderR.value);
+    const thetaDeg = parseFloat(sliderTheta.value);
+    const theta = (thetaDeg * Math.PI) / 180;
+
+    // Update Label UI
+    valX0.textContent = x0.toFixed(1);
+    valY0.textContent = y0.toFixed(1);
+    valZ0.textContent = z0.toFixed(1);
+    valR.textContent = R.toFixed(1);
+    valTheta.textContent = thetaDeg + '°';
+
+    // Three.js Coordinate mapping: Math (X, Y, Z_height) -> Three.js (X, Z_height, Y)
+    const posX = x0;
+    const posY = z0;
+    const posZ = y0;
+
+    // Update Sphere Transforms (와이어프레임 Z-fighting 방지를 위해 1.003배 미세 확장)
+    sphereMesh.position.set(posX, posY, posZ);
+    sphereMesh.scale.set(R, R, R);
+
+    sphereWireframe.position.set(posX, posY, posZ);
+    sphereWireframe.scale.set(R * 1.003, R * 1.003, R * 1.003);
+
+    centerDot.position.set(posX, posY, posZ);
+
+    // Distance d = |z0| from center to xy-plane (z=0)
+    const d = Math.abs(z0);
+    const footX = posX;
+    const footY = 0;
+    const footZ = posZ;
+
+    footDot.position.set(footX, footY, footZ);
+
+    // Update Distance Line safely with setFromPoints
+    distanceLine.geometry.setFromPoints([
+      new THREE.Vector3(posX, posY, posZ),
+      new THREE.Vector3(footX, footY, footZ)
+    ]);
+    distanceLine.geometry.computeBoundingSphere();
+
+    // Cross section calculation (z=0 substitution into sphere equation)
+    if (d < R) {
+      const rCross = Math.sqrt(R * R - z0 * z0);
+      const sCross = Math.PI * (R * R - z0 * z0);
+
+      crossSectionRing.visible = true;
+      crossSectionDisc.visible = true;
+
+      crossSectionRing.position.set(footX, 0.008, footZ);
+      crossSectionRing.scale.set(rCross, rCross, 1);
+
+      crossSectionDisc.position.set(footX, 0.004, footZ);
+      crossSectionDisc.scale.set(rCross, rCross, 1);
+
+      outScross.textContent = sCross.toFixed(2);
+      outCompare.textContent = 'R > d (교차)';
+      outStatus.textContent = '🟢 단면 원 형성 (에폭시 수지 방열 접촉)';
+      outStatus.style.color = 'var(--accent-green)';
+    } else {
+      crossSectionRing.visible = false;
+      crossSectionDisc.visible = false;
+
+      outScross.textContent = '0.00';
+      outCompare.textContent = 'R ≤ d (이격)';
+      outStatus.textContent = '🟡 이격 상태 (독립 구형 충전재)';
+      outStatus.style.color = 'var(--accent-amber)';
+    }
+
+    // Orthogonal Projection Circle calculation: S' = S * cos(theta) = pi * R^2 * cos(theta)
+    const projScaleX = R;
+    const projScaleZ = R * Math.cos(theta);
+
+    projLineCircle.position.set(posX, 0.012, posZ);
+    projLineCircle.scale.set(projScaleX, 1, projScaleZ);
+
+    // Math Outputs
+    outD.textContent = d.toFixed(2);
+    const sProj = Math.PI * R * R * Math.cos(theta);
+    outSproj.textContent = sProj.toFixed(2);
+  }
+
+  /**
+   * 캔버스 크기 변경 시 비율 및 해상도 안전 갱신
+   */
+  function handleResize() {
+    if (!container || !renderer || !camera) return;
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+    if (w <= 0 || h <= 0) return;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  }
+
+  // Window & Container Resize
+  window.addEventListener('resize', handleResize);
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(handleResize);
+    ro.observe(container);
+  }
+
+  // Slider Event Listeners
+  [sliderX0, sliderY0, sliderZ0, sliderR, sliderTheta].forEach(slider => {
+    slider.addEventListener('input', updateGeometry);
+  });
+
+  // Animation Loop
+  function animate() {
+    requestAnimationFrame(animate);
+    if (controls) controls.update();
+    renderer.render(scene, camera);
+  }
+
+  // Initialization
+  initObjects();
+  updateGeometry();
+  animate();
+})();
+</script>
+
+</body>
+</html>

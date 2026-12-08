@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>기하 융합 주제 탐구 시뮬레이터</title>
+    
+    <!-- 필수 라이브러리 및 환경 세팅 (CDN, 폰트, MathJax) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<!-- ====================================================================== -->
+<!-- 🚨 [학생 코딩 영역] 기존 코드를 지우지 말고, 아래 빈칸에 AI 코드를 그대로 붙여넣으세요! 🚨 -->
+<!-- ====================================================================== -->
+
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Noto Sans KR', 'Pretendard', -apple-system, sans-serif;
+  }
+  body {
+    background: linear-gradient(135deg, #0a0e1a 0%, #121829 50%, #1a233a 100%);
+    color: #e2e8f0;
+    min-height: 100vh;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .header {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 20px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  }
+  .header-title h1 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, #00f2fe 0%, #4facfe 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+  }
+  .header-title p {
+    font-size: 0.85rem;
+    color: #94a3b8;
+    margin-top: 4px;
+  }
+  .badge {
+    background: rgba(0, 242, 254, 0.1);
+    border: 1px solid rgba(0, 242, 254, 0.3);
+    color: #00f2fe;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 20px;
+    flex: 1;
+  }
+  @media (max-width: 968px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .canvas-card {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+    min-height: 520px;
+  }
+  #canvas-container {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+  .canvas-overlay {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    pointer-events: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    z-index: 10;
+  }
+  .legend-item {
+    background: rgba(15, 23, 42, 0.75);
+    backdrop-filter: blur(8px);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .legend-color {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  .controls-card {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .card-section-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #f1f5f9;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+  }
+  .slider-label {
+    color: #cbd5e1;
+  }
+  .slider-value {
+    color: #00f2fe;
+    font-weight: 600;
+    font-family: monospace;
+  }
+  input[type=range] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+    outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #00f2fe;
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(0, 242, 254, 0.5);
+    transition: transform 0.1s;
+  }
+  input[type=range]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+  }
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .dash-item {
+    background: rgba(15, 23, 42, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .dash-item.full {
+    grid-column: span 2;
+  }
+  .dash-label {
+    font-size: 0.75rem;
+    color: #94a3b8;
+  }
+  .dash-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #ffb703;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .footer-card {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 20px 28px;
+  }
+  .footer-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #38bdf8;
+    margin-bottom: 12px;
+  }
+  .formula-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    font-size: 0.85rem;
+    color: #cbd5e1;
+  }
+  .formula-item {
+    background: rgba(15, 23, 42, 0.4);
+    padding: 12px 16px;
+    border-radius: 10px;
+    border-left: 3px solid #00f2fe;
+  }
+</style>
+
+<div class="header">
+  <div class="header-title">
+    <h1>밀폐 반응 용기 단면 분석을 위한 타원체와 정사영 넓이 시뮬레이터</h1>
+    <p>3D 타원체 절단 단면과 바닥 정사영 넓이(S' = S cos θ) 변화 관측</p>
+  </div>
+  <div class="badge">화학공학 × 고교 기하 (2022 개정)</div>
+</div>
+
+<div class="main-grid">
+  <div class="canvas-card">
+    <div class="canvas-overlay">
+      <div class="legend-item">
+        <div class="legend-color" style="background: #00f2fe;"></div>
+        <span>반응 용기 타원체 (Ellipsoid)</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color" style="background: #39ff14;"></div>
+        <span>절단 단면 타원 (Area S)</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color" style="background: #ffb703;"></div>
+        <span>바닥 정사영 넓이 (Area S')</span>
+      </div>
+    </div>
+    <div id="canvas-container"></div>
+  </div>
+
+  <div class="controls-card">
+    <div class="card-section-title">기하학적 조작 변수 (Input)</div>
+
+    <div class="slider-group">
+      <div class="slider-header">
+        <span class="slider-label">타원체 수평 반지름 (a)</span>
+        <span class="slider-value" id="val-a">2.5</span>
+      </div>
+      <input type="range" id="input-a" min="1.0" max="4.0" step="0.1" value="2.5">
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-header">
+        <span class="slider-label">타원체 높이 반지름 (b)</span>
+        <span class="slider-value" id="val-b">1.8</span>
+      </div>
+      <input type="range" id="input-b" min="1.0" max="4.0" step="0.1" value="1.8">
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-header">
+        <span class="slider-label">절단 평면 경사각 (θ)</span>
+        <span class="slider-value" id="val-theta">30°</span>
+      </div>
+      <input type="range" id="input-theta" min="0" max="85" step="1" value="30">
+    </div>
+
+    <div class="card-section-title">수학적 연산 대시보드 (Output)</div>
+
+    <div class="dashboard-grid">
+      <div class="dash-item">
+        <span class="dash-label">주 단면 이심률 (e)</span>
+        <span class="dash-value" id="dash-e">0.694</span>
+      </div>
+      <div class="dash-item">
+        <span class="dash-label">이면각 코사인 (cos θ)</span>
+        <span class="dash-value" id="dash-cos">0.866</span>
+      </div>
+      <div class="dash-item">
+        <span class="dash-label">3D 절단 단면 넓이 (S)</span>
+        <span class="dash-value" id="dash-s">16.32 unit²</span>
+      </div>
+      <div class="dash-item">
+        <span class="dash-label">바닥 정사영 넓이 (S')</span>
+        <span class="dash-value" id="dash-sprime">14.13 unit²</span>
+      </div>
+      <div class="dash-item full">
+        <span class="dash-label">정사영 투영 보존율 (S' / S)</span>
+        <span class="dash-value" id="dash-ratio" style="color: #00f2fe;">86.6%</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- [수정] HTML 본문 내 잘못된 이중 백슬래시(\\( \\))를 표준 MathJax 구분자(\( \))로 교정 -->
+<div class="footer-card">
+  <div class="footer-title">📘 고등학교 기하 교과서 수식 원리 탐구</div>
+  <div class="formula-list">
+    <div class="formula-item">
+      <strong>1. 타원체의 공간방정식</strong><br>
+      수평 반지름 \(a\), 높이 반지름 \(b\)인 회전타원체: \(\frac{x^2}{a^2} + \frac{y^2}{b^2} + \frac{z^2}{a^2} = 1\)
+    </div>
+    <div class="formula-item">
+      <strong>2. 절단 단면 반경 및 넓이 (S)</strong><br>
+      기울기 \(\theta\) 절단면의 유효 반지름: \(r(\theta) = \frac{ab}{\sqrt{b^2 \cos^2\theta + a^2 \sin^2\theta}}\)<br>
+      절단 단면의 넓이: \(S = \pi a r(\theta)\)
+    </div>
+    <div class="formula-item">
+      <strong>3. 정사영 정리 (Orthogonal Projection)</strong><br>
+      절단 평면과 기준 평면이 이루는 이면각이 \(\theta\)일 때 정사영 넓이:<br>
+      \(S' = S \cos\theta\)
+    </div>
+  </div>
+</div>
+
+<script>
+  let container, scene, camera, renderer, controls;
+  let ellipsoidMesh, ellipsoidWire, cuttingPlane, sectionLine, projLine, guideGroup;
+  let isInitialized = false;
+
+  const sliderA = document.getElementById('input-a');
+  const sliderB = document.getElementById('input-b');
+  const sliderTheta = document.getElementById('input-theta');
+
+  const valA = document.getElementById('val-a');
+  const valB = document.getElementById('val-b');
+  const valTheta = document.getElementById('val-theta');
+
+  const dashE = document.getElementById('dash-e');
+  const dashCos = document.getElementById('dash-cos');
+  const dashS = document.getElementById('dash-s');
+  const dashSPrime = document.getElementById('dash-sprime');
+  const dashRatio = document.getElementById('dash-ratio');
+
+  const NUM_SAMPLES = 64;
+  const NUM_GUIDES = 8;
+  // [수정] 최대 높이 반지름(b = 4.0)에서도 타원체가 바닥 정사영 평면을 관통하지 않도록 조정
+  const BASE_Y = -4.2;
+
+  /**
+   * 3D 씬, 카메라, 렌더러 및 컨트롤 초기화 (중복 초기화 방지 가드 포함)
+   */
+  function init() {
+    if (isInitialized) return;
+    isInitialized = true;
+
+    container = document.getElementById('canvas-container');
+    if (!container) return;
+
+    const width = container.clientWidth || 800;
+    const height = container.clientHeight || 520;
+
+    scene = new THREE.Scene();
+
+    camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+    camera.position.set(7, 5, 8);
+
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    const OrbitControlsConstructor = THREE.OrbitControls || window.OrbitControls;
+    if (OrbitControlsConstructor) {
+      controls = new OrbitControlsConstructor(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.05;
+    }
+
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+    scene.add(ambientLight);
+
+    const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.8);
+    dirLight1.position.set(10, 15, 10);
+    scene.add(dirLight1);
+
+    const dirLight2 = new THREE.DirectionalLight(0x00f2fe, 0.4);
+    dirLight2.position.set(-10, -10, -10);
+    scene.add(dirLight2);
+
+    const gridHelper = new THREE.GridHelper(12, 12, 0x334155, 0x1e293b);
+    gridHelper.position.y = BASE_Y;
+    scene.add(gridHelper);
+
+    initObjects();
+    updateGeometry();
+
+    window.addEventListener('resize', onWindowResize);
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(onWindowResize);
+      ro.observe(container);
+    }
+
+    animate();
+  }
+
+  /**
+   * 회전타원체, 절단 평면, 절단 단면선, 바닥 정사영선 및 수직 투영선 생성
+   */
+  function initObjects() {
+    const sphereGeo = new THREE.SphereGeometry(1, 48, 32);
+    const sphereMat = new THREE.MeshPhongMaterial({
+      color: 0x00f2fe,
+      transparent: true,
+      opacity: 0.22,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    ellipsoidMesh = new THREE.Mesh(sphereGeo, sphereMat);
+    scene.add(ellipsoidMesh);
+
+    const wireGeo = new THREE.WireframeGeometry(new THREE.SphereGeometry(1, 24, 16));
+    const wireMat = new THREE.LineBasicMaterial({
+      color: 0x4facfe,
+      transparent: true,
+      opacity: 0.18
+    });
+    ellipsoidWire = new THREE.LineSegments(wireGeo, wireMat);
+    scene.add(ellipsoidWire);
+
+    const planeGeo = new THREE.PlaneGeometry(10, 10);
+    const planeMat = new THREE.MeshBasicMaterial({
+      color: 0xffb703,
+      transparent: true,
+      opacity: 0.12,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    cuttingPlane = new THREE.Mesh(planeGeo, planeMat);
+    cuttingPlane.rotation.x = -Math.PI / 2;
+    scene.add(cuttingPlane);
+
+    const secGeo = new THREE.BufferGeometry();
+    const secMat = new THREE.LineBasicMaterial({ color: 0x39ff14, linewidth: 3 });
+    sectionLine = new THREE.Line(secGeo, secMat);
+    // [수정] 동적 선분 좌표 갱신 시 시점 회전 중 사라지지 않도록 frustumCulled 비활성화
+    sectionLine.frustumCulled = false;
+    scene.add(sectionLine);
+
+    const projGeo = new THREE.BufferGeometry();
+    const projMat = new THREE.LineBasicMaterial({ color: 0xffb703, linewidth: 2 });
+    projLine = new THREE.Line(projGeo, projMat);
+    projLine.frustumCulled = false;
+    scene.add(projLine);
+
+    guideGroup = new THREE.Group();
+    for (let i = 0; i < NUM_GUIDES; i++) {
+      const gGeo = new THREE.BufferGeometry();
+      const gMat = new THREE.LineBasicMaterial({
+        color: 0x94a3b8,
+        transparent: true,
+        opacity: 0.4
+      });
+      const gLine = new THREE.Line(gGeo, gMat);
+      gLine.frustumCulled = false;
+      guideGroup.add(gLine);
+    }
+    scene.add(guideGroup);
+  }
+
+  /**
+   * 슬라이더 입력값에 따른 타원체 단면, 정사영 및 대시보드 수치 갱신
+   */
+  function updateGeometry() {
+    const a = parseFloat(sliderA.value);
+    const b = parseFloat(sliderB.value);
+    const deg = parseFloat(sliderTheta.value);
+    const rad = (deg * Math.PI) / 180;
+
+    valA.textContent = a.toFixed(1);
+    valB.textContent = b.toFixed(1);
+    valTheta.textContent = deg + '°';
+
+    ellipsoidMesh.scale.set(a, b, a);
+    ellipsoidWire.scale.set(a, b, a);
+
+    cuttingPlane.rotation.set(-Math.PI / 2, 0, rad, 'ZXY');
+
+    const cosR = Math.cos(rad);
+    const sinR = Math.sin(rad);
+    const denom = b * b * cosR * cosR + a * a * sinR * sinR;
+    const rTheta = (a * b) / Math.sqrt(denom);
+
+    const sectionPts = [];
+    const projPts = [];
+
+    for (let i = 0; i <= NUM_SAMPLES; i++) {
+      const t = (i / NUM_SAMPLES) * Math.PI * 2;
+      const x = rTheta * Math.cos(t) * cosR;
+      const y = rTheta * Math.cos(t) * sinR;
+      const z = a * Math.sin(t);
+
+      sectionPts.push(new THREE.Vector3(x, y, z));
+      projPts.push(new THREE.Vector3(x, BASE_Y, z));
+    }
+
+    sectionLine.geometry.setFromPoints(sectionPts);
+    sectionLine.geometry.computeBoundingSphere();
+
+    projLine.geometry.setFromPoints(projPts);
+    projLine.geometry.computeBoundingSphere();
+
+    const step = Math.floor(NUM_SAMPLES / NUM_GUIDES);
+    for (let k = 0; k < NUM_GUIDES; k++) {
+      const idx = k * step;
+      const guideLine = guideGroup.children[k];
+      if (guideLine) {
+        guideLine.geometry.setFromPoints([sectionPts[idx], projPts[idx]]);
+        guideLine.geometry.computeBoundingSphere();
+      }
+    }
+
+    const c = Math.sqrt(Math.abs(a * a - b * b));
+    const e = c / Math.max(a, b);
+    const areaS = Math.PI * a * rTheta;
+    const areaSPrime = areaS * cosR;
+    const ratioPct = cosR * 100;
+
+    dashE.textContent = e.toFixed(3);
+    dashCos.textContent = cosR.toFixed(3);
+    dashS.textContent = areaS.toFixed(2) + ' unit²';
+    dashSPrime.textContent = areaSPrime.toFixed(2) + ' unit²';
+    dashRatio.textContent = ratioPct.toFixed(1) + '%';
+  }
+
+  function onWindowResize() {
+    if (!container || !renderer || !camera) return;
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    if (width <= 0 || height <= 0) return;
+
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height);
+  }
+
+  function animate() {
+    requestAnimationFrame(animate);
+    if (controls) controls.update();
+    renderer.render(scene, camera);
+  }
+
+  sliderA.addEventListener('input', updateGeometry);
+  sliderB.addEventListener('input', updateGeometry);
+  sliderTheta.addEventListener('input', updateGeometry);
+
+  // [수정] 단일 초기화 보장 (중복 캔버스 생성 방지)
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+</script>
+
+</body>
+</html>

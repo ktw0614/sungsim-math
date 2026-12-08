@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>기하 융합 주제 탐구 시뮬레이터</title>
+    
+    <!-- 필수 라이브러리 및 환경 세팅 (CDN, 폰트, MathJax) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<!-- ====================================================================== -->
+<!-- 🚨 [학생 코딩 영역] 기존 코드를 지우지 말고, 아래 빈칸에 AI 코드를 그대로 붙여넣으세요! 🚨 -->
+<!-- ====================================================================== -->
+
+<style>
+  :root {
+    --bg-dark: #090d16;
+    --card-bg: rgba(15, 23, 42, 0.75);
+    --card-border: rgba(255, 255, 255, 0.12);
+    --cyan-accent: #06b6d4;
+    --teal-accent: #14b8a6;
+    --amber-accent: #f59e0b;
+    --emerald-accent: #10b981;
+    --rose-accent: #f43f5e;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Noto Sans KR', 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-dark);
+    background-image: 
+      radial-gradient(at 10% 10%, rgba(6, 182, 212, 0.12) 0px, transparent 50%),
+      radial-gradient(at 90% 90%, rgba(245, 158, 11, 0.1) 0px, transparent 50%);
+    color: var(--text-main);
+    padding: 24px;
+    min-height: 100vh;
+  }
+
+  .app-container {
+    max-width: 1440px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Header */
+  .app-header {
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 20px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
+  }
+
+  .header-title-group h1 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #38bdf8 0%, #06b6d4 50%, #f59e0b 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.02em;
+  }
+
+  .header-title-group p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .badge-group {
+    display: flex;
+    gap: 10px;
+  }
+
+  .badge {
+    padding: 6px 14px;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+
+  .badge-cyan {
+    background: rgba(6, 182, 212, 0.15);
+    color: #22d3ee;
+    border: 1px solid rgba(6, 182, 212, 0.3);
+  }
+
+  .badge-amber {
+    background: rgba(245, 158, 11, 0.15);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+  }
+
+  /* Main Grid Layout */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 20px;
+  }
+
+  @media (max-width: 1024px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Glassmorphism Card Base */
+  .glass-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
+  }
+
+  /* 3D Canvas Area */
+  .canvas-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 580px;
+    overflow: hidden;
+  }
+
+  .canvas-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .canvas-header h2 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .canvas-header h2::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--cyan-accent);
+    box-shadow: 0 0 10px var(--cyan-accent);
+  }
+
+  #canvas-container {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    min-height: 500px;
+    border-radius: 12px;
+    background: radial-gradient(circle at center, #0f172a 0%, #070a12 100%);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* [수정] 리사이즈 시 캔버스가 컨테이너 크기를 고정·팽창시키지 않도록 절대 배치 */
+  #canvas-container canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+  }
+
+  .canvas-overlay-legend {
+    position: absolute;
+    bottom: 36px;
+    left: 36px;
+    z-index: 2;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 12px 16px;
+    border-radius: 10px;
+    backdrop-filter: blur(8px);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.78rem;
+    pointer-events: none;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .legend-color {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  /* Control Panel & Dashboard */
+  .panel-card {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .section-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-main);
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Control Sliders */
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .slider-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .slider-label-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .slider-value {
+    color: var(--cyan-accent);
+    font-weight: 600;
+    font-family: monospace;
+  }
+
+  .slider-amber .slider-value {
+    color: var(--amber-accent);
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: #1e293b;
+    outline: none;
+    transition: background 0.2s;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--cyan-accent);
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(6, 182, 212, 0.5);
+    transition: transform 0.1s;
+  }
+
+  .slider-amber input[type="range"]::-webkit-slider-thumb {
+    background: var(--amber-accent);
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+  }
+
+  /* Dashboard Metric Grid */
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .metric-box {
+    background: rgba(30, 41, 59, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .metric-box-full {
+    grid-column: span 2;
+  }
+
+  .metric-label {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+
+  .metric-value {
+    font-size: 0.95rem;
+    font-weight: 700;
+    font-family: monospace;
+    color: var(--text-main);
+  }
+
+  .metric-highlight {
+    color: var(--cyan-accent);
+  }
+
+  /* Binding Status Card */
+  .status-box {
+    background: rgba(15, 23, 42, 0.8);
+    border-radius: 10px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .status-badge {
+    align-self: flex-start;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .status-optimal {
+    background: rgba(16, 185, 129, 0.2);
+    color: var(--emerald-accent);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+  }
+
+  .status-partial {
+    background: rgba(245, 158, 11, 0.2);
+    color: var(--amber-accent);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+  }
+
+  .status-none {
+    background: rgba(244, 63, 94, 0.2);
+    color: var(--rose-accent);
+    border: 1px solid rgba(244, 63, 94, 0.4);
+  }
+
+  .status-desc {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  /* Footer Math Explanation */
+  .math-footer {
+    line-height: 1.6;
+  }
+
+  .math-footer h3 {
+    font-size: 1rem;
+    color: var(--cyan-accent);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .math-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .math-card {
+    background: rgba(30, 41, 59, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 14px;
+    border-radius: 10px;
+  }
+
+  .math-card h4 {
+    color: var(--text-main);
+    font-size: 0.88rem;
+    margin-bottom: 6px;
+  }
+</style>
+
+<div class="app-container">
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-title-group">
+      <h1>공간벡터 내적 기반 약물-수용체 정합 3D 시뮬레이터</h1>
+      <p>신약개발(Ligand-Receptor Docking) 과정의 유효 접근 방향과 입체 장애(Steric Fit) 기하학적 분석</p>
+    </div>
+    <div class="badge-group">
+      <span class="badge badge-cyan">고교 기하 교과 연계</span>
+      <span class="badge badge-amber">신약개발 × 공간벡터</span>
+    </div>
+  </header>
+
+  <!-- Main Content Grid -->
+  <main class="main-grid">
+    <!-- Left 3D Viewport -->
+    <section class="glass-card canvas-card">
+      <div class="canvas-header">
+        <h2>3D 공간벡터 및 수용체 결합 포켓 캔버스</h2>
+        <span style="font-size: 0.75rem; color: var(--text-muted);">마우스 드래그: 회전 | 휠: 확대/축소</span>
+      </div>
+      <div id="canvas-container"></div>
+      <div class="canvas-overlay-legend">
+        <div class="legend-item">
+          <div class="legend-color" style="background: #06b6d4;"></div>
+          <span>수용체 결합면 법선벡터 $\vec{u}$ (Receptor Normal)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color" style="background: #f59e0b;"></div>
+          <span>약물 접근 방향벡터 $\vec{v}$ (Drug Approach)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color" style="background: #10b981;"></div>
+          <span>두 벡터의 사잇각 $\theta$ (Orientation Angle)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Controls & Dashboard -->
+    <section class="panel-card">
+      <!-- Input Controls -->
+      <div class="glass-card">
+        <div class="section-title">
+          <span>기하학적 조작 변수 (Input Sliders)</span>
+        </div>
+        <div class="control-group">
+          <!-- Receptor Normal Pitch -->
+          <div class="slider-item">
+            <div class="slider-label-row">
+              <span>수용체 법선 경사각 ($\theta_u$)</span>
+              <span class="slider-value" id="val_u_theta">0°</span>
+            </div>
+            <input type="range" id="u_theta" min="0" max="90" value="0" step="1">
+          </div>
+
+          <!-- Receptor Normal Yaw -->
+          <div class="slider-item">
+            <div class="slider-label-row">
+              <span>수용체 법선 방위각 ($\phi_u$)</span>
+              <span class="slider-value" id="val_u_theta_phi">0°</span>
+            </div>
+            <input type="range" id="u_phi" min="0" max="360" value="0" step="1">
+          </div>
+
+          <!-- Drug Approach Pitch -->
+          <div class="slider-item slider-amber">
+            <div class="slider-label-row">
+              <span>약물 접근 경사각 ($\theta_v$)</span>
+              <span class="slider-value" id="val_v_theta">35°</span>
+            </div>
+            <input type="range" id="v_theta" min="0" max="180" value="35" step="1">
+          </div>
+
+          <!-- Drug Approach Yaw -->
+          <div class="slider-item slider-amber">
+            <div class="slider-label-row">
+              <span>약물 접근 방위각 ($\phi_v$)</span>
+              <span class="slider-value" id="val_v_phi">45°</span>
+            </div>
+            <input type="range" id="v_phi" min="0" max="360" value="45" step="1">
+          </div>
+
+          <!-- Drug Vector Length -->
+          <div class="slider-item slider-amber">
+            <div class="slider-label-row">
+              <span>약물 접근 거리 ($|\vec{v}|$)</span>
+              <span class="slider-value" id="val_v_len">4.5</span>
+            </div>
+            <input type="range" id="v_len" min="2" max="7" value="4.5" step="0.1">
+          </div>
+        </div>
+      </div>
+
+      <!-- Real-time Dashboard -->
+      <div class="glass-card">
+        <div class="section-title">
+          <span>수학적 실시간 결괏값 (Dashboard Output)</span>
+        </div>
+        <div class="dashboard-grid">
+          <div class="metric-box">
+            <span class="metric-label">법선 성분 $\vec{u}$</span>
+            <span class="metric-value metric-highlight" id="out_u_vec">(0.00, 4.00, 0.00)</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">약물 성분 $\vec{v}$</span>
+            <span class="metric-value" style="color: var(--amber-accent);" id="out_v_vec">(1.83, 3.69, 1.83)</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">법선 크기 $|\vec{u}|$</span>
+            <span class="metric-value" id="out_mag_u">4.00</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">약물 크기 $|\vec{v}|$</span>
+            <span class="metric-value" id="out_mag_v">4.50</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">공간벡터 내적 $\vec{u} \cdot \vec{v}$</span>
+            <span class="metric-value metric-highlight" id="out_dot">14.745</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">코사인 값 $\cos\theta$</span>
+            <span class="metric-value" id="out_cos">0.819</span>
+          </div>
+          <div class="metric-box metric-box-full">
+            <span class="metric-label">두 벡터 사잇각 $\theta$</span>
+            <span class="metric-value" style="color: var(--emerald-accent); font-size: 1.15rem;" id="out_angle">35.0° (0.611 rad)</span>
+          </div>
+        </div>
+
+        <!-- Binding Status -->
+        <div class="status-box" style="margin-top: 14px;">
+          <span class="metric-label">약물-수용체 입체 결합 적합도 평가</span>
+          <div class="status-badge status-partial" id="out_status_badge">부분 입체 결합 (Partial Fit)</div>
+          <p class="status-desc" id="out_status_desc">사잇각이 30°~60° 사이로 기울어져 약물의 결합 친화도가 일부 감소합니다.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Math Explanation Footer -->
+  <footer class="glass-card math-footer">
+    <h3>📖 교과서 수학 원리 해설: 공간벡터의 내적과 신약개발 약물 정합</h3>
+    <div class="math-grid">
+      <div class="math-card">
+        <h4>1. 공간벡터의 성분 표현 및 크기</h4>
+        <p>3차원 공간좌표에서 수용체 결합면의 법선벡터 $\vec{u} = (u_1, u_2, u_3)$와 약물 접근 위치벡터 $\vec{v} = (v_1, v_2, v_3)$의 크기는 다음과 같이 원점으로부터의 거리 수식으로 정의됩니다:</p>
+        <p style="margin-top: 4px; font-weight: 600; color: var(--text-main);">$|\vec{u}| = \sqrt{u_1^2 + u_2^2 + u_3^2}, \quad |\vec{v}| = \sqrt{v_1^2 + v_2^2 + v_3^2}$</p>
+      </div>
+      <div class="math-card">
+        <h4>2. 공간벡터의 내적 수식</h4>
+        <p>두 공간벡터 $\vec{u}$와 $\vec{v}$가 이루는 사잇각을 $\theta$ ($0 \le \theta \le \pi$)라 할 때, 공간벡터의 내적은 각 성분의 곱의 합이자 기하학적 크기와 코사인 값의 곱입니다:</p>
+        <p style="margin-top: 4px; font-weight: 600; color: var(--text-main); font-family: monospace;">$\vec{u} \cdot \vec{v} = u_1 v_1 + u_2 v_2 + u_3 v_3 = |\vec{u}||\vec{v}|\cos\theta$</p>
+      </div>
+      <div class="math-card">
+        <h4>3. 두 벡터가 이루는 사잇각 ($\theta$) 및 입체 적합성</h4>
+        <p>신약개발에서 약물이 수용체의 활성 부위(Active Site)에 수직으로 유효 접근하는 각도를 계산하기 위해 내적 수식을 변형하여 사잇각 $\theta$를 도출합니다:</p>
+        <p style="margin-top: 4px; font-weight: 600; color: var(--emerald-accent);">$\cos\theta = \frac{\vec{u} \cdot \vec{v}}{|\vec{u}||\vec{v}|} = \frac{u_1 v_1 + u_2 v_2 + u_3 v_3}{\sqrt{u_1^2 + u_2^2 + u_3^2}\sqrt{v_1^2 + v_2^2 + v_3^2}}$</p>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function() {
+  const container = document.getElementById('canvas-container');
+  if (!container) return;
+
+  // Scene Setup
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x070a12);
+
+  // Camera Setup (초기 크기 0 방어)
+  const initW = container.clientWidth || 600;
+  const initH = container.clientHeight || 500;
+  const camera = new THREE.PerspectiveCamera(45, initW / initH, 0.1, 1000);
+  camera.position.set(9, 7, 11);
+
+  // Renderer Setup
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setSize(initW, initH);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  container.appendChild(renderer.domElement);
+
+  // OrbitControls (Safe Initialization)
+  let controls;
+  if (typeof THREE.OrbitControls !== 'undefined') {
+    controls = new THREE.OrbitControls(camera, renderer.domElement);
+  } else if (typeof OrbitControls !== 'undefined') {
+    controls = new OrbitControls(camera, renderer.domElement);
+  }
+  if (controls) {
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+  }
+
+  // Lighting
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+  scene.add(ambientLight);
+
+  const dirLight1 = new THREE.DirectionalLight(0x38bdf8, 0.8);
+  dirLight1.position.set(10, 15, 10);
+  scene.add(dirLight1);
+
+  const dirLight2 = new THREE.DirectionalLight(0xf59e0b, 0.5);
+  dirLight2.position.set(-10, -10, -10);
+  scene.add(dirLight2);
+
+  // Grid & Axes Helper
+  const gridHelper = new THREE.GridHelper(16, 16, 0x1e293b, 0x0f172a);
+  gridHelper.position.y = 0;
+  scene.add(gridHelper);
+
+  // Reusable Objects Container
+  let receptorPlane, arrowU, arrowV, drugGroup, angleArcLine;
+
+  /**
+   * 3D 수용체 원판, 벡터 화살표, 약물 분자, 사잇각 호 객체 초기화
+   */
+  function initObjects() {
+    // 1. Receptor Active Site Disc Plane
+    // [수정] depthWrite: false 적용으로 반투명 원판 뒤의 각도 호 및 약물 벡터가 가려지지 않도록 보정
+    const planeGeo = new THREE.CylinderGeometry(2.5, 2.5, 0.06, 32);
+    const planeMat = new THREE.MeshPhongMaterial({
+      color: 0x06b6d4,
+      transparent: true,
+      opacity: 0.35,
+      side: THREE.DoubleSide,
+      shininess: 90,
+      depthWrite: false
+    });
+    receptorPlane = new THREE.Mesh(planeGeo, planeMat);
+    scene.add(receptorPlane);
+
+    // Decorative Ring
+    const ringGeo = new THREE.RingGeometry(2.45, 2.55, 32);
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee, side: THREE.DoubleSide });
+    const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+    ringMesh.rotation.x = Math.PI / 2;
+    receptorPlane.add(ringMesh);
+
+    // 2. Vector Arrows
+    // Arrow U (Receptor Normal) - Cyan
+    arrowU = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 0), 4, 0x06b6d4, 0.6, 0.3);
+    scene.add(arrowU);
+
+    // Arrow V (Drug Approach) - Amber
+    arrowV = new THREE.ArrowHelper(new THREE.Vector3(1, 1, 0).normalize(), new THREE.Vector3(0, 0, 0), 4, 0xf59e0b, 0.6, 0.3);
+    scene.add(arrowV);
+
+    // 3. Drug Molecule Model
+    drugGroup = new THREE.Group();
+    
+    // Core ligand sphere
+    const coreMat = new THREE.MeshStandardMaterial({
+      color: 0xf59e0b,
+      roughness: 0.2,
+      metalness: 0.4,
+      emissive: 0xd97706,
+      emissiveIntensity: 0.2
+    });
+    const coreMesh = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 16), coreMat);
+    drugGroup.add(coreMesh);
+
+    // Sub-atoms (functional groups)
+    const subMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3 });
+    const subPositions = [
+      [0.6, 0.25, 0], [-0.6, -0.25, 0], [0, 0.6, 0.25], [0, -0.6, -0.25]
+    ];
+    subPositions.forEach(pos => {
+      const subMesh = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), subMat);
+      subMesh.position.set(...pos);
+      drugGroup.add(subMesh);
+
+      // Bond lines (reusable geometry)
+      const bondGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(...pos)
+      ]);
+      const bondLine = new THREE.Line(bondGeo, new THREE.LineBasicMaterial({ color: 0x64748b, linewidth: 2 }));
+      drugGroup.add(bondLine);
+    });
+    scene.add(drugGroup);
+
+    // 4. Angle Arc Line (동적 선분 사라짐 방지)
+    const arcGeo = new THREE.BufferGeometry();
+    const arcMat = new THREE.LineBasicMaterial({ color: 0x10b981, linewidth: 3 });
+    angleArcLine = new THREE.Line(arcGeo, arcMat);
+    angleArcLine.frustumCulled = false;
+    scene.add(angleArcLine);
+  }
+
+  initObjects();
+
+  // Slider Elements
+  const inputUTheta = document.getElementById('u_theta');
+  const inputUPhi = document.getElementById('u_phi');
+
+  const inputVTheta = document.getElementById('v_theta');
+  const inputVPhi = document.getElementById('v_phi');
+  const inputVLen = document.getElementById('v_len');
+
+  // Value Displays
+  const valUTheta = document.getElementById('val_u_theta');
+  const valUPhi = document.getElementById('val_u_theta_phi');
+
+  const valVTheta = document.getElementById('val_v_theta');
+  const valVPhi = document.getElementById('val_v_phi');
+  const valVLen = document.getElementById('val_v_len');
+
+  // Output Dashboard Elements
+  const outUVec = document.getElementById('out_u_vec');
+  const outVVec = document.getElementById('out_v_vec');
+  const outMagU = document.getElementById('out_mag_u');
+  const outMagV = document.getElementById('out_mag_v');
+  const outDot = document.getElementById('out_dot');
+  const outCos = document.getElementById('out_cos');
+  const outAngle = document.getElementById('out_angle');
+  const outStatusBadge = document.getElementById('out_status_badge');
+  const outStatusDesc = document.getElementById('out_status_desc');
+
+  /**
+   * 슬라이더 입력값에 따른 벡터, 사잇각 호, 대시보드 수치 실시간 갱신
+   */
+  function updateGeometry() {
+    const lenU = 4.0; // Fixed Receptor Vector Length
+
+    const uThetaRad = (parseFloat(inputUTheta.value) * Math.PI) / 180;
+    const uPhiRad = (parseFloat(inputUPhi.value) * Math.PI) / 180;
+
+    const vThetaRad = (parseFloat(inputVTheta.value) * Math.PI) / 180;
+    const vPhiRad = (parseFloat(inputVPhi.value) * Math.PI) / 180;
+    const lenV = parseFloat(inputVLen.value);
+
+    // Update Slider Value Text
+    valUTheta.textContent = inputUTheta.value + '°';
+    valUPhi.textContent = inputUPhi.value + '°';
+
+    valVTheta.textContent = inputVTheta.value + '°';
+    valVPhi.textContent = inputVPhi.value + '°';
+    valVLen.textContent = lenV.toFixed(1);
+
+    // Spherical to Cartesian Conversion (Y-Up System)
+    const u_x = lenU * Math.sin(uThetaRad) * Math.cos(uPhiRad);
+    const u_y = lenU * Math.cos(uThetaRad);
+    const u_z = lenU * Math.sin(uThetaRad) * Math.sin(uPhiRad);
+
+    const v_x = lenV * Math.sin(vThetaRad) * Math.cos(vPhiRad);
+    const v_y = lenV * Math.cos(vThetaRad);
+    const v_z = lenV * Math.sin(vThetaRad) * Math.sin(vPhiRad);
+
+    const vecU = new THREE.Vector3(u_x, u_y, u_z);
+    const vecV = new THREE.Vector3(v_x, v_y, v_z);
+
+    const dirU = vecU.clone().normalize();
+    const dirV = vecV.clone().normalize();
+
+    // Vector Math Calculation
+    const dotProduct = u_x * v_x + u_y * v_y + u_z * v_z;
+    const magU = vecU.length();
+    const magV = vecV.length();
+
+    let cosTheta = dotProduct / (magU * magV);
+    cosTheta = Math.max(-1.0, Math.min(1.0, cosTheta)); // Domain clamp
+
+    const thetaRad = Math.acos(cosTheta);
+    const thetaDeg = (thetaRad * 180) / Math.PI;
+
+    // 1. Update Arrow Helpers
+    arrowU.setDirection(dirU);
+    arrowU.setLength(lenU, lenU * 0.15, lenU * 0.08);
+
+    arrowV.setDirection(dirV);
+    arrowV.setLength(lenV, lenV * 0.15, lenV * 0.08);
+
+    // 2. Update Receptor Plane Orientation
+    receptorPlane.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dirU);
+
+    // 3. Update Drug Position
+    drugGroup.position.copy(vecV);
+
+    // 4. Update Arc Line
+    // [수정] lerp().normalize()는 180° 부근에서 영벡터로 찌그러지므로, 회전축 기반 정밀 원호(applyAxisAngle)로 교정
+    const arcSegments = 32;
+    const arcRadius = Math.min(lenU, lenV) * 0.45;
+    if (thetaRad < 0.005) {
+      angleArcLine.visible = false;
+    } else {
+      angleArcLine.visible = true;
+      const rotAxis = new THREE.Vector3().crossVectors(dirU, dirV);
+      if (rotAxis.lengthSq() < 1e-6) {
+        // 두 벡터가 180° 반평행일 때 수직 회전축 안전 생성
+        const refAxis = Math.abs(dirU.x) < 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 0, 1);
+        rotAxis.crossVectors(dirU, refAxis);
+      }
+      rotAxis.normalize();
+
+      const arcPoints = [];
+      for (let i = 0; i <= arcSegments; i++) {
+        const t = i / arcSegments;
+        const pt = dirU.clone().applyAxisAngle(rotAxis, thetaRad * t).multiplyScalar(arcRadius);
+        arcPoints.push(pt);
+      }
+      angleArcLine.geometry.setFromPoints(arcPoints);
+      angleArcLine.geometry.computeBoundingSphere();
+    }
+
+    // 5. Update Dashboard DOM Elements (No MathJax Typeset Calls!)
+    outUVec.textContent = `(${u_x.toFixed(2)}, ${u_y.toFixed(2)}, ${u_z.toFixed(2)})`;
+    outVVec.textContent = `(${v_x.toFixed(2)}, ${v_y.toFixed(2)}, ${v_z.toFixed(2)})`;
+    outMagU.textContent = magU.toFixed(2);
+    outMagV.textContent = magV.toFixed(2);
+    outDot.textContent = dotProduct.toFixed(3);
+    outCos.textContent = cosTheta.toFixed(3);
+    outAngle.textContent = `${thetaDeg.toFixed(1)}° (${thetaRad.toFixed(3)} rad)`;
+
+    // Binding Evaluation Status
+    if (thetaDeg <= 30) {
+      outStatusBadge.textContent = '최적 입체 결합 (Optimal Fit)';
+      outStatusBadge.className = 'status-badge status-optimal';
+      outStatusDesc.textContent = '약물과 수용체 법선의 사잇각이 30° 이하로 정렬되어 높은 결합 친화성과 유효 반응성을 나타냅니다.';
+    } else if (thetaDeg <= 60) {
+      outStatusBadge.textContent = '부분 입체 결합 (Partial Fit)';
+      outStatusBadge.className = 'status-badge status-partial';
+      outStatusDesc.textContent = '사잇각이 30°~60° 사이로 기울어져 결합 친화도가 감소하고 가역적 결합을 보입니다.';
+    } else {
+      outStatusBadge.textContent = '결합 불가 (Non-Binding)';
+      outStatusBadge.className = 'status-badge status-none';
+      outStatusDesc.textContent = '사잇각이 60°를 초과하여 입체 장애(Steric Hindrance)로 인해 유효 결합이 형성되지 않습니다.';
+    }
+  }
+
+  // Attach Input Listeners
+  [inputUTheta, inputUPhi, inputVTheta, inputVPhi, inputVLen].forEach(el => {
+    if (el) el.addEventListener('input', updateGeometry);
+  });
+
+  // Initial Calculation
+  updateGeometry();
+
+  /**
+   * 캔버스 크기 변경 시 비율 및 해상도 안전 갱신
+   */
+  function handleResize() {
+    if (!container || !renderer || !camera) return;
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+    if (w <= 0 || h <= 0) return;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  }
+
+  window.addEventListener('resize', handleResize);
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(handleResize);
+    ro.observe(container);
+  }
+
+  // Animation Loop
+  function animate() {
+    requestAnimationFrame(animate);
+    if (controls) controls.update();
+    if (drugGroup) drugGroup.rotation.y += 0.008;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>기하 융합 주제 탐구 시뮬레이터</title>
+    
+    <!-- 필수 라이브러리 및 환경 세팅 (CDN, 폰트, MathJax) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<!-- ====================================================================== -->
+<!-- 🚨 [학생 코딩 영역] 기존 코드를 지우지 말고, 아래 빈칸에 AI 코드를 그대로 붙여넣으세요! 🚨 -->
+<!-- ====================================================================== -->
+
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body, html {
+    width: 100%;
+    height: 100%;
+    font-family: 'Noto Sans KR', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(135deg, #070b19 0%, #0f172a 50%, #0a0f1d 100%);
+    color: #f1f5f9;
+    overflow-x: hidden;
+  }
+  .app-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  /* Header UI */
+  .header {
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 18px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
+  }
+  .header-title-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .header-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, #00f2fe 0%, #4facfe 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .badge {
+    background: rgba(0, 242, 254, 0.12);
+    color: #00f2fe;
+    border: 1px solid rgba(0, 242, 254, 0.3);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  /* Main Grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 20px;
+  }
+  @media (max-width: 992px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  /* Canvas Section */
+  .canvas-card {
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+    min-height: 540px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
+  }
+  /* [수정] 리사이즈 시 캔버스가 컨테이너 크기를 고정·팽창시키지 않도록 절대 배치 */
+  #webgl-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .canvas-overlay {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 2;
+    pointer-events: none;
+    background: rgba(0, 0, 0, 0.45);
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 0.82rem;
+    color: #94a3b8;
+    line-height: 1.4;
+  }
+  .canvas-overlay span {
+    color: #00f2fe;
+    font-weight: 600;
+  }
+  /* Sidebar */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .card {
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
+  }
+  .card-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title::before {
+    content: '';
+    display: inline-block;
+    width: 4px;
+    height: 16px;
+    background: #00f2fe;
+    border-radius: 2px;
+  }
+  /* Selector Buttons */
+  .type-selector {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .btn-type {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #94a3b8;
+    padding: 10px 6px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+  }
+  .btn-type:hover {
+    background: rgba(0, 242, 254, 0.1);
+    color: #00f2fe;
+    border-color: rgba(0, 242, 254, 0.3);
+  }
+  .btn-type.active {
+    background: linear-gradient(135deg, rgba(0, 242, 254, 0.2), rgba(0, 210, 255, 0.3));
+    color: #00f2fe;
+    border-color: #00f2fe;
+    box-shadow: 0 0 12px rgba(0, 242, 254, 0.3);
+  }
+  /* Sliders */
+  .control-group {
+    margin-bottom: 16px;
+  }
+  .label-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: #cbd5e1;
+    margin-bottom: 6px;
+  }
+  .val-highlight {
+    color: #00f2fe;
+    font-weight: 700;
+    font-family: monospace;
+  }
+  input[type="range"] {
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+    outline: none;
+    -webkit-appearance: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #00f2fe;
+    cursor: pointer;
+    box-shadow: 0 0 10px #00f2fe;
+    transition: transform 0.1s ease;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+  }
+  /* Dashboard Metrics */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .metric-card {
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 12px;
+    border-radius: 10px;
+  }
+  .metric-card.full-width {
+    grid-column: span 2;
+  }
+  .metric-label {
+    font-size: 0.75rem;
+    color: #94a3b8;
+    margin-bottom: 4px;
+  }
+  .metric-value {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #f8fafc;
+    font-family: monospace;
+  }
+  .metric-value.cyan { color: #00f2fe; }
+  .metric-value.amber { color: #fbbf24; }
+  .metric-value.teal { color: #14b8a6; }
+  /* Footer */
+  .footer-card {
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 20px 24px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
+  }
+  .math-principle-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-top: 12px;
+  }
+  .math-box {
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: #cbd5e1;
+  }
+  .math-box h4 {
+    color: #00f2fe;
+    font-size: 0.95rem;
+    margin-bottom: 8px;
+  }
+</style>
+
+<div class="app-container">
+  <!-- Header -->
+  <header class="header">
+    <div class="header-title-group">
+      <h1 class="header-title">결정 격자 구조 3D 공간좌표 분석기</h1>
+      <span class="badge">신소재공학 × 기하 교과 연계</span>
+    </div>
+  </header>
+
+  <!-- Main Content Grid -->
+  <div class="main-grid">
+    <!-- Left 3D Viewport -->
+    <div class="canvas-card" id="canvas-card">
+      <div class="canvas-overlay">
+        <div>마우스 드래그: <span>3D 회전</span> | 스크롤: <span>확대/축소</span></div>
+        <div>황색 점선: <span>최단 인접 원자 중심 거리 (d)</span></div>
+      </div>
+      <canvas id="webgl-canvas"></canvas>
+    </div>
+
+    <!-- Right Controls & Dashboard -->
+    <div class="sidebar">
+      <!-- Input Controls Card -->
+      <div class="card">
+        <h2 class="card-title">기하학적 변수 조작 (Input)</h2>
+        
+        <div class="control-group">
+          <div class="label-row">
+            <span>결정 격자 유형 (Lattice Type)</span>
+          </div>
+          <div class="type-selector">
+            <button class="btn-type" id="btn-sc">단순입방(SC)</button>
+            <button class="btn-type active" id="btn-bcc">체심입방(BCC)</button>
+            <button class="btn-type" id="btn-fcc">면심입방(FCC)</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="label-row">
+            <span>격자 변의 길이 ($L$)</span>
+            <span class="val-highlight" id="val-L">4.0 Å</span>
+          </div>
+          <input type="range" id="slider-L" min="2.5" max="6.0" step="0.1" value="4.0">
+        </div>
+
+        <div class="control-group">
+          <div class="label-row">
+            <span>원자 구 반지름 ($r$)</span>
+            <span class="val-highlight" id="val-R">1.00 Å</span>
+          </div>
+          <input type="range" id="slider-r" min="0.4" max="2.2" step="0.05" value="1.00">
+        </div>
+      </div>
+
+      <!-- Output Dashboard Card -->
+      <div class="card">
+        <h2 class="card-title">수학적 연산 대시보드 (Output)</h2>
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-label">최단 인접 거리 ($d$)</div>
+            <div class="metric-value amber" id="out-d">3.464 Å</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">공간 충진 비율 (APF)</div>
+            <div class="metric-value cyan" id="out-apf">13.1 %</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">격자 부피 ($V_{\text{cell}}$)</div>
+            <div class="metric-value" id="out-vcell">64.00 Å³</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">원자 총 부피 ($V_{\text{atoms}}$)</div>
+            <div class="metric-value teal" id="out-vatoms">8.38 Å³</div>
+          </div>
+          <div class="metric-card full-width">
+            <div class="metric-label">구의 방정식 대표 수식</div>
+            <div class="metric-value" style="font-size: 0.85rem; color: #e2e8f0;" id="out-eq">(x - 2.0)² + (y - 2.0)² + (z - 2.0)² = 1.00²</div>
+          </div>
+          <div class="metric-card full-width">
+            <div class="metric-label">원자 기하학적 기하 상태</div>
+            <div class="metric-value cyan" style="font-size: 0.88rem;" id="out-status">원자 분리 상태</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer Math Explanation -->
+  <footer class="footer-card">
+    <h3 style="font-size: 1.05rem; font-weight: 700; color: #f8fafc; margin-bottom: 4px;">고등학교 기하 교과서 원리 해석</h3>
+    <div class="math-principle-grid">
+      <div class="math-box">
+        <h4>1. 공간좌표와 구의 방정식</h4>
+        중심이 $(a, b, c)$이고 반지름이 $r$인 공간상의 원자 구의 방정식은 $(x-a)^2 + (y-b)^2 + (z-c)^2 = r^2$입니다. 단위 격자 한 변의 길이가 $L$일 때, 각 원자 중심 좌표는 대칭적인 공간좌표계 상에 위치합니다.
+      </div>
+      <div class="math-box">
+        <h4>2. 두 점 사이의 거리와 최단 인접 거리</h4>
+        두 원자 중심 $(x_1, y_1, z_1)$과 $(x_2, y_2, z_2)$ 사이의 거리는 $d = \sqrt{(x_2-x_1)^2 + (y_2-y_1)^2 + (z_2-z_1)^2}$입니다.<br>
+        • 단순입방(SC): $d = L$<br>
+        • 체심입방(BCC): $d = \frac{\sqrt{3}}{2}L$<br>
+        • 면심입방(FCC): $d = \frac{\sqrt{2}}{2}L$
+      </div>
+      <div class="math-box">
+        <h4>3. 입체도형의 부피와 공간 충진 비율</h4>
+        정육면체 단위 격자 부피 $V_{\text{cell}} = L^3$ 대비 내부 포함 구의 총 부피 $V_{\text{atoms}} = N \times \frac{4}{3}\pi r^3$의 비율로 충진율을 구합니다. (단위 격자 내 원자 개수 $N$: SC=1, BCC=2, FCC=4)
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function() {
+  // Global State
+  let latticeType = 'BCC';
+  let L = 4.0;
+  let r = 1.0;
+
+  // DOM Handles
+  const canvasCard = document.getElementById('canvas-card');
+  const canvas = document.getElementById('webgl-canvas');
+  const btnSC = document.getElementById('btn-sc');
+  const btnBCC = document.getElementById('btn-bcc');
+  const btnFCC = document.getElementById('btn-fcc');
+  const sliderL = document.getElementById('slider-L');
+  const sliderR = document.getElementById('slider-r');
+  const valL = document.getElementById('val-L');
+  const valR = document.getElementById('val-R');
+
+  const outD = document.getElementById('out-d');
+  const outEq = document.getElementById('out-eq');
+  const outVcell = document.getElementById('out-vcell');
+  const outVatoms = document.getElementById('out-vatoms');
+  const outApf = document.getElementById('out-apf');
+  const outStatus = document.getElementById('out-status');
+
+  // Three.js Scene Setup
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x070b19);
+
+  const initW = canvasCard.clientWidth || 600;
+  const initH = canvasCard.clientHeight || 540;
+  const camera = new THREE.PerspectiveCamera(45, initW / initH, 0.1, 1000);
+  camera.position.set(7, 7, 10);
+
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setSize(initW, initH, false);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+  // Controls
+  let controls = null;
+  if (typeof THREE.OrbitControls !== 'undefined') {
+    controls = new THREE.OrbitControls(camera, renderer.domElement);
+  } else if (typeof OrbitControls !== 'undefined') {
+    controls = new OrbitControls(camera, renderer.domElement);
+  }
+  if (controls) {
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+  }
+
+  // Lighting
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+  scene.add(ambientLight);
+
+  const dirLight1 = new THREE.DirectionalLight(0x00f2fe, 1.2);
+  dirLight1.position.set(10, 15, 10);
+  scene.add(dirLight1);
+
+  const dirLight2 = new THREE.DirectionalLight(0xffffff, 0.4);
+  dirLight2.position.set(-10, -10, -10);
+  scene.add(dirLight2);
+
+  // Pre-created Atom Mesh Pool (Re-use objects to avoid memory leaks)
+  const MAX_SPHERES = 15;
+  const sphereGeom = new THREE.SphereGeometry(1, 32, 32);
+  const cornerMat = new THREE.MeshStandardMaterial({
+    color: 0x00d2ff,
+    roughness: 0.25,
+    metalness: 0.4,
+    transparent: true,
+    opacity: 0.85
+  });
+  const centerMat = new THREE.MeshStandardMaterial({
+    color: 0xfbbf24,
+    roughness: 0.2,
+    metalness: 0.5,
+    transparent: true,
+    opacity: 0.9
+  });
+
+  const spheres = [];
+  for (let i = 0; i < MAX_SPHERES; i++) {
+    const mesh = new THREE.Mesh(sphereGeom, cornerMat);
+    mesh.visible = false;
+    scene.add(mesh);
+    spheres.push(mesh);
+  }
+
+  // Unit Cell Bounding Box Lines (24 vertices for 12 edges)
+  const boxGeom = new THREE.BufferGeometry();
+  const boxPositions = new Float32Array(24 * 3);
+  boxGeom.setAttribute('position', new THREE.BufferAttribute(boxPositions, 3));
+  const boxMat = new THREE.LineBasicMaterial({ color: 0x64748b, linewidth: 2 });
+  const boxLines = new THREE.LineSegments(boxGeom, boxMat);
+  boxLines.frustumCulled = false;
+  scene.add(boxLines);
+
+  // Distance Line Indicator
+  const distGeom = new THREE.BufferGeometry();
+  const distMat = new THREE.LineDashedMaterial({
+    color: 0xfbbf24,
+    dashSize: 0.2,
+    gapSize: 0.1,
+    linewidth: 3
+  });
+  const distLine = new THREE.Line(distGeom, distMat);
+  distLine.frustumCulled = false;
+  scene.add(distLine);
+
+  /**
+   * 단위 격자(정육면체) 12개 모서리 좌표 갱신
+   */
+  function updateBoundingBox(L_val) {
+    const h = L_val / 2;
+    const v = [
+      -h,-h,-h,  h,-h,-h,   h,-h,-h,  h, h,-h,   h, h,-h, -h, h,-h,  -h, h,-h, -h,-h,-h,
+      -h,-h, h,  h,-h, h,   h,-h, h,  h, h, h,   h, h, h, -h, h, h,  -h, h, h, -h,-h, h,
+      -h,-h,-h, -h,-h, h,   h,-h,-h,  h,-h, h,   h, h,-h,  h, h, h,  -h, h,-h, -h, h, h
+    ];
+    for (let i = 0; i < v.length; i++) {
+      boxPositions[i] = v[i];
+    }
+    boxGeom.attributes.position.needsUpdate = true;
+    boxGeom.computeBoundingSphere();
+  }
+
+  /**
+   * 격자 유형·길이·원자 반지름에 따른 3D 모델 및 대시보드 수치 갱신
+   */
+  function updateSimulation() {
+    const h = L / 2;
+    let atomCoords = [];
+    let atomTypes = [];
+
+    // 8 Corners
+    const corners = [
+      [-h, -h, -h], [ h, -h, -h], [-h,  h, -h], [ h,  h, -h],
+      [-h, -h,  h], [ h, -h,  h], [-h,  h,  h], [ h,  h,  h]
+    ];
+    corners.forEach(c => {
+      atomCoords.push(c);
+      atomTypes.push('corner');
+    });
+
+    if (latticeType === 'BCC') {
+      // [수정] 누락되어 있던 체심 원자 좌표 [0, 0, 0] 복구
+      atomCoords.push([0, 0, 0]);
+      atomTypes.push('center');
+    } else if (latticeType === 'FCC') {
+      const faces = [
+        [0, 0, -h], [0, 0, h],
+        [0, -h, 0], [0, h, 0],
+        [-h, 0, 0], [h, 0, 0]
+      ];
+      faces.forEach(f => {
+        atomCoords.push(f);
+        atomTypes.push('face');
+      });
+    }
+
+    // Update Sphere Pool
+    spheres.forEach(s => { s.visible = false; });
+    atomCoords.forEach((coord, idx) => {
+      const sphere = spheres[idx];
+      // [수정] 배열 인덱스 [0], [1], [2] 누락으로 원자 구가 렌더링되지 않던 치명적 버그 수정
+      sphere.position.set(coord[0], coord[1], coord[2]);
+      sphere.scale.set(r, r, r);
+      sphere.material = (atomTypes[idx] === 'center' || atomTypes[idx] === 'face') ? centerMat : cornerMat;
+      sphere.visible = true;
+    });
+
+    // Update Box Lines
+    updateBoundingBox(L);
+
+    // Calculate Distance & Target Vector
+    let p1 = new THREE.Vector3(-h, -h, -h);
+    let p2 = new THREE.Vector3();
+    let d_val = 0;
+    let nAtomsInCell = 1;
+
+    if (latticeType === 'SC') {
+      p2.set(h, -h, -h);
+      d_val = L;
+      nAtomsInCell = 1;
+    } else if (latticeType === 'BCC') {
+      p2.set(0, 0, 0);
+      d_val = (Math.sqrt(3) / 2) * L;
+      nAtomsInCell = 2;
+    } else if (latticeType === 'FCC') {
+      // [수정] 모서리 중점 (0, -h, -h) 대신 실제 인접 면심 원자 좌표 (0, -h, 0)으로 교정 (거리 = √2/2 * L)
+      p2.set(0, -h, 0);
+      d_val = (Math.sqrt(2) / 2) * L;
+      nAtomsInCell = 4;
+    }
+
+    // Safe Line Geometry Update
+    distGeom.setFromPoints([p1, p2]);
+    distGeom.computeBoundingSphere();
+    if (distLine.computeLineDistances) distLine.computeLineDistances();
+
+    // Pure Mathematical Calculations
+    const V_cell = Math.pow(L, 3);
+    const V_single_atom = (4 / 3) * Math.PI * Math.pow(r, 3);
+    const V_atoms = nAtomsInCell * V_single_atom;
+    const apf = (V_atoms / V_cell) * 100;
+
+    const r_touching = d_val / 2;
+    let statusText = "";
+    if (Math.abs(r - r_touching) < 0.04) {
+      statusText = "원자 최적 접촉 상태 (Ideal Hard-Sphere)";
+    } else if (r > r_touching) {
+      statusText = "원자 구 영역 중첩 (Overlapped State)";
+    } else {
+      statusText = "원자 구 영역 분리 (Separated State)";
+    }
+
+    // Text-only Dashboard UI Update (No MathJax call inside loop)
+    valL.textContent = L.toFixed(1) + " Å";
+    valR.textContent = r.toFixed(2) + " Å";
+    outD.textContent = d_val.toFixed(3) + " Å";
+    outEq.textContent = `(x - ${(L/2).toFixed(1)})² + (y - ${(L/2).toFixed(1)})² + (z - ${(L/2).toFixed(1)})² = ${r.toFixed(2)}²`;
+    outVcell.textContent = V_cell.toFixed(2) + " Å³";
+    outVatoms.textContent = V_atoms.toFixed(2) + " Å³";
+    outApf.textContent = apf.toFixed(1) + " %";
+    outStatus.textContent = statusText;
+  }
+
+  /**
+   * 캔버스 크기 변경 시 비율 및 해상도 안전 갱신
+   */
+  function handleResize() {
+    if (!canvasCard || !renderer || !camera) return;
+    const w = canvasCard.clientWidth;
+    const h = canvasCard.clientHeight;
+    if (w <= 0 || h <= 0) return;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+  }
+
+  // Button Listeners
+  btnSC.addEventListener('click', () => {
+    latticeType = 'SC';
+    setActiveBtn(btnSC);
+    updateSimulation();
+  });
+  btnBCC.addEventListener('click', () => {
+    latticeType = 'BCC';
+    setActiveBtn(btnBCC);
+    updateSimulation();
+  });
+  btnFCC.addEventListener('click', () => {
+    latticeType = 'FCC';
+    setActiveBtn(btnFCC);
+    updateSimulation();
+  });
+
+  function setActiveBtn(activeBtn) {
+    [btnSC, btnBCC, btnFCC].forEach(b => b.classList.remove('active'));
+    activeBtn.classList.add('active');
+  }
+
+  // Slider Listeners
+  sliderL.addEventListener('input', (e) => {
+    L = parseFloat(e.target.value);
+    updateSimulation();
+  });
+  sliderR.addEventListener('input', (e) => {
+    r = parseFloat(e.target.value);
+    updateSimulation();
+  });
+
+  // Responsive Resize
+  window.addEventListener('resize', handleResize);
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(handleResize);
+    ro.observe(canvasCard);
+  }
+
+  // Render Loop
+  function animate() {
+    requestAnimationFrame(animate);
+    if (controls) controls.update();
+    renderer.render(scene, camera);
+  }
+
+  // Initial Execution
+  updateSimulation();
+  animate();
+})();
+</script>
+
+</body>
+</html>

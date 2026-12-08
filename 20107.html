@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>기하 융합 주제 탐구 시뮬레이터</title>
+    
+    <!-- 필수 라이브러리 및 환경 세팅 (CDN, 폰트, MathJax) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<!-- ====================================================================== -->
+<!-- 🚨 [학생 코딩 영역] 기존 코드를 지우지 말고, 아래 빈칸에 AI 코드를 그대로 붙여넣으세요! 🚨 -->
+<!-- ====================================================================== -->
+
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Noto Sans KR', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  body, html {
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 50% 0%, #1e293b 0%, #0b0f19 70%, #05070d 100%);
+    color: #f8fafc;
+    overflow-x: hidden;
+  }
+
+  .app-container {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    padding: 1.5rem;
+    gap: 1.5rem;
+    max-width: 1600px;
+    margin: 0 auto;
+  }
+
+  /* Header Styling */
+  .header-card {
+    background: rgba(17, 24, 39, 0.7);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 1.25rem 1.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  }
+
+  .header-title-group h1 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.02em;
+  }
+
+  .header-title-group p {
+    font-size: 0.85rem;
+    color: #94a3b8;
+    margin-top: 0.25rem;
+  }
+
+  .badge {
+    background: rgba(6, 182, 212, 0.15);
+    border: 1px solid rgba(6, 182, 212, 0.4);
+    color: #22d3ee;
+    padding: 0.4rem 0.9rem;
+    border-radius: 9999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+
+  /* Main Grid Layout */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 1.5rem;
+    flex: 1;
+    min-height: 560px;
+  }
+
+  @media (max-width: 1024px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* 3D Canvas Viewport */
+  .viewport-card {
+    background: rgba(17, 24, 39, 0.7);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  }
+
+  #canvas-container {
+    width: 100%;
+    height: 100%;
+    min-height: 500px;
+    flex: 1;
+  }
+
+  .viewport-overlay {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    background: rgba(15, 23, 42, 0.75);
+    padding: 0.3rem 0.6rem;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .legend-color {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  /* Control Panel & Dashboard */
+  .control-card {
+    background: rgba(17, 24, 39, 0.7);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    overflow-y: auto;
+  }
+
+  .section-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 0.6rem;
+  }
+
+  .slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .slider-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    color: #cbd5e1;
+  }
+
+  .slider-value {
+    color: #38bdf8;
+    font-weight: 700;
+    font-family: monospace;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    background: #1e293b;
+    border-radius: 3px;
+    outline: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #06b6d4;
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(6, 182, 212, 0.8);
+    transition: transform 0.1s ease;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+  }
+
+  /* Math Results Dashboard */
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+
+  .metric-card {
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    padding: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .metric-card.full-width {
+    grid-column: span 2;
+  }
+
+  .metric-label {
+    font-size: 0.73rem;
+    color: #94a3b8;
+  }
+
+  .metric-value {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #22d3ee;
+    font-family: 'Courier New', Courier, monospace;
+  }
+
+  .metric-sub {
+    font-size: 0.7rem;
+    color: #64748b;
+  }
+
+  /* Footer Math Formula Section */
+  .footer-card {
+    background: rgba(17, 24, 39, 0.7);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 1.25rem 1.75rem;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  }
+
+  .formula-box {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+    margin-top: 0.75rem;
+  }
+
+  .formula-item {
+    background: rgba(15, 23, 42, 0.5);
+    border-left: 3px solid #06b6d4;
+    border-radius: 0 8px 8px 0;
+    padding: 0.75rem 1rem;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: #cbd5e1;
+  }
+
+  .formula-title {
+    font-weight: 700;
+    color: #f8fafc;
+    margin-bottom: 0.25rem;
+  }
+</style>
+
+<div class="app-container">
+  <!-- Header -->
+  <header class="header-card">
+    <div class="header-title-group">
+      <h1>자율주행 LiDAR 센서 타원 음영 & 정사영 시뮬레이터</h1>
+      <p>고등학교 기하 교과서 [이차곡선(타원) × 공간도형(정사영)] 수식 융합 탐구</p>
+    </div>
+    <div class="badge">전기전자 · 자율주행 융합 세특</div>
+  </header>
+
+  <!-- Main Viewport and Controls -->
+  <div class="main-grid">
+    <!-- Left: 3D Canvas Viewport -->
+    <div class="viewport-card">
+      <div id="canvas-container"></div>
+      <div class="viewport-overlay">
+        <div class="legend-item"><div class="legend-color" style="background: #06b6d4;"></div><span>LiDAR 센서 빔축 및 투영선</span></div>
+        <div class="legend-item"><div class="legend-color" style="background: #14b8a6;"></div><span>센서 빔 수직 단면 원 ($S = \pi r^2$)</span></div>
+        <div class="legend-item"><div class="legend-color" style="background: #38bdf8;"></div><span>지면 탐지 영역 타원 ($S' = \pi a b$)</span></div>
+        <div class="legend-item"><div class="legend-color" style="background: #f59e0b;"></div><span>타원의 두 초점 ($F_1, F_2$)</span></div>
+      </div>
+    </div>
+
+    <!-- Right: Slider Controls & Math Dashboard -->
+    <div class="control-card">
+      <div class="section-title">
+        <span>🎛️ 기하학적 Input 조작 변수</span>
+      </div>
+      
+      <div class="slider-group">
+        <div class="slider-item">
+          <div class="slider-header">
+            <span>센서 설치 높이 ($h$)</span>
+            <span class="slider-value" id="val-h">2.5 m</span>
+          </div>
+          <input type="range" id="slider-h" min="1.0" max="5.0" step="0.1" value="2.5">
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-header">
+            <span>센서 경사각 이면각 ($\theta$)</span>
+            <span class="slider-value" id="val-theta">30°</span>
+          </div>
+          <input type="range" id="slider-theta" min="0" max="55" step="1" value="30">
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-header">
+            <span>빔 단면 원 반지름 ($r$)</span>
+            <span class="slider-value" id="val-r">1.2 m</span>
+          </div>
+          <input type="range" id="slider-r" min="0.5" max="2.5" step="0.1" value="1.2">
+        </div>
+      </div>
+
+      <div class="section-title">
+        <span>📊 Output 수학적 결괏값 대시보드</span>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="metric-card">
+          <div class="metric-label">단면 원 넓이 ($S$)</div>
+          <div class="metric-value" id="out-S">4.52 m²</div>
+          <div class="metric-sub">$S = \pi r^2$</div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-label">지면 타원 넓이 ($S'$)</div>
+          <div class="metric-value" id="out-S-prime">5.22 m²</div>
+          <div class="metric-sub">$S' = S / \cos\theta$ (정사영)</div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-label">타원 장반경 ($a$)</div>
+          <div class="metric-value" id="out-a">1.39 m</div>
+          <div class="metric-sub">$a = r / \cos\theta$</div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-label">타원 단반경 ($b$)</div>
+          <div class="metric-value" id="out-b">1.20 m</div>
+          <div class="metric-sub">$b = r$</div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-label">초점 거리 ($c$)</div>
+          <div class="metric-value" id="out-c">0.69 m</div>
+          <div class="metric-sub">$c = \sqrt{a^2 - b^2} = r\tan\theta$</div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-label">정사영 비율 ($\cos\theta$)</div>
+          <div class="metric-value" id="out-costheta">0.866</div>
+          <div class="metric-sub">면적비 $S/S' = \cos\theta$</div>
+        </div>
+
+        <div class="metric-card full-width">
+          <div class="metric-label">타원의 두 초점 3D 공간좌표 ($F_1, F_2$)</div>
+          <div class="metric-value" style="font-size: 0.95rem;" id="out-foci">F1(0.75, 0, 0), F2(2.14, 0, 0)</div>
+          <div class="metric-sub">지면 $XZ$ 평면상 중심 $X_c = h\tan\theta$ 기준 좌표</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer Math Principles -->
+  <footer class="footer-card">
+    <div class="section-title">
+      <span>📐 고등학교 기하 교과서 원리 해체</span>
+    </div>
+    <div class="formula-box">
+      <div class="formula-item">
+        <div class="formula-title">1. 정사영과 이면각 ($S = S' \cos\theta$)</div>
+        LiDAR 빔 수직 단면 원의 넓이를 $S$, 경사각 $\theta$로 지면에 투영된 음영 영역 넓이를 $S'$라 할 때, 정사영 공식 $S = S' \cos\theta$에 의해 지면 타원 넓이는 $S' = \frac{S}{\cos\theta} = \frac{\pi r^2}{\cos\theta}$입니다.
+      </div>
+      <div class="formula-item">
+        <div class="formula-title">2. 타원의 기하학적 뼈대 방정식</div>
+        지면에 형성되는 음영 구역은 장축 길이가 $2a = \frac{2r}{\cos\theta}$, 단축 길이가 $2b = 2r$인 타원입니다. 
+        타원의 표준방정식 $\frac{(x-x_c)^2}{a^2} + \frac{z^2}{b^2} = 1$을 엄밀하게 만족합니다.
+      </div>
+      <div class="formula-item">
+        <div class="formula-title">3. 초점 거리 및 위치 계산 ($c = \sqrt{a^2-b^2}$)</div>
+        타원의 정의에 따라 초점 거리 $c = \sqrt{a^2 - b^2} = \sqrt{\frac{r^2}{\cos^2\theta} - r^2} = r \tan\theta$입니다. 센서 위치 $h$에 따른 중심 offset $x_c = h\tan\theta$를 기준으로 두 초점 좌표 $F_1(x_c - c, 0, 0), F_2(x_c + c, 0, 0)$가 결정됩니다.
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+  // Global variables
+  let scene, camera, renderer, controls;
+  let sensorMesh, heightLine, centerRayLine;
+  let crossSectionMesh, ellipseLine, ellipseFillMesh;
+  let focus1Mesh, focus2Mesh, centerMesh;
+  let majorAxisLine, minorAxisLine;
+  let rayLines = [];
+  let isInitialized = false;
+
+  // DOM Elements
+  const sliderH = document.getElementById('slider-h');
+  const sliderTheta = document.getElementById('slider-theta');
+  const sliderR = document.getElementById('slider-r');
+
+  const valH = document.getElementById('val-h');
+  const valTheta = document.getElementById('val-theta');
+  const valR = document.getElementById('val-r');
+
+  const outS = document.getElementById('out-S');
+  const outSPrime = document.getElementById('out-S-prime');
+  const outA = document.getElementById('out-a');
+  const outB = document.getElementById('out-b');
+  const outC = document.getElementById('out-c');
+  const outCosTheta = document.getElementById('out-costheta');
+  const outFoci = document.getElementById('out-foci');
+
+  // Initialize Three.js Scene
+  function initScene() {
+    if (isInitialized) return;
+    isInitialized = true;
+
+    const container = document.getElementById('canvas-container');
+    const width = container.clientWidth || 600;
+    const height = container.clientHeight || 500;
+
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b0f19);
+
+    camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+    camera.position.set(6, 4, 8);
+
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    // OrbitControls setup safely
+    if (typeof THREE.OrbitControls !== 'undefined') {
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+    } else if (typeof OrbitControls !== 'undefined') {
+      controls = new OrbitControls(camera, renderer.domElement);
+    }
+    
+    if (controls) {
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.05;
+      controls.maxPolarAngle = Math.PI / 2 - 0.02; // Keep camera above ground
+    }
+
+    // Lights
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+    scene.add(ambientLight);
+
+    const dirLight = new THREE.DirectionalLight(0x38bdf8, 1.2);
+    dirLight.position.set(5, 10, 5);
+    scene.add(dirLight);
+
+    // Ground Grid Helper (XZ Plane)
+    const gridHelper = new THREE.GridHelper(30, 30, 0x06b6d4, 0x1e293b);
+    gridHelper.position.y = 0;
+    scene.add(gridHelper);
+
+    initObjects();
+    updateGeometry();
+    animate();
+
+    // 반응형 컨테이너 크기 변경 대응
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(handleResize);
+      ro.observe(container);
+    }
+  }
+
+  // One-time creation of 3D Scene Objects (Object Reuse for Memory Optimization)
+  function initObjects() {
+    // 1. Sensor Head Object
+    const sensorGeo = new THREE.CylinderGeometry(0.2, 0.15, 0.3, 16);
+    const sensorMat = new THREE.MeshStandardMaterial({
+      color: 0x06b6d4,
+      emissive: 0x0891b2,
+      roughness: 0.3,
+      metalness: 0.8
+    });
+    sensorMesh = new THREE.Mesh(sensorGeo, sensorMat);
+    scene.add(sensorMesh);
+
+    // 2. Height Pole Line
+    const lineMatTeal = new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.6 });
+    heightLine = new THREE.Line(new THREE.BufferGeometry(), lineMatTeal);
+    heightLine.frustumCulled = false;
+    scene.add(heightLine);
+
+    // 3. Central Ray Line
+    const lineMatCyan = new THREE.LineBasicMaterial({ color: 0x06b6d4, linewidth: 2 });
+    centerRayLine = new THREE.Line(new THREE.BufferGeometry(), lineMatCyan);
+    centerRayLine.frustumCulled = false;
+    scene.add(centerRayLine);
+
+    // 4. Cross-Section Circle Ring Mesh in space
+    // [수정] XZ 평면에 눕혀 생성하여 빔 축과 정확히 수직을 이루도록 교정
+    const csGeo = new THREE.RingGeometry(0.96, 1.0, 48);
+    csGeo.rotateX(-Math.PI / 2);
+    const csMat = new THREE.MeshBasicMaterial({ color: 0x14b8a6, side: THREE.DoubleSide });
+    crossSectionMesh = new THREE.Mesh(csGeo, csMat);
+    crossSectionMesh.frustumCulled = false;
+    scene.add(crossSectionMesh);
+
+    // 5. Ground Ellipse Line Border
+    const ellipseLineMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, linewidth: 2 });
+    ellipseLine = new THREE.LineLoop(new THREE.BufferGeometry(), ellipseLineMat);
+    ellipseLine.frustumCulled = false;
+    scene.add(ellipseLine);
+
+    // 6. Ground Ellipse Filled Mesh
+    const circleGeo = new THREE.CircleGeometry(1, 64);
+    circleGeo.rotateX(-Math.PI / 2); // Make it lie on XZ plane
+    const ellipseFillMat = new THREE.MeshBasicMaterial({
+      color: 0x0284c7,
+      transparent: true,
+      opacity: 0.25,
+      side: THREE.DoubleSide
+    });
+    ellipseFillMesh = new THREE.Mesh(circleGeo, ellipseFillMat);
+    ellipseFillMesh.frustumCulled = false;
+    scene.add(ellipseFillMesh);
+
+    // 7. Axis Lines on Ground
+    const axisMat = new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.5 });
+    majorAxisLine = new THREE.Line(new THREE.BufferGeometry(), axisMat);
+    minorAxisLine = new THREE.Line(new THREE.BufferGeometry(), axisMat);
+    majorAxisLine.frustumCulled = false;
+    minorAxisLine.frustumCulled = false;
+    scene.add(majorAxisLine);
+    scene.add(minorAxisLine);
+
+    // 8. Focus Point Spheres & Center Sphere
+    const sphereGeo = new THREE.SphereGeometry(0.08, 16, 16);
+    const focusMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706 });
+    focus1Mesh = new THREE.Mesh(sphereGeo, focusMat);
+    focus2Mesh = new THREE.Mesh(sphereGeo, focusMat);
+    scene.add(focus1Mesh);
+    scene.add(focus2Mesh);
+
+    const centerMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7 });
+    centerMesh = new THREE.Mesh(sphereGeo, centerMat);
+    scene.add(centerMesh);
+
+    // 9. Envelope Rays (8 Parallel Cylinder Rays matching Orthogonal Projection)
+    const rayMat = new THREE.LineBasicMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.35 });
+    for (let i = 0; i < 8; i++) {
+      const rLine = new THREE.Line(new THREE.BufferGeometry(), rayMat);
+      rLine.frustumCulled = false;
+      scene.add(rLine);
+      rayLines.push(rLine);
+    }
+  }
+
+  // Real-time Update Function (Pure Attribute Manipulation - NO NEW MESH CREATION)
+  function updateGeometry() {
+    // Read input values
+    const h = parseFloat(sliderH.value);
+    const thetaDeg = parseFloat(sliderTheta.value);
+    const r = parseFloat(sliderR.value);
+
+    // Update Slider UI Labels
+    valH.textContent = `${h.toFixed(1)} m`;
+    valTheta.textContent = `${thetaDeg}°`;
+    valR.textContent = `${r.toFixed(1)} m`;
+
+    // Pure Mathematical Calculations
+    const thetaRad = (thetaDeg * Math.PI) / 180;
+    const cosTheta = Math.cos(thetaRad);
+    const sinTheta = Math.sin(thetaRad);
+
+    // Ground Ellipse Parameters
+    const Xc = h * Math.tan(thetaRad); // Center of ground ellipse along X-axis
+    const a = r / cosTheta;            // Semi-major axis
+    const b = r;                       // Semi-minor axis
+    const c = r * Math.tan(thetaRad);  // Focus distance
+
+    const S = Math.PI * r * r;         // Beam cross section area
+    const SPrime = Math.PI * a * b;    // Ground ellipse area
+
+    // 1. Update Sensor Mesh Position & Tilt
+    // [수정] +thetaRad 회전으로 센서 헤드가 중심 광선(+X 방향)을 정확히 향하도록 교정
+    sensorMesh.position.set(0, h, 0);
+    sensorMesh.rotation.set(0, 0, thetaRad);
+
+    // 2. Height Line
+    heightLine.geometry.setFromPoints([
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(0, h, 0)
+    ]);
+    heightLine.geometry.computeBoundingSphere();
+
+    // 3. Central Ray Line
+    centerRayLine.geometry.setFromPoints([
+      new THREE.Vector3(0, h, 0),
+      new THREE.Vector3(Xc, 0, 0)
+    ]);
+    centerRayLine.geometry.computeBoundingSphere();
+
+    // 4. Cross-Section Circle in Space (빔 축에 수직 정렬)
+    const distToCenter = Math.sqrt(h * h + Xc * Xc);
+    const midDist = distToCenter * 0.5;
+    const csX = midDist * sinTheta;
+    const csY = h - midDist * cosTheta;
+    crossSectionMesh.position.set(csX, csY, 0);
+    crossSectionMesh.rotation.set(0, 0, thetaRad);
+    crossSectionMesh.scale.set(r, 1, r);
+
+    // 5. Ground Ellipse Line & Filled Mesh
+    const points = [];
+    const N = 64;
+    for (let i = 0; i < N; i++) {
+      const angle = (i / N) * Math.PI * 2;
+      const ex = Xc + a * Math.cos(angle);
+      const ez = b * Math.sin(angle);
+      points.push(new THREE.Vector3(ex, 0.005, ez));
+    }
+    ellipseLine.geometry.setFromPoints(points);
+    ellipseLine.geometry.computeBoundingSphere();
+
+    ellipseFillMesh.position.set(Xc, 0.002, 0);
+    ellipseFillMesh.scale.set(a, 1, b);
+
+    // 6. Major & Minor Axis Lines
+    majorAxisLine.geometry.setFromPoints([
+      new THREE.Vector3(Xc - a, 0.003, 0),
+      new THREE.Vector3(Xc + a, 0.003, 0)
+    ]);
+    majorAxisLine.geometry.computeBoundingSphere();
+
+    minorAxisLine.geometry.setFromPoints([
+      new THREE.Vector3(Xc, 0.003, -b),
+      new THREE.Vector3(Xc, 0.003, b)
+    ]);
+    minorAxisLine.geometry.computeBoundingSphere();
+
+    // 7. Focus & Center Points
+    centerMesh.position.set(Xc, 0.01, 0);
+    focus1Mesh.position.set(Xc - c, 0.01, 0);
+    focus2Mesh.position.set(Xc + c, 0.01, 0);
+
+    // 8. Envelope Rays Update
+    // [수정] 원뿔 발산 대신 상단 수직 단면 원 테두리에서 지면 타원으로 내려오는 평행 원기둥 광선으로 교정
+    for (let i = 0; i < 8; i++) {
+      const angle = (i / 8) * Math.PI * 2;
+      const cosA = Math.cos(angle);
+      const sinA = Math.sin(angle);
+      const topX = r * cosA * cosTheta;
+      const topY = h + r * cosA * sinTheta;
+      const topZ = r * sinA;
+      const ex = Xc + a * cosA;
+      const ez = b * sinA;
+      rayLines[i].geometry.setFromPoints([
+        new THREE.Vector3(topX, topY, topZ),
+        new THREE.Vector3(ex, 0.005, ez)
+      ]);
+      rayLines[i].geometry.computeBoundingSphere();
+    }
+
+    // Update Output Dashboard Text (Plain text update - MathJax safe)
+    outS.textContent = `${S.toFixed(2)} m²`;
+    outSPrime.textContent = `${SPrime.toFixed(2)} m²`;
+    outA.textContent = `${a.toFixed(2)} m`;
+    outB.textContent = `${b.toFixed(2)} m`;
+    outC.textContent = `${c.toFixed(2)} m`;
+    outCosTheta.textContent = cosTheta.toFixed(3);
+    outFoci.textContent = `F1(${(Xc - c).toFixed(2)}, 0, 0), F2(${(Xc + c).toFixed(2)}, 0, 0)`;
+  }
+
+  // Animation Loop
+  function animate() {
+    requestAnimationFrame(animate);
+    if (controls) controls.update();
+    renderer.render(scene, camera);
+  }
+
+  // Resize Handler
+  function handleResize() {
+    const container = document.getElementById('canvas-container');
+    if (!container || !renderer || !camera) return;
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    if (width <= 0 || height <= 0) return;
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height);
+  }
+
+  window.addEventListener('resize', handleResize);
+
+  // Slider Event Listeners
+  sliderH.addEventListener('input', updateGeometry);
+  sliderTheta.addEventListener('input', updateGeometry);
+  sliderR.addEventListener('input', updateGeometry);
+
+  // Initialize safely on DOM Ready
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', initScene);
+  } else {
+    initScene();
+  }
+</script>
+
+</body>
+</html>
