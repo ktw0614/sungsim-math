@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>학생 자필 탐구 기획안 갤러리 📝 | 기하 수학 실험실</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- MathJax for LaTeX Rendering -->
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            chtml: { fontURL: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/output/chtml/fonts/woff-v2' }
+        };
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+
+    <style>
+        body {
+            font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+            /* 기존 기하 수학 실험실(index.html · gallery.html)과 통일된 파스텔 모눈종이 배경 */
+            background-color: #fff5f8;
+            background-image: radial-gradient(#fbcfe8 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: #475569;
+        }
+
+        /* 솜사탕 그라데이션 헤더 */
+        .hero-bg {
+            background: linear-gradient(135deg, #fdf4ff 0%, #fce7f3 50%, #e0e7ff 100%);
+            position: relative;
+            overflow: hidden;
+            border-bottom: 1px solid #ffffff;
+        }
+
+        /* 배경 블롭 애니메이션 */
+        .blob {
+            position: absolute;
+            filter: blur(42px);
+            z-index: 0;
+            opacity: 0.6;
+            animation: float 8s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .blob-1 {
+            background: #bae6fd;
+            width: 300px; height: 300px;
+            border-radius: 50%;
+            top: -60px; left: -90px;
+        }
+        .blob-2 {
+            background: #fbcfe8;
+            width: 260px; height: 260px;
+            border-radius: 50%;
+            bottom: -90px; right: -40px;
+            animation-delay: -3s;
+        }
+        .blob-3 {
+            background: #ddd6fe;
+            width: 210px; height: 210px;
+            border-radius: 50%;
+            top: 45%; left: 55%;
+            transform: translate(-50%, -50%);
+            animation-delay: -5s;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(18px, -24px) scale(1.05); }
+            66% { transform: translate(-18px, 16px) scale(0.96); }
+            100% { transform: translate(0, 0) scale(1); }
+        }
+
+        /* 유리 질감 카드 */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.92);
+            transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 28px -8px rgba(56, 189, 248, 0.18), 0 8px 14px -6px rgba(244, 114, 182, 0.15);
+            background: rgba(255, 255, 255, 0.97);
+            border-color: #bae6fd;
+        }
+
+        /* 형광펜 텍스트 강조 */
+        .highlight {
+            position: relative;
+            display: inline-block;
+            z-index: 1;
+        }
+        .highlight::after {
+            content: '';
+            position: absolute;
+            bottom: 2px;
+            left: -2px;
+            right: -2px;
+            height: 10px;
+            background-color: #bae6fd;
+            z-index: -1;
+            border-radius: 4px;
+        }
+
+        /* 단원 필터 버튼 */
+        .filter-btn {
+            transition: all 0.2s ease;
+        }
+        .filter-btn.active {
+            background: linear-gradient(135deg, #0284c7 0%, #6366f1 100%);
+            color: #ffffff;
+            border-color: transparent;
+            box-shadow: 0 6px 16px -4px rgba(14, 165, 233, 0.42);
+        }
+        .filter-btn.active .count-pill {
+            background: rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+        }
+
+        .num-font {
+            font-family: 'Outfit', 'Pretendard', sans-serif;
+        }
+
+        /* A4 썸네일 프레임 */
+        .plan-thumb-wrap {
+            position: relative;
+            aspect-ratio: 210 / 260;
+            background: linear-gradient(145deg, #f8fafc 0%, #f1f5f9 100%);
+            overflow: hidden;
+        }
+        .plan-thumb-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center;
+            transition: transform 0.35s ease;
+        }
+        .plan-card:hover .plan-thumb-img {
+            transform: scale(1.03);
+        }
+
+        /* 라이트박스 확대 시 부드러운 전환 */
+        #lightboxImg {
+            transition: transform 0.2s ease;
+            transform-origin: center center;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center">
+
+    <!-- 상단 Hero 헤더 -->
+    <header class="hero-bg w-full pt-8 pb-14 px-4 shadow-sm">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+
+        <div class="max-w-7xl mx-auto relative z-10">
+            <!-- 상단 네비게이션 바 -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-8">
+                <div class="flex flex-wrap items-center gap-2">
+                    <a href="index.html" class="inline-flex items-center gap-2 bg-white/85 hover:bg-white text-slate-600 hover:text-sky-600 text-sm font-bold px-4 py-2 rounded-full shadow-sm border border-sky-100 transition-all">
+                        <span>←</span>
+                        <span>기하 수학 실험실 메인</span>
+                    </a>
+                    <a href="gallery.html" class="inline-flex items-center gap-2 bg-pink-500/90 hover:bg-pink-600 text-white text-sm font-bold px-4 py-2 rounded-full shadow-sm transition-all">
+                        <span>🧊 3D 시뮬레이터 갤러리</span>
+                        <span>→</span>
+                    </a>
+                </div>
+                <div class="inline-flex items-center gap-2 bg-white/85 text-slate-600 text-xs font-bold px-4 py-2 rounded-full shadow-sm border border-indigo-100">
+                    <span>👀 기획안 확인</span>
+                    <span id="viewedCounter" class="num-font text-sky-600 font-extrabold text-sm">0 / 14</span>
+                </div>
+            </div>
+
+            <div class="max-w-3xl mx-auto text-center">
+                <div class="inline-block bg-white text-sky-600 text-xs font-bold px-4 py-1.5 rounded-full mb-4 shadow-sm border border-sky-100">
+                    📝 STEP 1 · 수학적 모델링 &amp; 입출력(I/O) 자필 설계 기록
+                </div>
+                <h1 class="text-3xl md:text-5xl font-black text-slate-700 mb-4 tracking-tight leading-tight">
+                    우리 반 <span class="highlight text-sky-600">자필 탐구 기획안</span> 갤러리
+                </h1>
+                <p class="text-base md:text-lg text-slate-500 font-medium leading-relaxed break-keep">
+                    AI 코딩을 시작하기 전, 학생들이 직접 종이에 정리한 기하 수식 모델링과 입출력 변수 설계도 14종입니다.<br class="hidden md:inline">
+                    기획안 사진을 눌러 크게 확대해 읽고, 완성된 3D 시뮬레이터와 나란히 비교해 보세요!
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <main class="w-full max-w-7xl px-4 py-10 flex flex-col gap-8 relative z-10">
+
+        <!-- 단원별 필터 및 실시간 검색 바 -->
+        <section class="glass-card rounded-3xl p-5 md:p-6">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <!-- 단원별 필터 버튼 -->
+                <div class="flex flex-wrap items-center gap-2" id="filterBar" role="tablist" aria-label="기하 단원 필터">
+                    <button type="button" class="filter-btn active inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold bg-white/90 text-slate-600 border border-sky-100 cursor-pointer" data-filter="all">
+                        <span>✨ 전체</span>
+                        <span class="count-pill num-font text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600" id="cnt-all">14</span>
+                    </button>
+                    <button type="button" class="filter-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold bg-white/90 text-slate-600 border border-pink-100 hover:border-pink-300 cursor-pointer" data-filter="conic">
+                        <span>🪐 이차곡선</span>
+                        <span class="count-pill num-font text-xs px-2 py-0.5 rounded-full bg-pink-50 text-pink-600" id="cnt-conic">0</span>
+                    </button>
+                    <button type="button" class="filter-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold bg-white/90 text-slate-600 border border-sky-100 hover:border-sky-300 cursor-pointer" data-filter="projection">
+                        <span>☀️ 공간도형 · 정사영</span>
+                        <span class="count-pill num-font text-xs px-2 py-0.5 rounded-full bg-sky-50 text-sky-600" id="cnt-projection">0</span>
+                    </button>
+                    <button type="button" class="filter-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold bg-white/90 text-slate-600 border border-indigo-100 hover:border-indigo-300 cursor-pointer" data-filter="sphere">
+                        <span>🔮 공간좌표 · 구</span>
+                        <span class="count-pill num-font text-xs px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600" id="cnt-sphere">0</span>
+                    </button>
+                    <button type="button" class="filter-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold bg-white/90 text-slate-600 border border-emerald-100 hover:border-emerald-300 cursor-pointer" data-filter="vector">
+                        <span>🧭 공간벡터</span>
+                        <span class="count-pill num-font text-xs px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600" id="cnt-vector">0</span>
+                    </button>
+                </div>
+
+                <!-- 실시간 검색 -->
+                <div class="relative w-full lg:w-72">
+                    <input
+                        type="search"
+                        id="searchInput"
+                        placeholder="학번, 주제, 진로, 단원 검색..."
+                        class="w-full bg-white/90 border border-sky-200 focus:border-sky-400 focus:ring-2 focus:ring-sky-200/70 rounded-full pl-10 pr-4 py-2 text-sm font-medium text-slate-700 placeholder-slate-400 outline-none transition-all"
+                    />
+                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none">🔍</span>
+                </div>
+            </div>
+
+            <!-- 활용 팁 -->
+            <div class="mt-4 pt-3.5 border-t border-sky-100/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 font-medium">
+                <div>💡 <strong class="text-slate-700">보기 팁:</strong> 기획안 카드를 클릭하면 전체 화면으로 열리며, <strong class="text-sky-600">확대(최대 200%)·회전·이전/다음 넘기기</strong>로 손글씨 수식을 선명하게 읽을 수 있습니다.</div>
+                <div class="text-slate-400 font-mono">이미지 경로: plans/학번.jpg</div>
+            </div>
+        </section>
+
+        <!-- 자필 기획안 14종 카드 그리드 -->
+        <section aria-label="학생 자필 탐구 기획안 목록">
+            <div id="planGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+
+            <!-- 검색 결과 없음 안내 -->
+            <div id="emptyState" class="hidden glass-card rounded-3xl p-12 text-center">
+                <div class="text-4xl mb-3">🔎</div>
+                <p class="text-slate-700 font-bold text-lg mb-1">조건에 맞는 탐구 기획안이 없습니다</p>
+                <p class="text-slate-400 text-sm">다른 단원 버튼을 누르거나 검색어를 지워보세요.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="w-full text-slate-400 py-10 text-center mt-auto">
+        <p class="mb-2 font-bold text-slate-400 text-sm">Made with 🤍 for Geometry Class</p>
+        <p class="text-xs">종이 위 수식 설계에서 3D 시뮬레이터 구현까지, 학생들의 탐구 과정을 기록합니다.</p>
+    </footer>
+
+    <!-- ====================================================================== -->
+    <!-- 전체 화면 라이트박스 뷰어 (확대/축소, 90° 회전, 이전/다음 넘기기, 시뮬레이터 연동) -->
+    <!-- ====================================================================== -->
+    <div id="lightboxModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex-col" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+
+        <!-- 라이트박스 상단 툴바 -->
+        <div class="w-full px-4 sm:px-6 py-3.5 bg-slate-900/95 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 shrink-0">
+            <div class="flex items-center gap-3 min-w-0">
+                <span id="lbId" class="num-font text-xs font-extrabold bg-sky-500 text-white px-2.5 py-1 rounded-full shrink-0">21009</span>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span id="lbMajor" class="text-[11px] font-bold text-sky-300 truncate">반도체공학 × 기하</span>
+                        <span id="lbUnit" class="hidden sm:inline-block text-[10px] font-bold text-slate-300 bg-slate-800 border border-slate-700 px-2 py-0.5 rounded-full">공간좌표 · 구</span>
+                    </div>
+                    <h2 id="lbTitle" class="text-sm sm:text-base font-extrabold text-white truncate">탐구 기획안 제목</h2>
+                </div>
+            </div>
+
+            <!-- 우측 조작 버튼 그룹 -->
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <!-- 확대/축소 -->
+                <div class="inline-flex items-center bg-slate-800 border border-slate-700 rounded-xl p-0.5">
+                    <button type="button" id="btnZoomOut" class="px-2.5 py-1.5 text-xs font-bold text-slate-200 hover:bg-slate-700 rounded-lg cursor-pointer" title="축소 (-)">－</button>
+                    <button type="button" id="btnZoomReset" class="px-2.5 py-1.5 num-font text-xs font-bold text-cyan-300 hover:bg-slate-700 rounded-lg cursor-pointer min-w-[52px]" title="원본 크기">100%</button>
+                    <button type="button" id="btnZoomIn" class="px-2.5 py-1.5 text-xs font-bold text-slate-200 hover:bg-slate-700 rounded-lg cursor-pointer" title="확대 (+)">＋</button>
+                </div>
+
+                <!-- 90도 회전 (가로 촬영 사진 대비) -->
+                <button type="button" id="btnRotate" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer" title="90° 회전">
+                    ↻ 회전
+                </button>
+
+                <!-- 해당 학생 3D 시뮬레이터 바로 열기 -->
+                <a id="lbSimLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-pink-500 to-indigo-500 hover:from-pink-600 hover:to-indigo-600 text-white shadow-md transition">
+                    <span>🚀 3D 시뮬레이터</span>
+                    <span>↗</span>
+                </a>
+
+                <!-- 닫기 -->
+                <button type="button" id="btnCloseLb" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white border border-slate-700 transition cursor-pointer" title="닫기 (ESC)">
+                    ✕ 닫기
+                </button>
+            </div>
+        </div>
+
+        <!-- 라이트박스 중앙 이미지 뷰포트 -->
+        <div id="lbStage" class="relative flex-1 overflow-auto flex items-center justify-center p-4 sm:p-8 select-none">
+            <!-- 좌측 이전 버튼 -->
+            <button type="button" id="btnPrevLb" class="fixed left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-slate-900/80 hover:bg-sky-600 text-white border border-slate-700 flex items-center justify-center text-lg font-bold shadow-lg transition cursor-pointer disabled:opacity-30" title="이전 기획안 (←)">
+                ‹
+            </button>
+
+            <!-- 이미지 컨테이너 -->
+            <div class="flex items-center justify-center min-h-full">
+                <img
+                    id="lightboxImg"
+                    src=""
+                    alt="학생 자필 탐구 기획안 확대 보기"
+                    class="max-h-[76vh] max-w-[88vw] rounded-xl shadow-2xl border border-slate-700 bg-white cursor-zoom-in"
+                />
+            </div>
+
+            <!-- 우측 다음 버튼 -->
+            <button type="button" id="btnNextLb" class="fixed right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-slate-900/80 hover:bg-sky-600 text-white border border-slate-700 flex items-center justify-center text-lg font-bold shadow-lg transition cursor-pointer disabled:opacity-30" title="다음 기획안 (→)">
+                ›
+            </button>
+        </div>
+
+        <!-- 라이트박스 하단 상태 바 -->
+        <div class="w-full px-4 sm:px-6 py-2.5 bg-slate-900/95 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 shrink-0">
+            <div class="flex items-center gap-3">
+                <span id="lbIndexText" class="num-font font-bold text-slate-200">1 / 14</span>
+                <span id="lbPathText" class="font-mono text-slate-500">plans/20107.jpg</span>
+            </div>
+            <div class="hidden sm:block text-slate-400">
+                사진 클릭: 확대 전환 · 방향키(←/→): 이전/다음 · ESC: 닫기
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function () {
+        'use strict';
+
+        const STORAGE_KEY = 'geo_plan_gallery_viewed_v1';
+
+        // =====================================================================
+        // 학생 14명 자필 탐구 기획안 메타데이터 (plans/학번.jpg 통일)
+        // =====================================================================
+        const PLANS = [
+            {
+                id: '20107',
+                image: 'plans/20107.jpg',
+                simFile: '20107.html',
+                icon: '🚗',
+                unit: 'conic',
+                extraUnits: ['projection'],
+                unitLabel: '이차곡선 · 정사영',
+                major: '전기전자 · 자율주행 × 기하',
+                title: '자율주행 LiDAR 센서 타원 음영 & 정사영',
+                theme: 'sky'
+            },
+            {
+                id: '20125',
+                image: 'plans/20125.jpg',
+                simFile: '20125.html',
+                icon: '🛰️',
+                unit: 'vector',
+                extraUnits: ['projection'],
+                unitLabel: '공간벡터 · 정사영',
+                major: '천문학 × 기하',
+                title: '인공위성 태양광 패널 정사영 및 방향벡터 내적',
+                theme: 'cyan'
+            },
+            {
+                id: '20223',
+                image: 'plans/20223.jpg',
+                simFile: '20223.html',
+                icon: '🔭',
+                unit: 'conic',
+                unitLabel: '이차곡선',
+                major: '화학공학과 × 기하',
+                title: '타원 입자/파동 집속 기하학',
+                theme: 'indigo'
+            },
+            {
+                id: '20314',
+                image: 'plans/20314.jpg',
+                simFile: '20314.html',
+                icon: '📐',
+                unit: 'vector',
+                extraUnits: ['projection'],
+                unitLabel: '공간벡터 · 정사영',
+                major: '전자공학 × 기하',
+                title: '법선벡터 내적 기반 이면각 & 정사영 수리 모델링',
+                theme: 'purple'
+            },
+            {
+                id: '20324',
+                image: 'plans/20324.jpg',
+                simFile: '20324.html',
+                icon: '💡',
+                unit: 'projection',
+                unitLabel: '공간도형 · 정사영',
+                major: '간호학 × 기하',
+                title: '수술용 무영등 평면 투영 및 정사영 면적 분석',
+                theme: 'emerald'
+            },
+            {
+                id: '20416',
+                image: 'plans/20416.jpg',
+                simFile: '20416.html',
+                icon: '🧬',
+                unit: 'sphere',
+                extraUnits: ['projection'],
+                unitLabel: '공간좌표 · 구 · 정사영',
+                major: '약학 × 기하',
+                title: '수용체-결합제 입체 결합 구역 및 정사영 분석',
+                theme: 'amber'
+            },
+            {
+                id: '20605',
+                image: 'plans/20605.jpg',
+                simFile: '20605.html',
+                icon: '🩺',
+                unit: 'sphere',
+                unitLabel: '공간좌표 · 구',
+                major: '보건·간호학과 × 기하',
+                title: '인체 구형 장기(종양) 3D 타겟팅 및 공간거리',
+                theme: 'rose'
+            },
+            {
+                id: '20620',
+                image: 'plans/20620.jpg',
+                simFile: '20620.html',
+                icon: '🧪',
+                unit: 'projection',
+                unitLabel: '공간도형 · 정사영',
+                major: '화학공학 × 기하',
+                title: '밀폐 반응 용기 단면 분석 타원체와 정사영 넓이',
+                theme: 'sky'
+            },
+            {
+                id: '20704',
+                image: 'plans/20704.jpg',
+                simFile: '20704.html',
+                icon: '💎',
+                unit: 'sphere',
+                unitLabel: '공간좌표 · 구',
+                major: '신소재공학 × 기하',
+                title: '결정 격자 구조 3D 공간좌표 분석',
+                theme: 'indigo'
+            },
+            {
+                id: '20715',
+                image: 'plans/20715.jpg',
+                simFile: '20715.html',
+                icon: '💊',
+                unit: 'vector',
+                unitLabel: '공간벡터',
+                major: '신약개발 × 공간벡터',
+                title: '공간벡터 내적 기반 약물-수용체 정합 분석',
+                theme: 'amber'
+            },
+            {
+                id: '20809',
+                image: 'plans/20809.jpg',
+                simFile: '20809.html',
+                icon: '🏥',
+                unit: 'conic',
+                unitLabel: '이차곡선',
+                major: '간호학 × 기하',
+                title: '체외 충격파 쇄석기(ESWL) 타원 반사 기하',
+                theme: 'pink'
+            },
+            {
+                id: '20822',
+                image: 'plans/20822.jpg',
+                simFile: '20822.html',
+                icon: '🛡️',
+                unit: 'vector',
+                unitLabel: '공간벡터',
+                major: 'AI 보안 × 기하',
+                title: '3D 안면 생체 보안: 법선벡터 & 코사인 유사도',
+                theme: 'emerald'
+            },
+            {
+                id: '21009',
+                image: 'plans/21009.jpg',
+                simFile: '21009.html',
+                icon: '🔬',
+                unit: 'sphere',
+                extraUnits: ['projection'],
+                unitLabel: '공간좌표 · 구 · 정사영',
+                major: '반도체공학 × 기하',
+                title: '반도체 방열 에폭시(EMC) 구형 충전재 분석',
+                theme: 'cyan',
+                featured: true
+            },
+            {
+                id: '21016',
+                image: 'plans/21016.jpg',
+                simFile: '21016.html',
+                icon: '🎂',
+                unit: 'projection',
+                unitLabel: '공간도형 · 정사영',
+                major: '파티시엘 × 기하',
+                title: '다층 케이크 & 쇼케이스 정사영 단면 분석',
+                theme: 'purple'
+            }
+        ];
+
+        const THEME_TAG = {
+            pink:    'text-pink-600 bg-pink-100/70 border-pink-200',
+            sky:     'text-sky-600 bg-sky-100/70 border-sky-200',
+            indigo:  'text-indigo-600 bg-indigo-100/70 border-indigo-200',
+            purple:  'text-purple-600 bg-purple-100/70 border-purple-200',
+            emerald: 'text-emerald-600 bg-emerald-100/70 border-emerald-200',
+            amber:   'text-amber-700 bg-amber-100/70 border-amber-200',
+            rose:    'text-rose-600 bg-rose-100/70 border-rose-200',
+            cyan:    'text-cyan-700 bg-cyan-100/70 border-cyan-200'
+        };
+
+        // 상태 변수
+        let activeFilter = 'all';
+        let searchQuery = '';
+        let filteredList = PLANS.slice();
+        let currentLbIdx = -1;
+        let zoomLevel = 1.0;
+        let rotationDeg = 0;
+        let touchStartX = null;
+        let viewedSet = loadViewed();
+
+        // DOM 요소 참조
+        const gridEl = document.getElementById('planGrid');
+        const emptyEl = document.getElementById('emptyState');
+        const searchInput = document.getElementById('searchInput');
+        const viewedCounter = document.getElementById('viewedCounter');
+
+        const lbModal = document.getElementById('lightboxModal');
+        const lbImg = document.getElementById('lightboxImg');
+        const lbId = document.getElementById('lbId');
+        const lbMajor = document.getElementById('lbMajor');
+        const lbUnit = document.getElementById('lbUnit');
+        const lbTitle = document.getElementById('lbTitle');
+        const lbSimLink = document.getElementById('lbSimLink');
+        const lbIndexText = document.getElementById('lbIndexText');
+        const lbPathText = document.getElementById('lbPathText');
+        const lbStage = document.getElementById('lbStage');
+
+        const btnZoomIn = document.getElementById('btnZoomIn');
+        const btnZoomOut = document.getElementById('btnZoomOut');
+        const btnZoomReset = document.getElementById('btnZoomReset');
+        const btnRotate = document.getElementById('btnRotate');
+        const btnCloseLb = document.getElementById('btnCloseLb');
+        const btnPrevLb = document.getElementById('btnPrevLb');
+        const btnNextLb = document.getElementById('btnNextLb');
+
+        /**
+         * 세션 저장소에서 확인 완료된 기획안 ID 목록 로드
+         */
+        function loadViewed() {
+            try {
+                const raw = sessionStorage.getItem(STORAGE_KEY);
+                return new Set(raw ? JSON.parse(raw) : []);
+            } catch (err) {
+                return new Set();
+            }
+        }
+
+        /**
+         * 기획안 열람 완료 기록 및 카운터 갱신
+         */
+        function markViewed(id) {
+            viewedSet.add(id);
+            try {
+                sessionStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(viewedSet)));
+            } catch (err) {}
+            updateViewedUI();
+            renderCards();
+        }
+
+        function updateViewedUI() {
+            viewedCounter.textContent = `${viewedSet.size} / ${PLANS.length}`;
+        }
+
+        /**
+         * 단원 필터 매칭 (복수 단원 융합 작품 교차 표시)
+         */
+        function matchesUnit(plan, filterKey) {
+            if (filterKey === 'all') return true;
+            if (plan.unit === filterKey) return true;
+            if (Array.isArray(plan.extraUnits) && plan.extraUnits.includes(filterKey)) return true;
+            return false;
+        }
+
+        function updateFilterCounts() {
+            document.getElementById('cnt-all').textContent = PLANS.length;
+            ['conic', 'projection', 'sphere', 'vector'].forEach((key) => {
+                const el = document.getElementById('cnt-' + key);
+                if (el) el.textContent = PLANS.filter((p) => matchesUnit(p, key)).length;
+            });
+        }
+
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        /**
+         * 이미지 파일 미업로드 또는 로드 실패 시 안전한 플레이스홀더 URL 생성
+         */
+        function getFallbackUrl(plan) {
+            const label = encodeURIComponent(`${plan.id} 자필 기획안\n(${plan.image})`);
+            return `https://placehold.co/420x520/f0f9ff/0284c7?text=${label}`;
+        }
+
+        /**
+         * 필터·검색 조건에 맞는 기획안 카드 목록 렌더링
+         */
+        function renderCards() {
+            const q = searchQuery.trim().toLowerCase();
+            filteredList = PLANS.filter((p) => {
+                if (!matchesUnit(p, activeFilter)) return false;
+                if (!q) return true;
+                const haystack = `${p.id} ${p.title} ${p.major} ${p.unitLabel}`.toLowerCase();
+                return haystack.includes(q);
+            });
+
+            if (filteredList.length === 0) {
+                gridEl.innerHTML = '';
+                emptyEl.classList.remove('hidden');
+                return;
+            }
+            emptyEl.classList.add('hidden');
+
+            gridEl.innerHTML = filteredList.map((p, idx) => {
+                const tagClass = THEME_TAG[p.theme] || THEME_TAG.sky;
+                const isViewed = viewedSet.has(p.id);
+                const fallbackUrl = getFallbackUrl(p);
+                const featuredBadge = p.featured
+                    ? `<span class="text-[10px] font-extrabold text-sky-700 bg-sky-100 border border-sky-200 px-2 py-0.5 rounded-full">⭐ 대표 발표</span>`
+                    : '';
+                const viewedBadge = isViewed
+                    ? `<span class="text-[10px] font-extrabold text-emerald-700 bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-full">✓ 확인</span>`
+                    : '';
+
+                return `
+                    <article class="plan-card glass-card rounded-3xl overflow-hidden flex flex-col justify-between">
+                        <!-- 상단: 클릭 시 확대 뷰어 오픈 -->
+                        <button type="button" data-idx="${idx}" class="btn-open-plan text-left w-full flex-1 flex flex-col cursor-pointer group focus:outline-none">
+                            <div class="plan-thumb-wrap w-full border-b border-slate-100">
+                                <img
+                                    src="${escapeHTML(p.image)}"
+                                    alt="${escapeHTML(p.id)} 자필 탐구 기획안"
+                                    loading="lazy"
+                                    onerror="this.onerror=null; this.src='${fallbackUrl}';"
+                                    class="plan-thumb-img"
+                                />
+                                <!-- 좌측 상단 학번 배지 -->
+                                <div class="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
+                                    <span class="num-font text-xs font-extrabold bg-slate-800/90 text-white px-2.5 py-1 rounded-full shadow-sm">${escapeHTML(p.id)}</span>
+                                    ${featuredBadge}
+                                    ${viewedBadge}
+                                </div>
+                                <!-- 호버 시 확대 안내 오버레이 -->
+                                <div class="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/20 transition-colors flex items-center justify-center">
+                                    <span class="opacity-0 group-hover:opacity-100 transition-opacity bg-white/95 text-slate-800 text-xs font-extrabold px-3.5 py-2 rounded-full shadow-md">
+                                        🔍 기획안 크게 보기
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- 카드 정보 영역 -->
+                            <div class="p-4 flex-1 flex flex-col">
+                                <div class="flex items-center gap-1.5 text-xs font-bold text-slate-400 mb-1">
+                                    <span>${p.icon}</span>
+                                    <span class="truncate">${escapeHTML(p.major)}</span>
+                                </div>
+                                <h3 class="text-sm sm:text-base font-extrabold text-slate-700 group-hover:text-sky-600 transition-colors leading-snug break-keep">
+                                    ${escapeHTML(p.title)}
+                                </h3>
+                            </div>
+                        </button>
+
+                        <!-- 하단: 단원 태그 + 3D 시뮬레이터 바로가기 -->
+                        <div class="px-4 pb-4 pt-2 border-t border-slate-100/90 flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold ${tagClass} border px-2.5 py-1 rounded-full truncate">${escapeHTML(p.unitLabel)}</span>
+                            <a href="${escapeHTML(p.simFile)}" target="_blank" rel="noopener noreferrer"
+                               class="inline-flex items-center gap-1 text-[11px] font-extrabold text-pink-600 hover:text-white bg-pink-50 hover:bg-pink-500 border border-pink-200 px-2.5 py-1 rounded-full transition-colors shrink-0">
+                                <span>3D 보기 ↗</span>
+                            </a>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // =====================================================================
+        // 라이트박스 (확대 · 회전 · 이전/다음 넘기기) 제어
+        // =====================================================================
+
+        function applyImageTransform() {
+            lbImg.style.transform = `scale(${zoomLevel}) rotate(${rotationDeg}deg)`;
+            btnZoomReset.textContent = `${Math.round(zoomLevel * 100)}%`;
+            lbImg.classList.toggle('cursor-zoom-in', zoomLevel <= 1);
+            lbImg.classList.toggle('cursor-zoom-out', zoomLevel > 1);
+        }
+
+        function showLightboxByIndex(idx) {
+            if (idx < 0 || idx >= filteredList.length) return;
+            currentLbIdx = idx;
+            const plan = filteredList[currentLbIdx];
+
+            zoomLevel = 1.0;
+            rotationDeg = 0;
+            applyImageTransform();
+            lbStage.scrollTo({ top: 0, left: 0 });
+
+            lbId.textContent = plan.id;
+            lbMajor.textContent = plan.major;
+            lbUnit.textContent = plan.unitLabel;
+            lbTitle.textContent = plan.title;
+            lbSimLink.href = plan.simFile;
+            lbIndexText.textContent = `${currentLbIdx + 1} / ${filteredList.length}`;
+            lbPathText.textContent = plan.image;
+
+            const fallbackUrl = getFallbackUrl(plan);
+            lbImg.onerror = function () {
+                lbImg.onerror = null;
+                lbImg.src = fallbackUrl;
+            };
+            lbImg.src = plan.image;
+            lbImg.alt = `${plan.id} ${plan.title} 자필 탐구 기획안`;
+
+            btnPrevLb.disabled = currentLbIdx === 0;
+            btnNextLb.disabled = currentLbIdx === filteredList.length - 1;
+
+            lbModal.classList.remove('hidden');
+            lbModal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+
+            markViewed(plan.id);
+        }
+
+        function closeLightbox() {
+            lbModal.classList.add('hidden');
+            lbModal.classList.remove('flex');
+            document.body.style.overflow = '';
+            currentLbIdx = -1;
+        }
+
+        // 이벤트 바인딩: 카드 클릭 시 라이트박스 열기
+        gridEl.addEventListener('click', (e) => {
+            const btn = e.target.closest('.btn-open-plan');
+            if (!btn) return;
+            const idx = parseInt(btn.dataset.idx, 10);
+            if (!Number.isNaN(idx)) {
+                showLightboxByIndex(idx);
+            }
+        });
+
+        // 필터 버튼 이벤트
+        document.getElementById('filterBar').addEventListener('click', (e) => {
+            const btn = e.target.closest('.filter-btn');
+            if (!btn) return;
+            document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            activeFilter = btn.dataset.filter;
+            renderCards();
+        });
+
+        // 검색 입력 이벤트
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderCards();
+        });
+
+        // 라이트박스 컨트롤 이벤트
+        btnCloseLb.addEventListener('click', closeLightbox);
+        btnPrevLb.addEventListener('click', () => showLightboxByIndex(currentLbIdx - 1));
+        btnNextLb.addEventListener('click', () => showLightboxByIndex(currentLbIdx + 1));
+
+        btnZoomIn.addEventListener('click', () => {
+            zoomLevel = Math.min(2.25, +(zoomLevel + 0.25).toFixed(2));
+            applyImageTransform();
+        });
+        btnZoomOut.addEventListener('click', () => {
+            zoomLevel = Math.max(0.75, +(zoomLevel - 0.25).toFixed(2));
+            applyImageTransform();
+        });
+        btnZoomReset.addEventListener('click', () => {
+            zoomLevel = 1.0;
+            rotationDeg = 0;
+            applyImageTransform();
+        });
+        btnRotate.addEventListener('click', () => {
+            rotationDeg = (rotationDeg + 90) % 360;
+            applyImageTransform();
+        });
+
+        // 이미지 클릭 시 100% ↔ 160% 빠른 확대/축소
+        lbImg.addEventListener('click', () => {
+            zoomLevel = zoomLevel > 1.0 ? 1.0 : 1.6;
+            applyImageTransform();
+        });
+
+        // 배경 어두운 영역 클릭 시 닫기
+        lbStage.addEventListener('click', (e) => {
+            if (e.target === lbStage) {
+                closeLightbox();
+            }
+        });
+
+        // 키보드 단축키 지원
+        window.addEventListener('keydown', (e) => {
+            if (lbModal.classList.contains('hidden')) return;
+            if (e.key === 'Escape') {
+                closeLightbox();
+            } else if (e.key === 'ArrowLeft' && currentLbIdx > 0) {
+                showLightboxByIndex(currentLbIdx - 1);
+            } else if (e.key === 'ArrowRight' && currentLbIdx < filteredList.length - 1) {
+                showLightboxByIndex(currentLbIdx + 1);
+            } else if (e.key === '+' || e.key === '=') {
+                zoomLevel = Math.min(2.25, +(zoomLevel + 0.25).toFixed(2));
+                applyImageTransform();
+            } else if (e.key === '-') {
+                zoomLevel = Math.max(0.75, +(zoomLevel - 0.25).toFixed(2));
+                applyImageTransform();
+            }
+        });
+
+        // 모바일·태블릿 터치 스와이프 (100% 배율일 때 이전/다음 넘기기)
+        lbStage.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1 && zoomLevel <= 1.0) {
+                touchStartX = e.touches[0].clientX;
+            }
+        }, { passive: true });
+
+        lbStage.addEventListener('touchend', (e) => {
+            if (touchStartX === null || e.changedTouches.length === 0 || zoomLevel > 1.0) return;
+            const diffX = e.changedTouches[0].clientX - touchStartX;
+            touchStartX = null;
+            if (Math.abs(diffX) > 55) {
+                if (diffX < 0 && currentLbIdx < filteredList.length - 1) {
+                    showLightboxByIndex(currentLbIdx + 1);
+                } else if (diffX > 0 && currentLbIdx > 0) {
+                    showLightboxByIndex(currentLbIdx - 1);
+                }
+            }
+        }, { passive: true });
+
+        // 초기 실행
+        updateViewedUI();
+        updateFilterCounts();
+        renderCards();
+    })();
+    </script>
+</body>
+</html>
