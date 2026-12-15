@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>기하 융합 주제 탐구 시뮬레이터</title>
+    
+    <!-- 필수 라이브러리 및 환경 세팅 (CDN, 폰트, MathJax) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<!-- ====================================================================== -->
+<!-- 🚨 [학생 코딩 영역] 기존 코드를 지우지 말고, 아래 빈칸에 AI 코드를 그대로 붙여넣으세요! 🚨 -->
+<!-- ====================================================================== -->
+
+<style>
+  :root {
+    --bg-dark: #0b1329;
+    --card-bg: rgba(15, 23, 42, 0.75);
+    --border-color: rgba(255, 255, 255, 0.12);
+    --primary-cyan: #00f2fe;
+    --secondary-teal: #4facfe;
+    --accent-amber: #ffb347;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  body {
+    background: linear-gradient(135deg, #0b1329 0%, #1a233a 50%, #0d1b2a 100%);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .app-container {
+    width: 100%;
+    max-width: 1280px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Header */
+  .header {
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 20px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
+  }
+
+  .header-title-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .header-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, var(--primary-cyan), var(--secondary-teal));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .badge {
+    background: rgba(0, 242, 254, 0.15);
+    border: 1px solid var(--primary-cyan);
+    color: var(--primary-cyan);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  /* Main Grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 968px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .glass-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 3D Canvas Area */
+  .canvas-container {
+    position: relative;
+    height: 520px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    background: rgba(5, 10, 20, 0.6);
+    padding: 0;
+  }
+
+  /* [수정] 리사이즈 시 캔버스가 컨테이너 크기를 고정·팽창시키지 않도록 절대 배치 */
+  #canvas3d {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  #canvas3d canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+  }
+
+  .canvas-overlay-info {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 2;
+    background: rgba(11, 19, 41, 0.85);
+    border: 1px solid var(--border-color);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  .canvas-overlay-info span {
+    color: var(--primary-cyan);
+    font-weight: 600;
+  }
+
+  /* Controls & Dashboard */
+  .controls-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .section-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-main);
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .slider-label-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .slider-value {
+    color: var(--primary-cyan);
+    font-weight: 700;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.15);
+    outline: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--primary-cyan);
+    cursor: pointer;
+    box-shadow: 0 0 10px var(--primary-cyan);
+    transition: transform 0.1s;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+  }
+
+  /* Dashboard Cards Grid */
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 10px;
+  }
+
+  .metric-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .metric-card.highlight {
+    background: rgba(0, 242, 254, 0.05);
+    border-color: rgba(0, 242, 254, 0.25);
+  }
+
+  .metric-title {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .metric-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  .metric-value.cyan { color: var(--primary-cyan); }
+  .metric-value.amber { color: var(--accent-amber); }
+
+  /* Footer Explanation */
+  .footer {
+    line-height: 1.6;
+    font-size: 0.92rem;
+    color: var(--text-muted);
+  }
+
+  .footer h3 {
+    font-size: 1rem;
+    color: var(--text-main);
+    margin-bottom: 8px;
+  }
+
+  .equation-box {
+    background: rgba(0, 0, 0, 0.25);
+    border-left: 3px solid var(--primary-cyan);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin-top: 10px;
+    color: var(--text-main);
+  }
+</style>
+
+<div class="app-container">
+  <!-- Header -->
+  <header class="header">
+    <div class="header-title-group">
+      <h1 class="header-title">주사 투여 각도에 따른 피부 면적 정사영 시뮬레이터</h1>
+      <span class="badge">간호학과 × 고교 기하 (공간도형)</span>
+    </div>
+  </header>
+
+  <!-- Main Grid -->
+  <main class="main-grid">
+    <!-- Left: 3D Canvas -->
+    <div class="glass-card canvas-container">
+      <div id="canvas3d"></div>
+      <div class="canvas-overlay-info">
+        마우스 드래그: <span>3D 회전</span> | 스크롤: <span>확대/축소</span>
+      </div>
+    </div>
+
+    <!-- Right: Controls & Dashboard -->
+    <div class="glass-card controls-section">
+      <div class="section-title">
+        <span>기하학적 변수 조작</span>
+      </div>
+
+      <!-- Slider 1: Radius -->
+      <div class="slider-group">
+        <div class="slider-label-row">
+          <span>주사 단면 반지름 ($r$)</span>
+          <span class="slider-value" id="val-r">3.0 mm</span>
+        </div>
+        <input type="range" id="slider-r" min="1.0" max="5.0" step="0.1" value="3.0">
+      </div>
+
+      <!-- Slider 2: Dihedral Angle theta -->
+      <div class="slider-group">
+        <div class="slider-label-row">
+          <span>투여 이면각 ($\theta$)</span>
+          <span class="slider-value" id="val-theta">45°</span>
+        </div>
+        <input type="range" id="slider-theta" min="0" max="80" step="1" value="45">
+      </div>
+
+      <!-- Slider 3: Height h -->
+      <div class="slider-group">
+        <div class="slider-label-row">
+          <span>피부와의 높이 ($h$)</span>
+          <span class="slider-value" id="val-h">2.5 mm</span>
+        </div>
+        <input type="range" id="slider-h" min="1.0" max="5.0" step="0.1" value="2.5">
+      </div>
+
+      <div class="section-title" style="margin-top: 10px;">
+        <span>수학적 계산 대시보드</span>
+      </div>
+
+      <!-- Dashboard Grid -->
+      <div class="dashboard-grid">
+        <div class="metric-card">
+          <span class="metric-title">원래 단면 넓이 ($S$)</span>
+          <span class="metric-value" id="res-s">28.27 mm²</span>
+        </div>
+        <div class="metric-card highlight">
+          <span class="metric-title">정사영 넓이 ($S' = S \cos\theta$)</span>
+          <span class="metric-value cyan" id="res-sp">20.00 mm²</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-title">정사영 단축 길이 ($2b = 2r \cos\theta$)</span>
+          <span class="metric-value" id="res-2b">4.24 mm</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-title">정사영 장축 길이 ($2a = 2r$)</span>
+          <span class="metric-value" id="res-2a">6.00 mm</span>
+        </div>
+        <div class="metric-card highlight" style="grid-column: span 2;">
+          <span class="metric-title">피부 접촉 투사면적 감소율 ($1 - \cos\theta$)</span>
+          <span class="metric-value amber" id="res-ratio">29.29 %</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer Explanation -->
+  <footer class="footer glass-card">
+    <h3>📐 교과 연계 기하학적 원리: 공간도형과 정사영 (Orthogonal Projection)</h3>
+    <p>
+      주사 바늘의 3D 원형 절단면(넓이 $S$)이 피부 표면 평면과 이면각 $\theta$를 이룰 때, 피부 평면상에 수직으로 투사되어 형성되는 접촉 영역은 타원형 정사영(넓이 $S'$)을 이룹니다.
+    </p>
+    <div class="equation-box">
+      <strong>[정사영 공식]</strong> $S' = S \cdot \cos\theta = \pi r^2 \cos\theta$ <br>
+      • 이면각 $\theta = 0^\circ$ (평행 수직 투여 시): 정사영은 원래 원과 동일 ($S' = S$)<br>
+      • 이면각 $\theta$가 증가할수록: 정사영 타원의 단축 길이($2r\cos\theta$)가 줄어들어 넓이가 감소합니다.
+    </div>
+  </footer>
+</div>
+
+<script>
+  // Global Three.js Context
+  let scene, camera, renderer;
+  let skinPlane, skinGrid;
+  let needleGroup, needleDiskMesh, needleCylinderMesh, needleTipMesh;
+  let projectedEllipseMesh;
+  let projectionLines = [];
+  let isInitialized = false;
+
+  // Interaction State
+  let isDragging = false;
+  let previousMousePosition = { x: 0, y: 0 };
+  let cameraAngleX = 0.5;
+  let cameraAngleY = 0.6;
+  let cameraRadius = 16;
+  const cameraTarget = new THREE.Vector3(0, 1.5, 0);
+
+  const NUM_PROJ_LINES = 12;
+
+  /**
+   * Three.js 씬, 카메라, 렌더러 및 이벤트 초기화
+   */
+  function init() {
+    if (isInitialized) return;
+    isInitialized = true;
+
+    const container = document.getElementById('canvas3d');
+    if (!container) return;
+    const width = container.clientWidth || 600;
+    const height = container.clientHeight || 520;
+
+    // 1. Scene
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x070c18);
+
+    // 2. Camera
+    camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+    updateCameraPosition();
+
+    // 3. Renderer
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    // 4. Lights
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+    scene.add(ambientLight);
+
+    const dirLight1 = new THREE.DirectionalLight(0x00f2fe, 1.2);
+    dirLight1.position.set(10, 20, 10);
+    scene.add(dirLight1);
+
+    const dirLight2 = new THREE.DirectionalLight(0xffb347, 0.5);
+    dirLight2.position.set(-10, -10, -10);
+    scene.add(dirLight2);
+
+    // 5. Initialize 3D Objects
+    initObjects();
+
+    // 6. Setup Mouse Interaction
+    setupInteraction(container);
+
+    // 7. Initial Draw
+    updateGeometry();
+
+    // 8. Animation Loop
+    animate();
+
+    // Window & Container Resize Handler
+    function handleResize() {
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      // [수정] 0px 리사이즈 방어 조건 추가
+      if (w <= 0 || h <= 0) return;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+
+    window.addEventListener('resize', handleResize);
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(handleResize);
+      ro.observe(container);
+    }
+  }
+
+  /**
+   * 피부 평면, 주사기 단면 원, 정사영 타원 및 수직 투영선 생성
+   */
+  function initObjects() {
+    // A. Skin Surface Plane (y = 0)
+    const planeGeo = new THREE.PlaneGeometry(14, 14);
+    const planeMat = new THREE.MeshStandardMaterial({
+      color: 0x1e293b,
+      side: THREE.DoubleSide,
+      roughness: 0.8,
+      metalness: 0.2,
+      transparent: true,
+      opacity: 0.85
+    });
+    skinPlane = new THREE.Mesh(planeGeo, planeMat);
+    skinPlane.rotation.x = -Math.PI / 2;
+    scene.add(skinPlane);
+
+    // Skin Grid
+    skinGrid = new THREE.GridHelper(14, 14, 0x00f2fe, 0x334155);
+    skinGrid.position.y = 0.001;
+    scene.add(skinGrid);
+
+    // B. Needle Group (Tilted Cross-Section & Cylinder)
+    needleGroup = new THREE.Group();
+    scene.add(needleGroup);
+
+    // Needle Cross-Section Disk (Radius 1 base, scaled dynamically)
+    const diskGeo = new THREE.CircleGeometry(1, 64);
+    const diskMat = new THREE.MeshStandardMaterial({
+      color: 0x00f2fe,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.75,
+      emissive: 0x00f2fe,
+      emissiveIntensity: 0.3
+    });
+    needleDiskMesh = new THREE.Mesh(diskGeo, diskMat);
+    // Orient disk initially parallel to XZ plane (normal pointing up along Y)
+    needleDiskMesh.rotation.x = -Math.PI / 2;
+    needleGroup.add(needleDiskMesh);
+
+    // Syringe Body Cylinder extending along normal (local +Y)
+    const cylGeo = new THREE.CylinderGeometry(0.25, 0.25, 5, 32);
+    const cylMat = new THREE.MeshStandardMaterial({
+      color: 0x94a3b8,
+      transparent: true,
+      opacity: 0.45,
+      roughness: 0.3
+    });
+    needleCylinderMesh = new THREE.Mesh(cylGeo, cylMat);
+    needleCylinderMesh.position.y = 2.5; // extend upwards from disk
+    needleGroup.add(needleCylinderMesh);
+
+    // Syringe Tip Cone
+    const coneGeo = new THREE.ConeGeometry(0.25, 0.8, 32);
+    const coneMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.2 });
+    needleTipMesh = new THREE.Mesh(coneGeo, coneMat);
+    needleTipMesh.position.y = -0.4;
+    needleTipMesh.rotation.x = Math.PI;
+    needleGroup.add(needleTipMesh);
+
+    // C. Projected Ellipse on Skin Surface (y = 0.005)
+    const projGeo = new THREE.CircleGeometry(1, 64);
+    const projMat = new THREE.MeshBasicMaterial({
+      color: 0xffb347,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.65
+    });
+    projectedEllipseMesh = new THREE.Mesh(projGeo, projMat);
+    projectedEllipseMesh.rotation.x = -Math.PI / 2;
+    projectedEllipseMesh.position.y = 0.005;
+    scene.add(projectedEllipseMesh);
+
+    // D. Projection Lines (Pre-allocated Object Reuse)
+    // [수정] 빈 BufferGeometry에 computeLineDistances()를 호출해 발생하던 초기화 TypeError 크래시 해결
+    //       초기 더미 정점 설정 및 동적 선분 절두체 컬링 방지(frustumCulled = false) 적용
+    const lineMat = new THREE.LineDashedMaterial({
+      color: 0xffb347,
+      dashSize: 0.2,
+      gapSize: 0.1,
+      transparent: true,
+      opacity: 0.6
+    });
+
+    for (let i = 0; i < NUM_PROJ_LINES; i++) {
+      const lineGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(0, 1, 0)
+      ]);
+      const line = new THREE.Line(lineGeo, lineMat);
+      line.frustumCulled = false;
+      line.computeLineDistances();
+      scene.add(line);
+      projectionLines.push(line);
+    }
+  }
+
+  /**
+   * 슬라이더 입력값에 따른 주사기 단면, 정사영 타원, 투영선 및 대시보드 갱신
+   */
+  function updateGeometry() {
+    // Read Input Values
+    const r = parseFloat(document.getElementById('slider-r').value);
+    const thetaDeg = parseFloat(document.getElementById('slider-theta').value);
+    const h = parseFloat(document.getElementById('slider-h').value);
+    const thetaRad = (thetaDeg * Math.PI) / 180;
+
+    // Update Label UI (Plain Text only)
+    document.getElementById('val-r').textContent = r.toFixed(1) + ' mm';
+    document.getElementById('val-theta').textContent = thetaDeg + '°';
+    document.getElementById('val-h').textContent = h.toFixed(1) + ' mm';
+
+    // Mathematical Calculations
+    const S = Math.PI * r * r;
+    const Sp = S * Math.cos(thetaRad);
+    const axis2b = 2 * r * Math.cos(thetaRad);
+    const axis2a = 2 * r;
+    const ratio = (1 - Math.cos(thetaRad)) * 100;
+
+    // Dashboard UI Update (Plain Text only - No MathJax call in loop)
+    document.getElementById('res-s').textContent = S.toFixed(2) + ' mm²';
+    document.getElementById('res-sp').textContent = Sp.toFixed(2) + ' mm²';
+    document.getElementById('res-2b').textContent = axis2b.toFixed(2) + ' mm';
+    document.getElementById('res-2a').textContent = axis2a.toFixed(2) + ' mm';
+    document.getElementById('res-ratio').textContent = ratio.toFixed(2) + ' %';
+
+    // --- 3D Object Transformations (Object Reuse Pattern) ---
+
+    // 1. Needle Group Position & Tilt Angle
+    needleGroup.position.set(0, h, 0);
+    needleGroup.rotation.z = thetaRad; // tilt around Z axis
+
+    // Scale disk to radius r
+    needleDiskMesh.scale.set(r, r, 1);
+
+    // 2. Projected Ellipse Transformation on y = 0
+    // Tilting around Z axis shrinks X-radius by cos(theta), Z-radius remains r
+    projectedEllipseMesh.scale.set(r * Math.cos(thetaRad), r, 1);
+
+    // 3. Update Projection Vertical Lines (Safe Method: setFromPoints)
+    for (let i = 0; i < NUM_PROJ_LINES; i++) {
+      const phi = (i / NUM_PROJ_LINES) * Math.PI * 2;
+      
+      // Local point on unrotated disk of radius r in XZ plane
+      const localX = r * Math.cos(phi);
+      const localZ = r * Math.sin(phi);
+
+      // World coordinates of tilted disk point:
+      // Rotated around Z by thetaRad and shifted by (0, h, 0)
+      const worldX = localX * Math.cos(thetaRad);
+      const worldY = h + localX * Math.sin(thetaRad);
+      const worldZ = localZ;
+
+      // Projected point straight down on skin surface (y = 0.005)
+      const projX = worldX;
+      const projY = 0.005;
+      const projZ = worldZ;
+
+      const pts = [
+        new THREE.Vector3(worldX, worldY, worldZ),
+        new THREE.Vector3(projX, projY, projZ)
+      ];
+
+      projectionLines[i].geometry.setFromPoints(pts);
+      projectionLines[i].computeLineDistances();
+      projectionLines[i].geometry.computeBoundingSphere();
+    }
+  }
+
+  function setupInteraction(container) {
+    // Slider Events
+    ['slider-r', 'slider-theta', 'slider-h'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateGeometry);
+    });
+
+    // Custom Orbit Controls (Mouse Drag & Scroll Zoom)
+    container.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      previousMousePosition = { x: e.clientX, y: e.clientY };
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const deltaX = e.clientX - previousMousePosition.x;
+      const deltaY = e.clientY - previousMousePosition.y;
+
+      cameraAngleY -= deltaX * 0.008;
+      cameraAngleX = Math.max(0.1, Math.min(Math.PI / 2 - 0.05, cameraAngleX + deltaY * 0.008));
+
+      previousMousePosition = { x: e.clientX, y: e.clientY };
+      updateCameraPosition();
+    });
+
+    window.addEventListener('mouseup', () => { isDragging = false; });
+
+    container.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      cameraRadius = Math.max(6, Math.min(30, cameraRadius + e.deltaY * 0.015));
+      updateCameraPosition();
+    }, { passive: false });
+  }
+
+  function updateCameraPosition() {
+    camera.position.x = cameraTarget.x + cameraRadius * Math.cos(cameraAngleX) * Math.sin(cameraAngleY);
+    camera.position.y = cameraTarget.y + cameraRadius * Math.sin(cameraAngleX);
+    camera.position.z = cameraTarget.z + cameraRadius * Math.cos(cameraAngleX) * Math.cos(cameraAngleY);
+    camera.lookAt(cameraTarget);
+  }
+
+  function animate() {
+    requestAnimationFrame(animate);
+    renderer.render(scene, camera);
+  }
+
+  // [수정] 문서 로드 상태에 따른 안전한 단일 초기화
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+</script>
+
+</body>
+</html>

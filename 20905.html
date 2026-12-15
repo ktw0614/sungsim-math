@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>기하 융합 주제 탐구 시뮬레이터</title>
+    
+    <!-- 필수 라이브러리 및 환경 세팅 (CDN, 폰트, MathJax) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<!-- ====================================================================== -->
+<!-- 🚨 [학생 코딩 영역] 기존 코드를 지우지 말고, 아래 빈칸에 AI 코드를 그대로 붙여넣으세요! 🚨 -->
+<!-- ====================================================================== -->
+
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  body {
+    background: linear-gradient(135deg, #070a12 0%, #0f172a 50%, #1e1b4b 100%);
+    color: #f8fafc;
+    min-height: 100vh;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .glass-panel {
+    background: rgba(15, 23, 42, 0.75);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  }
+
+  /* Header */
+  header {
+    padding: 20px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .title-group h1 {
+    font-size: 1.45rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .title-group p {
+    font-size: 0.85rem;
+    color: #94a3b8;
+    margin-top: 4px;
+  }
+
+  .badge-group {
+    display: flex;
+    gap: 8px;
+  }
+
+  .badge {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .badge-cyan {
+    background: rgba(6, 182, 212, 0.15);
+    color: #22d3ee;
+    border: 1px solid rgba(6, 182, 212, 0.3);
+  }
+
+  .badge-amber {
+    background: rgba(245, 158, 11, 0.15);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+  }
+
+  /* Main Grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 390px;
+    gap: 20px;
+    flex: 1;
+  }
+
+  @media (max-width: 1024px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* 3D Canvas Area */
+  .canvas-card {
+    position: relative;
+    overflow: hidden;
+    min-height: 540px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* [수정] 리사이즈 시 캔버스가 컨테이너 크기를 고정·팽창시키지 않도록 절대 배치 */
+  #canvas-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 540px;
+    flex: 1;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  #canvas-container canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+  }
+
+  #canvas-container:active {
+    cursor: grabbing;
+  }
+
+  .canvas-overlay {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.75rem;
+    padding: 6px 12px;
+    background: rgba(15, 23, 42, 0.85);
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .color-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  /* Controls & Dashboard Area */
+  .control-card {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    max-height: 820px;
+    overflow-y: auto;
+  }
+
+  .control-card::-webkit-scrollbar {
+    width: 6px;
+  }
+  .control-card::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 3px;
+  }
+
+  .section-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .slider-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: #cbd5e1;
+  }
+
+  .slider-value {
+    font-weight: 600;
+    color: #38bdf8;
+    font-family: monospace;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 5px;
+    border-radius: 3px;
+    background: #334155;
+    outline: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #38bdf8;
+    cursor: pointer;
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+    transition: transform 0.1s ease;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+  }
+
+  /* Dashboard Stats */
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .stat-box {
+    background: rgba(30, 41, 59, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .stat-label {
+    font-size: 0.68rem;
+    color: #94a3b8;
+    letter-spacing: 0.3px;
+  }
+
+  .stat-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #f8fafc;
+    font-family: monospace;
+  }
+
+  .stat-status {
+    grid-column: span 2;
+    background: rgba(6, 182, 212, 0.1);
+    border: 1px solid rgba(6, 182, 212, 0.3);
+    text-align: center;
+    padding: 8px;
+  }
+
+  .stat-status .stat-value {
+    color: #22d3ee;
+    font-size: 0.9rem;
+  }
+
+  /* Footer Math Box */
+  footer {
+    padding: 20px 24px;
+  }
+
+  .footer-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #fbbf24;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .formula-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 14px;
+  }
+
+  .formula-card {
+    background: rgba(30, 41, 59, 0.5);
+    border-radius: 12px;
+    padding: 12px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .formula-card h4 {
+    font-size: 0.82rem;
+    color: #38bdf8;
+    margin-bottom: 4px;
+  }
+
+  .formula-card p {
+    font-size: 0.78rem;
+    color: #94a3b8;
+    line-height: 1.45;
+  }
+</style>
+
+<header class="glass-panel">
+  <div class="title-group">
+    <h1>🔬 바이오 센서 칩(Bio-MEMS) 3D 기하 시뮬레이터</h1>
+    <p>구(Sphere)의 방정식과 채널 평면의 공간벡터 분해 및 단면 교차 분석</p>
+  </div>
+  <div class="badge-group">
+    <span class="badge badge-cyan">반도체 × 약학 융합</span>
+    <span class="badge badge-amber">고교 기하 교과 연계</span>
+  </div>
+</header>
+
+<div class="main-grid">
+  <div class="glass-panel canvas-card">
+    <div id="canvas-container"></div>
+    <div class="canvas-overlay">
+      <div class="legend-item"><div class="color-dot" style="background:#06b6d4;"></div> 구형 바이오 센서 (반지름 r)</div>
+      <div class="legend-item"><div class="color-dot" style="background:#64748b;"></div> 미세 채널 평면 (ax + by + cz + d = 0)</div>
+      <div class="legend-item"><div class="color-dot" style="background:#f59e0b;"></div> 평면 법선벡터 (n)</div>
+      <div class="legend-item"><div class="color-dot" style="background:#14b8a6;"></div> 센서 위치벡터 (u)</div>
+      <div class="legend-item"><div class="color-dot" style="background:#ef4444;"></div> 최단 수직거리 (d)</div>
+      <div class="legend-item"><div class="color-dot" style="background:#38bdf8;"></div> 교차 단면 원 (반지름 R)</div>
+    </div>
+  </div>
+
+  <div class="glass-panel control-card">
+    <div class="section-title">🎛️ 기하학적 파라미터 조작</div>
+    
+    <div class="slider-group">
+      <div class="slider-item">
+        <div class="slider-header"><span>구 반지름 (r)</span><span class="slider-value" id="val-r">2.50</span></div>
+        <input type="range" id="slider-r" min="0.5" max="4.0" step="0.1" value="2.5">
+      </div>
+      <div class="slider-item">
+        <div class="slider-header"><span>구 중심 X₀</span><span class="slider-value" id="val-x0">1.00</span></div>
+        <input type="range" id="slider-x0" min="-4.0" max="4.0" step="0.1" value="1.0">
+      </div>
+      <div class="slider-item">
+        <div class="slider-header"><span>구 중심 Y₀</span><span class="slider-value" id="val-y0">1.00</span></div>
+        <input type="range" id="slider-y0" min="-4.0" max="4.0" step="0.1" value="1.0">
+      </div>
+      <div class="slider-item">
+        <div class="slider-header"><span>구 중심 Z₀</span><span class="slider-value" id="val-z0">2.50</span></div>
+        <input type="range" id="slider-z0" min="-1.0" max="5.0" step="0.1" value="2.5">
+      </div>
+      <div class="slider-item">
+        <div class="slider-header"><span>평면 법선 N_x</span><span class="slider-value" id="val-nx">0.00</span></div>
+        <input type="range" id="slider-nx" min="-1.0" max="1.0" step="0.05" value="0.0">
+      </div>
+      <div class="slider-item">
+        <div class="slider-header"><span>평면 법선 N_y</span><span class="slider-value" id="val-ny">0.50</span></div>
+        <input type="range" id="slider-ny" min="-1.0" max="1.0" step="0.05" value="0.5">
+      </div>
+      <div class="slider-item">
+        <div class="slider-header"><span>평면 법선 N_z</span><span class="slider-value" id="val-nz">1.00</span></div>
+        <input type="range" id="slider-nz" min="0.1" max="1.0" step="0.05" value="1.0">
+      </div>
+      <div class="slider-item">
+        <div class="slider-header"><span>평면 위치 상수 D</span><span class="slider-value" id="val-d">0.00</span></div>
+        <input type="range" id="slider-d" min="-4.0" max="4.0" step="0.1" value="0.0">
+      </div>
+    </div>
+
+    <div class="section-title">📊 기하학적 계산 대시보드</div>
+    <div class="dashboard-grid">
+      <div class="stat-box stat-status">
+        <div class="stat-label">센서-채널 상태</div>
+        <div class="stat-value" id="out-status">교차 발생</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">수직 거리 (d)</div>
+        <div class="stat-value" id="out-dist">0.000</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">단면 원 반지름 (R)</div>
+        <div class="stat-value" id="out-radius">0.000</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">단면 원 넓이 (A)</div>
+        <div class="stat-value" id="out-area">0.000</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">벡터 내적 (u · n)</div>
+        <div class="stat-value" id="out-dot">0.000</div>
+      </div>
+      <div class="stat-box" style="grid-column: span 2;">
+        <div class="stat-label">위치벡터-법선벡터 사잇각 (θ)</div>
+        <div class="stat-value" id="out-angle">0.0°</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="glass-panel">
+  <div class="footer-title">📐 고등학교 기하 교과서 수식 원리 및 해설</div>
+  <div class="formula-grid">
+    <div class="formula-card">
+      <h4>1. 구의 방정식 (Bio-MEMS 입자)</h4>
+      <p>중심이 $(x_0, y_0, z_0)$이고 반지름이 $r$인 구의 방정식:</p>
+      <p style="margin-top:4px; color:#f8fafc;">$$(x-x_0)^2 + (y-y_0)^2 + (z-z_0)^2 = r^2$$</p>
+    </div>
+    <div class="formula-card">
+      <h4>2. 점과 평면 사이의 거리</h4>
+      <p>구의 중심에서 평면 $ax + by + cz + d = 0$까지의 최단거리:</p>
+      <p style="margin-top:4px; color:#f8fafc;">$$d = \frac{|a x_0 + b y_0 + c z_0 + d|}{\sqrt{a^2 + b^2 + c^2}}$$</p>
+    </div>
+    <div class="formula-card">
+      <h4>3. 교차 단면 원의 넓이</h4>
+      <p>구와 평면이 교차할 때 형성되는 접촉 단면 원의 넓이 ($r > d$):</p>
+      <p style="margin-top:4px; color:#f8fafc;">$$A = \pi R^2 = \pi (r^2 - d^2)$$</p>
+    </div>
+    <div class="formula-card">
+      <h4>4. 공간벡터 내적 및 이면각</h4>
+      <p>위치벡터 $\vec{u}$와 평면 법선벡터 $\vec{n}$ 사이의 각도 계산:</p>
+      <p style="margin-top:4px; color:#f8fafc;">$$\cos\theta = \frac{\vec{u} \cdot \vec{n}}{|\vec{u}||\vec{n}|}$$</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  let scene, camera, renderer;
+  let sphereMesh, sphereCenterMarker;
+  let planeMesh, planeGrid;
+  let normalArrow, posArrow, distLine;
+  let circleFillMesh, circleLineMesh;
+  let isInitialized = false;
+
+  let isDragging = false;
+  let previousMousePosition = { x: 0, y: 0 };
+  let cameraAngleX = 0.5;
+  let cameraAngleY = 0.6;
+  let cameraRadius = 15;
+
+  const sliders = {
+    r: document.getElementById('slider-r'),
+    x0: document.getElementById('slider-x0'),
+    y0: document.getElementById('slider-y0'),
+    z0: document.getElementById('slider-z0'),
+    nx: document.getElementById('slider-nx'),
+    ny: document.getElementById('slider-ny'),
+    nz: document.getElementById('slider-nz'),
+    d: document.getElementById('slider-d')
+  };
+
+  const valDisplays = {
+    r: document.getElementById('val-r'),
+    x0: document.getElementById('val-x0'),
+    y0: document.getElementById('val-y0'),
+    z0: document.getElementById('val-z0'),
+    nx: document.getElementById('val-nx'),
+    ny: document.getElementById('val-ny'),
+    nz: document.getElementById('val-nz'),
+    d: document.getElementById('val-d')
+  };
+
+  const outDisplays = {
+    status: document.getElementById('out-status'),
+    dist: document.getElementById('out-dist'),
+    radius: document.getElementById('out-radius'),
+    area: document.getElementById('out-area'),
+    dot: document.getElementById('out-dot'),
+    angle: document.getElementById('out-angle')
+  };
+
+  /**
+   * Three.js 씬, 카메라, 렌더러 및 포인터 인터랙션 초기화
+   */
+  function initScene() {
+    if (isInitialized) return;
+    const container = document.getElementById('canvas-container');
+    if (!container) return;
+    isInitialized = true;
+
+    const width = container.clientWidth || 600;
+    const height = container.clientHeight || 540;
+
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x070a12);
+
+    camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+    updateCameraPosition();
+
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    // Lights
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+    scene.add(ambientLight);
+
+    const dirLight1 = new THREE.DirectionalLight(0x38bdf8, 0.8);
+    dirLight1.position.set(10, 20, 15);
+    scene.add(dirLight1);
+
+    const dirLight2 = new THREE.DirectionalLight(0xc084fc, 0.4);
+    dirLight2.position.set(-10, -10, -10);
+    scene.add(dirLight2);
+
+    // Grid & Axes
+    const gridHelper = new THREE.GridHelper(16, 16, 0x334155, 0x1e293b);
+    gridHelper.position.y = -0.01;
+    scene.add(gridHelper);
+
+    const axesHelper = new THREE.AxesHelper(4);
+    scene.add(axesHelper);
+
+    // Camera Interaction - [수정] window 기준 pointermove 감지로 캔버스 밖 드래그 끊김 방지
+    container.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      previousMousePosition = { x: e.clientX, y: e.clientY };
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const deltaX = e.clientX - previousMousePosition.x;
+      const deltaY = e.clientY - previousMousePosition.y;
+
+      cameraAngleY -= deltaX * 0.008;
+      cameraAngleX += deltaY * 0.008;
+      cameraAngleX = Math.max(-Math.PI / 2 + 0.05, Math.min(Math.PI / 2 - 0.05, cameraAngleX));
+
+      previousMousePosition = { x: e.clientX, y: e.clientY };
+      updateCameraPosition();
+    });
+
+    window.addEventListener('pointerup', () => { isDragging = false; });
+
+    container.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      cameraRadius += e.deltaY * 0.01;
+      cameraRadius = Math.max(6, Math.min(32, cameraRadius));
+      updateCameraPosition();
+    }, { passive: false });
+
+    initObjects();
+
+    Object.values(sliders).forEach(slider => {
+      slider.addEventListener('input', updateGeometry);
+    });
+
+    window.addEventListener('resize', onWindowResize);
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(onWindowResize);
+      ro.observe(container);
+    }
+
+    updateGeometry();
+    animate();
+  }
+
+  function updateCameraPosition() {
+    camera.position.x = cameraRadius * Math.cos(cameraAngleX) * Math.sin(cameraAngleY);
+    camera.position.y = cameraRadius * Math.sin(cameraAngleX);
+    camera.position.z = cameraRadius * Math.cos(cameraAngleX) * Math.cos(cameraAngleY);
+    camera.lookAt(0, 1, 0);
+  }
+
+  /**
+   * 바이오 센서 구, 채널 평면, 법선·위치벡터 화살표, 수직거리선 및 교차 단면 원 생성
+   */
+  function initObjects() {
+    // 1. Sphere Mesh
+    const sphereGeo = new THREE.SphereGeometry(1, 32, 32);
+    const sphereMat = new THREE.MeshStandardMaterial({
+      color: 0x06b6d4,
+      transparent: true,
+      opacity: 0.45,
+      roughness: 0.2,
+      metalness: 0.1,
+      wireframe: false
+    });
+    sphereMesh = new THREE.Mesh(sphereGeo, sphereMat);
+    scene.add(sphereMesh);
+
+    // Sphere Center Marker
+    const markerGeo = new THREE.SphereGeometry(0.12, 16, 16);
+    const markerMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee });
+    sphereCenterMarker = new THREE.Mesh(markerGeo, markerMat);
+    scene.add(sphereCenterMarker);
+
+    // 2. Channel Plane Mesh - [수정] 교차 단면 원과의 깜박임(z-fighting) 방지를 위해 depthWrite: false 적용
+    const planeGeo = new THREE.PlaneGeometry(12, 12, 12, 12);
+    const planeMat = new THREE.MeshStandardMaterial({
+      color: 0x1e293b,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.7,
+      roughness: 0.5,
+      wireframe: false,
+      depthWrite: false
+    });
+    planeMesh = new THREE.Mesh(planeGeo, planeMat);
+
+    const wireframeGeo = new THREE.WireframeGeometry(planeGeo);
+    const wireframeMat = new THREE.LineBasicMaterial({ color: 0x475569, transparent: true, opacity: 0.3 });
+    planeGrid = new THREE.LineSegments(wireframeGeo, wireframeMat);
+    planeMesh.add(planeGrid);
+    scene.add(planeMesh);
+
+    // 3. Normal Vector Arrow
+    normalArrow = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 0), 2.5, 0xf59e0b, 0.4, 0.2);
+    scene.add(normalArrow);
+
+    // 4. Position Vector Arrow
+    posArrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 0), 1, 0x14b8a6, 0.3, 0.15);
+    scene.add(posArrow);
+
+    // 5. Distance Line Segment - [수정] 동적 선분 절두체 컬링 방지
+    const lineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+    const lineMat = new THREE.LineBasicMaterial({ color: 0xef4444, linewidth: 2 });
+    distLine = new THREE.Line(lineGeo, lineMat);
+    distLine.frustumCulled = false;
+    scene.add(distLine);
+
+    // 6. Intersection Circle (Mesh & Border)
+    const circleGeo = new THREE.CircleGeometry(1, 64);
+    const circleMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.55,
+      depthWrite: false
+    });
+    circleFillMesh = new THREE.Mesh(circleGeo, circleMat);
+    scene.add(circleFillMesh);
+
+    const circleEdgeGeo = new THREE.BufferGeometry().setFromPoints(
+      new THREE.Path().absarc(0, 0, 1, 0, Math.PI * 2, true).getPoints(64)
+    );
+    const circleEdgeMat = new THREE.LineBasicMaterial({ color: 0x0284c7, linewidth: 3 });
+    circleLineMesh = new THREE.LineLoop(circleEdgeGeo, circleEdgeMat);
+    scene.add(circleLineMesh);
+  }
+
+  /**
+   * 슬라이더 입력값에 따른 구-평면 거리, 교차 단면 원, 벡터 내적 및 대시보드 갱신
+   */
+  function updateGeometry() {
+    const r = parseFloat(sliders.r.value);
+    const x0 = parseFloat(sliders.x0.value);
+    const y0 = parseFloat(sliders.y0.value);
+    const z0 = parseFloat(sliders.z0.value);
+    const rawNx = parseFloat(sliders.nx.value);
+    const rawNy = parseFloat(sliders.ny.value);
+    const rawNz = parseFloat(sliders.nz.value);
+    const dVal = parseFloat(sliders.d.value);
+
+    // Update Slider Displays
+    valDisplays.r.textContent = r.toFixed(2);
+    valDisplays.x0.textContent = x0.toFixed(2);
+    valDisplays.y0.textContent = y0.toFixed(2);
+    valDisplays.z0.textContent = z0.toFixed(2);
+    valDisplays.nx.textContent = rawNx.toFixed(2);
+    valDisplays.ny.textContent = rawNy.toFixed(2);
+    valDisplays.nz.textContent = rawNz.toFixed(2);
+    valDisplays.d.textContent = dVal.toFixed(2);
+
+    // Normal Vector Normalization
+    let nLen = Math.sqrt(rawNx * rawNx + rawNy * rawNy + rawNz * rawNz);
+    if (nLen < 0.0001) nLen = 1;
+    const nx = rawNx / nLen;
+    const ny = rawNy / nLen;
+    const nz = rawNz / nLen;
+    const normalVec = new THREE.Vector3(nx, ny, nz);
+
+    // 1. Update Sphere
+    sphereMesh.position.set(x0, y0, z0);
+    sphereMesh.scale.set(r, r, r);
+    sphereCenterMarker.position.set(x0, y0, z0);
+
+    // 2. Update Plane Position & Orientation
+    const defaultNormal = new THREE.Vector3(0, 0, 1);
+    const planeQuaternion = new THREE.Quaternion().setFromUnitVectors(defaultNormal, normalVec);
+
+    const planeCenter = new THREE.Vector3(-dVal * nx, -dVal * ny, -dVal * nz);
+    planeMesh.position.copy(planeCenter);
+    planeMesh.quaternion.copy(planeQuaternion);
+
+    // 3. Mathematical Distance Computation
+    const h = (nx * x0 + ny * y0 + nz * z0 + dVal);
+    const dist = Math.abs(h);
+
+    const Pproj = new THREE.Vector3(
+      x0 - h * nx,
+      y0 - h * ny,
+      z0 - h * nz
+    );
+
+    // 4. Update Distance Line Segment (Safe Method + computeBoundingSphere)
+    distLine.geometry.setFromPoints([
+      new THREE.Vector3(x0, y0, z0),
+      Pproj
+    ]);
+    distLine.geometry.computeBoundingSphere();
+
+    // 5. Update Normal Vector Arrow
+    normalArrow.position.copy(Pproj);
+    normalArrow.setDirection(normalVec);
+
+    // 6. Update Position Vector Arrow
+    const uVec = new THREE.Vector3(x0, y0, z0);
+    const uLen = uVec.length();
+    if (uLen > 0.05) {
+      posArrow.visible = true;
+      posArrow.position.set(0, 0, 0);
+      posArrow.setDirection(uVec.clone().normalize());
+      posArrow.setLength(uLen, Math.min(0.4, uLen * 0.2), Math.min(0.2, uLen * 0.1));
+    } else {
+      posArrow.visible = false;
+    }
+
+    // 7. Calculate Intersection Circle & Dashboard Outputs
+    let R = 0;
+    let area = 0;
+    let statusText = "";
+
+    if (dist < r) {
+      R = Math.sqrt(r * r - dist * dist);
+      area = Math.PI * R * R;
+      statusText = "🟢 교차 발생 (단면 원 형성)";
+
+      circleFillMesh.visible = true;
+      circleLineMesh.visible = true;
+
+      // [수정] 평면과의 미세 법선 오프셋(0.015) 적용으로 시점 회전 시 깜박임(z-fighting) 방지
+      const offsetSign = h >= 0 ? 1 : -1;
+      const circlePos = Pproj.clone().addScaledVector(normalVec, 0.015 * offsetSign);
+
+      circleFillMesh.position.copy(circlePos);
+      circleFillMesh.quaternion.copy(planeQuaternion);
+      circleFillMesh.scale.set(R, R, 1);
+
+      circleLineMesh.position.copy(circlePos);
+      circleLineMesh.quaternion.copy(planeQuaternion);
+      circleLineMesh.scale.set(R, R, 1);
+    } else if (Math.abs(dist - r) < 0.01) {
+      statusText = "🟡 접함 (단면 원 반지름 0)";
+      circleFillMesh.visible = false;
+      circleLineMesh.visible = false;
+    } else {
+      statusText = "🔴 분리됨 (교차 없음)";
+      circleFillMesh.visible = false;
+      circleLineMesh.visible = false;
+    }
+
+    // Vector Dot Product & Angle
+    const dotVal = uVec.dot(normalVec);
+    let cosTheta = uLen > 0.001 ? dotVal / uLen : 1.0;
+    cosTheta = Math.max(-1, Math.min(1, cosTheta));
+    const angleDeg = Math.acos(cosTheta) * (180 / Math.PI);
+
+    // Update Dashboard DOM (Text Only, No MathJax Call)
+    outDisplays.status.textContent = statusText;
+    outDisplays.dist.textContent = dist.toFixed(3);
+    outDisplays.radius.textContent = R > 0 ? R.toFixed(3) : "0.000";
+    outDisplays.area.textContent = area > 0 ? area.toFixed(3) : "0.000";
+    outDisplays.dot.textContent = dotVal.toFixed(3);
+    outDisplays.angle.textContent = angleDeg.toFixed(1) + "°";
+  }
+
+  /**
+   * 캔버스 리사이즈 핸들러 (0px 방어 포함)
+   */
+  function onWindowResize() {
+    const container = document.getElementById('canvas-container');
+    if (!container || !renderer || !camera) return;
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    if (width <= 0 || height <= 0) return;
+
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height);
+  }
+
+  function animate() {
+    requestAnimationFrame(animate);
+    renderer.render(scene, camera);
+  }
+
+  // [수정] 문서 로드 상태에 따른 안전한 단일 초기화
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', initScene);
+  } else {
+    initScene();
+  }
+</script>
+
+</body>
+</html>

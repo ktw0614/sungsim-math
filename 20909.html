@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>기하 융합 주제 탐구 시뮬레이터</title>
+    
+    <!-- 필수 라이브러리 및 환경 세팅 (CDN, 폰트, MathJax) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<!-- ====================================================================== -->
+<!-- 🚨 [학생 코딩 영역] 기존 코드를 지우지 말고, 아래 빈칸에 AI 코드를 그대로 붙여넣으세요! 🚨 -->
+<!-- ====================================================================== -->
+
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Pretendard', 'Segoe UI', Roboto, -apple-system, sans-serif;
+  }
+
+  body {
+    background: linear-gradient(135deg, #0b132b 0%, #1c2541 50%, #0f172a 100%);
+    color: #f8fafc;
+    min-height: 100vh;
+    padding: 24px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .app-container {
+    width: 100%;
+    max-width: 1280px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Glassmorphism Common Style */
+  .glass-card {
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+    padding: 24px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 28px;
+  }
+
+  .header h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, #00f5d4, #00bbf9);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .badge {
+    background: rgba(0, 245, 212, 0.15);
+    color: #00f5d4;
+    border: 1px solid rgba(0, 245, 212, 0.3);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  /* Grid Layout */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 20px;
+  }
+
+  @media (max-width: 960px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* 3D Canvas Card */
+  .canvas-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 520px;
+    overflow: hidden;
+    padding: 0;
+  }
+
+  /* [수정] 리사이즈 시 캔버스가 컨테이너 크기를 고정·팽창시키지 않도록 절대 배치 */
+  #canvas-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 520px;
+    flex: 1;
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  #canvas-container canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+  }
+
+  .canvas-overlay-info {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    background: rgba(11, 19, 43, 0.75);
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .color-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  .color-dot.station { background: #00f5d4; box-shadow: 0 0 8px #00f5d4; }
+  .color-dot.hyperbola { background: #00bbf9; box-shadow: 0 0 8px #00bbf9; }
+  .color-dot.asymptote { background: #f15bb5; }
+  .color-dot.ship { background: #fee440; box-shadow: 0 0 8px #fee440; }
+
+  /* Controls & Dashboard */
+  .controls-card {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .section-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #e2e8f0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 10px;
+  }
+
+  .slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .control-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .control-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    color: #cbd5e1;
+  }
+
+  .control-label span {
+    font-weight: 700;
+    color: #00f5d4;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 3px;
+    outline: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #00f5d4;
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(0, 245, 212, 0.8);
+    transition: transform 0.1s;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+  }
+
+  /* Math Dashboard */
+  .dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: rgba(11, 19, 43, 0.5);
+    padding: 16px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .dash-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    padding: 6px 0;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+  }
+
+  .dash-row:last-child {
+    border-bottom: none;
+  }
+
+  .dash-row .label {
+    color: #94a3b8;
+  }
+
+  .dash-row .value {
+    font-weight: 600;
+    color: #f8fafc;
+    font-family: 'Courier New', Courier, monospace;
+  }
+
+  .dash-row.highlight .value {
+    color: #fee440;
+    font-size: 0.95rem;
+  }
+
+  /* Footer */
+  .footer-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    line-height: 1.6;
+    font-size: 0.9rem;
+    color: #cbd5e1;
+  }
+
+  .footer-card h3 {
+    font-size: 1rem;
+    color: #00bbf9;
+  }
+</style>
+
+<div class="app-container">
+  <header class="glass-card header">
+    <h1>⚓ 해상 LORAN 항법 3D 쌍곡선 위치 측정기</h1>
+    <span class="badge">항해학 × 고교 기하 융합</span>
+  </header>
+
+  <div class="main-grid">
+    <div class="glass-card canvas-card">
+      <div id="canvas-container"></div>
+      <div class="canvas-overlay-info">
+        <div class="legend-item"><span class="color-dot station"></span>해안 기지국 F, F' (쌍곡선의 초점)</div>
+        <div class="legend-item"><span class="color-dot hyperbola"></span>선박 위치선 LOP (쌍곡선 궤적)</div>
+        <div class="legend-item"><span class="color-dot asymptote"></span>점근선 y = ±(b/a)x</div>
+        <div class="legend-item"><span class="color-dot ship"></span>자선 위치 P(x, y)</div>
+      </div>
+    </div>
+
+    <div class="glass-card controls-card">
+      <h2 class="section-title">기하학적 변수 조작</h2>
+      
+      <div class="slider-group">
+        <div class="control-item">
+          <div class="control-label">
+            기지국 간 거리 (2c)
+            <span id="val-c">20.0 km</span>
+          </div>
+          <input type="range" id="slider-c" min="10" max="40" step="2" value="20">
+        </div>
+
+        <div class="control-item">
+          <div class="control-label">
+            전파 수신 거리 차 (2a)
+            <span id="val-a">10.0 km</span>
+          </div>
+          <input type="range" id="slider-a" min="2" max="18" step="1" value="10">
+        </div>
+
+        <div class="control-item">
+          <div class="control-label">
+            선박 X 좌표 (x_P)
+            <span id="val-x">12.0 km</span>
+          </div>
+          <input type="range" id="slider-x" min="5" max="25" step="0.5" value="12">
+        </div>
+      </div>
+
+      <h2 class="section-title">수학적 계산 대시보드</h2>
+      
+      <div class="dashboard">
+        <div class="dash-row">
+          <span class="label">초점 좌표 F, F'</span>
+          <span class="value" id="out-focus">F(10.0, 0), F'(-10.0, 0)</span>
+        </div>
+        <div class="dash-row">
+          <span class="label">주축 (2a) / 허수축 (2b)</span>
+          <span class="value" id="out-axes">2a = 10.0, 2b = 17.32</span>
+        </div>
+        <div class="dash-row">
+          <span class="label">점근선의 방정식</span>
+          <span class="value" id="out-asymptote">y = ±1.732 x</span>
+        </div>
+        <div class="dash-row">
+          <span class="label">선박 P의 좌표 (x, y)</span>
+          <span class="value" id="out-ship-pos">(12.00, 15.51)</span>
+        </div>
+        <div class="dash-row highlight">
+          <span class="label">거리 차 검증 |PF' - PF|</span>
+          <span class="value" id="out-dist-diff">10.00 km</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="glass-card footer-card">
+    <h3>📖 고등학교 기하 교과서 원리 분석</h3>
+    <p>
+      <strong>쌍곡선의 정의:</strong> 평면 위의 두 정점 $F(c, 0), F'(-c, 0)$으로부터의 거리의 차가 일정($2a$)한 점 $P(x, y)$의 자취입니다. 표준방정식은 $\frac{x^2}{a^2} - \frac{y^2}{b^2} = 1$ ($b^2 = c^2 - a^2$)입니다.<br>
+      <strong>해상 LORAN 항법 원리:</strong> 두 기지국에서 발사된 전파의 도달 시간 차이(거리의 차 $2a$)를 측정하여 자선이 위치한 쌍곡선 궤적(Line of Position)을 산출합니다.
+    </p>
+  </footer>
+</div>
+
+<script>
+  // DOM Elements
+  const container = document.getElementById('canvas-container');
+  const sliderC = document.getElementById('slider-c');
+  const sliderA = document.getElementById('slider-a');
+  const sliderX = document.getElementById('slider-x');
+
+  const valC = document.getElementById('val-c');
+  const valA = document.getElementById('val-a');
+  const valX = document.getElementById('val-x');
+
+  const outFocus = document.getElementById('out-focus');
+  const outAxes = document.getElementById('out-axes');
+  const outAsymptote = document.getElementById('out-asymptote');
+  const outShipPos = document.getElementById('out-ship-pos');
+  const outDistDiff = document.getElementById('out-dist-diff');
+
+  // Three.js Scene Setup - [수정] 컨테이너 초기 크기 안전 기본값 적용
+  const initWidth = container.clientWidth || 600;
+  const initHeight = container.clientHeight || 520;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0b132b);
+
+  const camera = new THREE.PerspectiveCamera(45, initWidth / initHeight, 0.1, 1000);
+  
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  renderer.setSize(initWidth, initHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  container.appendChild(renderer.domElement);
+
+  // Orbit Interaction State
+  let isDragging = false;
+  let prevMouse = { x: 0, y: 0 };
+  let rotX = 0.4;
+  let rotY = 0.0;
+  let camRadius = 75;
+
+  function updateCamera() {
+    camera.position.x = camRadius * Math.cos(rotX) * Math.sin(rotY);
+    camera.position.y = camRadius * Math.sin(rotX);
+    camera.position.z = camRadius * Math.cos(rotX) * Math.cos(rotY);
+    camera.lookAt(0, 0, 0);
+  }
+  updateCamera();
+
+  // Mouse Controls
+  renderer.domElement.addEventListener('mousedown', (e) => {
+    isDragging = true;
+    prevMouse = { x: e.clientX, y: e.clientY };
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!isDragging) return;
+    const dx = e.clientX - prevMouse.x;
+    const dy = e.clientY - prevMouse.y;
+    rotY += dx * 0.008;
+    rotX += dy * 0.008;
+    rotX = Math.max(-Math.PI / 2 + 0.05, Math.min(Math.PI / 2 - 0.05, rotX));
+    prevMouse = { x: e.clientX, y: e.clientY };
+    updateCamera();
+  });
+
+  window.addEventListener('mouseup', () => { isDragging = false; });
+
+  // [수정] 휠 확대/축소 시 페이지 동시 스크롤 방지
+  renderer.domElement.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    camRadius += e.deltaY * 0.04;
+    camRadius = Math.max(20, Math.min(180, camRadius));
+    updateCamera();
+  }, { passive: false });
+
+  // Lighting
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+  scene.add(ambientLight);
+
+  const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+  dirLight.position.set(20, 40, 30);
+  scene.add(dirLight);
+
+  // Grid Helper (X-Y Plane)
+  const gridHelper = new THREE.GridHelper(100, 50, 0x3a506b, 0x1c2541);
+  gridHelper.rotation.x = Math.PI / 2;
+  scene.add(gridHelper);
+
+  // Pre-instantiated Objects for Memory Optimization (Object Reuse)
+  // Foci Meshes
+  const sphereGeo = new THREE.SphereGeometry(1.2, 24, 24);
+  const focusMat = new THREE.MeshStandardMaterial({ color: 0x00f5d4, roughness: 0.2, metalness: 0.8, emissive: 0x00f5d4, emissiveIntensity: 0.4 });
+  
+  const focusFMesh = new THREE.Mesh(sphereGeo, focusMat);
+  const focusFPrimeMesh = new THREE.Mesh(sphereGeo, focusMat);
+  scene.add(focusFMesh);
+  scene.add(focusFPrimeMesh);
+
+  // Ship Mesh
+  const shipGeo = new THREE.ConeGeometry(1.0, 2.5, 16);
+  const shipMat = new THREE.MeshStandardMaterial({ color: 0xfee440, roughness: 0.1, emissive: 0xfee440, emissiveIntensity: 0.5 });
+  const shipMesh = new THREE.Mesh(shipGeo, shipMat);
+  shipMesh.rotation.z = -Math.PI / 2;
+  scene.add(shipMesh);
+
+  // Lines setup - [수정] 동적 선분 7개 절두체 컬링 방지
+  const hyperbolaRightMat = new THREE.LineBasicMaterial({ color: 0x00bbf9, linewidth: 3 });
+  const hyperbolaLeftMat = new THREE.LineBasicMaterial({ color: 0x00bbf9, linewidth: 2, transparent: true, opacity: 0.4 });
+  const asymptoteMat = new THREE.LineDashedMaterial({ color: 0xf15bb5, dashSize: 1, gapSize: 1 });
+  const linePFMat = new THREE.LineBasicMaterial({ color: 0xfee440, linewidth: 2 });
+  const linePFPrimeMat = new THREE.LineBasicMaterial({ color: 0xff007f, linewidth: 2 });
+  const axisAMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 });
+
+  const hyperbolaRight = new THREE.Line(new THREE.BufferGeometry(), hyperbolaRightMat);
+  const hyperbolaLeft = new THREE.Line(new THREE.BufferGeometry(), hyperbolaLeftMat);
+  const asymptote1 = new THREE.Line(new THREE.BufferGeometry(), asymptoteMat);
+  const asymptote2 = new THREE.Line(new THREE.BufferGeometry(), asymptoteMat);
+  const linePF = new THREE.Line(new THREE.BufferGeometry(), linePFMat);
+  const linePFPrime = new THREE.Line(new THREE.BufferGeometry(), linePFPrimeMat);
+  const axisALine = new THREE.Line(new THREE.BufferGeometry(), axisAMat);
+
+  [hyperbolaRight, hyperbolaLeft, asymptote1, asymptote2, linePF, linePFPrime, axisALine].forEach(line => {
+    line.frustumCulled = false;
+    scene.add(line);
+  });
+
+  /**
+   * 슬라이더 입력값에 따른 쌍곡선 궤적, 점근선, 선박 위치 및 거리 차 갱신
+   */
+  function updateGeometry() {
+    let c2 = parseFloat(sliderC.value);
+    let a2 = parseFloat(sliderA.value);
+    let xP = parseFloat(sliderX.value);
+
+    // Rule: a < c constraint
+    if (a2 >= c2) {
+      a2 = c2 - 2;
+      sliderA.value = a2;
+    }
+
+    const c = c2 / 2;
+    const a = a2 / 2;
+
+    // Constraint: xP >= a
+    sliderX.min = (a + 0.2).toFixed(1);
+    if (xP < a + 0.1) {
+      xP = a + 0.5;
+      sliderX.value = xP;
+    }
+
+    const b = Math.sqrt(Math.max(0, c * c - a * a));
+    const yP = b * Math.sqrt(Math.max(0, Math.pow(xP / a, 2) - 1));
+
+    // Update Label UI
+    valC.textContent = `${c2.toFixed(1)} km`;
+    valA.textContent = `${a2.toFixed(1)} km`;
+    valX.textContent = `${xP.toFixed(1)} km`;
+
+    // Position Foci
+    focusFMesh.position.set(c, 0, 0);
+    focusFPrimeMesh.position.set(-c, 0, 0);
+
+    // Position Ship
+    shipMesh.position.set(xP, yP, 0);
+
+    // [수정] 쌍곡선 정점을 '위쪽 끝 → 꼭짓점 → 아래쪽 끝' 순으로 재배열해 수직선 깨짐 해소
+    //       Math.max(0, ...)로 꼭짓점 부근 부동소수점 NaN 방어
+    const ptsRight = [];
+    const ptsLeft = [];
+    const maxVal = Math.max(35, c * 2.2);
+    const steps = 80;
+
+    for (let i = steps; i >= 0; i--) {
+      const t = i / steps;
+      const currX = a + (maxVal - a) * Math.pow(t, 1.8);
+      const currY = b * Math.sqrt(Math.max(0, Math.pow(currX / a, 2) - 1));
+      ptsRight.push(new THREE.Vector3(currX, currY, 0));
+      ptsLeft.push(new THREE.Vector3(-currX, currY, 0));
+    }
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      const currX = a + (maxVal - a) * Math.pow(t, 1.8);
+      const currY = -b * Math.sqrt(Math.max(0, Math.pow(currX / a, 2) - 1));
+      ptsRight.push(new THREE.Vector3(currX, currY, 0));
+      ptsLeft.push(new THREE.Vector3(-currX, currY, 0));
+    }
+
+    // Safe Line Updates using setFromPoints + computeBoundingSphere
+    hyperbolaRight.geometry.setFromPoints(ptsRight);
+    hyperbolaRight.geometry.computeBoundingSphere();
+
+    hyperbolaLeft.geometry.setFromPoints(ptsLeft);
+    hyperbolaLeft.geometry.computeBoundingSphere();
+
+    const slope = b / a;
+    asymptote1.geometry.setFromPoints([
+      new THREE.Vector3(-maxVal, -maxVal * slope, 0),
+      new THREE.Vector3(maxVal, maxVal * slope, 0)
+    ]);
+    asymptote1.computeLineDistances();
+    asymptote1.geometry.computeBoundingSphere();
+
+    asymptote2.geometry.setFromPoints([
+      new THREE.Vector3(-maxVal, maxVal * slope, 0),
+      new THREE.Vector3(maxVal, -maxVal * slope, 0)
+    ]);
+    asymptote2.computeLineDistances();
+    asymptote2.geometry.computeBoundingSphere();
+
+    axisALine.geometry.setFromPoints([
+      new THREE.Vector3(-a, 0, 0),
+      new THREE.Vector3(a, 0, 0)
+    ]);
+    axisALine.geometry.computeBoundingSphere();
+
+    linePF.geometry.setFromPoints([
+      new THREE.Vector3(c, 0, 0),
+      new THREE.Vector3(xP, yP, 0)
+    ]);
+    linePF.geometry.computeBoundingSphere();
+
+    linePFPrime.geometry.setFromPoints([
+      new THREE.Vector3(-c, 0, 0),
+      new THREE.Vector3(xP, yP, 0)
+    ]);
+    linePFPrime.geometry.computeBoundingSphere();
+
+    // Distance Calculation
+    const distF = Math.sqrt(Math.pow(xP - c, 2) + Math.pow(yP, 2));
+    const distFPrime = Math.sqrt(Math.pow(xP - (-c), 2) + Math.pow(yP, 2));
+    const diff = Math.abs(distFPrime - distF);
+
+    // Pure Text Dashboard Update (MathJax Call Excluded)
+    outFocus.textContent = `F(${c.toFixed(1)}, 0), F'(-${c.toFixed(1)}, 0)`;
+    outAxes.textContent = `2a = ${a2.toFixed(1)}, 2b = ${(2 * b).toFixed(2)}`;
+    outAsymptote.textContent = `y = ±${slope.toFixed(3)} x`;
+    outShipPos.textContent = `(${xP.toFixed(2)}, ${yP.toFixed(2)})`;
+    outDistDiff.textContent = `${diff.toFixed(2)} km (2a=${a2.toFixed(1)} 일치)`;
+  }
+
+  /**
+   * 캔버스 리사이즈 핸들러 (0px 방어 포함)
+   */
+  function onWindowResize() {
+    if (!container || !renderer || !camera) return;
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+    if (w <= 0 || h <= 0) return;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  }
+
+  // Event Listeners
+  sliderC.addEventListener('input', updateGeometry);
+  sliderA.addEventListener('input', updateGeometry);
+  sliderX.addEventListener('input', updateGeometry);
+
+  // Resize Handler & ResizeObserver
+  window.addEventListener('resize', onWindowResize);
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(onWindowResize);
+    ro.observe(container);
+  }
+
+  // Initial Run
+  updateGeometry();
+
+  // Animation Loop
+  function animate() {
+    requestAnimationFrame(animate);
+    renderer.render(scene, camera);
+  }
+  animate();
+</script>
+
+</body>
+</html>

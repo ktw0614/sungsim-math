@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>기하 융합 주제 탐구 시뮬레이터</title>
+    
+    <!-- 필수 라이브러리 및 환경 세팅 (CDN, 폰트, MathJax) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<!-- ====================================================================== -->
+<!-- 🚨 [학생 코딩 영역] 기존 코드를 지우지 말고, 아래 빈칸에 AI 코드를 그대로 붙여넣으세요! 🚨 -->
+<!-- ====================================================================== -->
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  background: linear-gradient(135deg, #070c16 0%, #0c182b 50%, #050a14 100%);
+  color: #e2e8f0;
+  min-height: 100vh;
+  padding: 20px;
+  overflow-x: hidden;
+}
+
+.app-container {
+  max-width: 1440px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Header */
+.header-card {
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 20px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+.header-title-box h1 {
+  font-size: 1.45rem;
+  font-weight: 700;
+  background: linear-gradient(90deg, #00f2fe 0%, #4facfe 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 6px;
+}
+
+.header-title-box p {
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
+.badge {
+  background: rgba(0, 242, 254, 0.12);
+  border: 1px solid rgba(0, 242, 254, 0.3);
+  color: #00f2fe;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+/* Main Grid Layout */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 420px;
+  gap: 20px;
+}
+
+@media (max-width: 1024px) {
+  .main-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 3D Canvas Card */
+.canvas-card {
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  position: relative;
+  height: 640px;
+  overflow: hidden;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+#three-canvas-container {
+  width: 100%;
+  height: 100%;
+}
+
+.canvas-legend {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  background: rgba(10, 16, 30, 0.8);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.legend-color {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.canvas-hint {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  background: rgba(0, 0, 0, 0.5);
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  color: #64748b;
+  pointer-events: none;
+}
+
+/* Sidebar & Dashboard */
+.sidebar-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.glass-panel {
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+.panel-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #f8fafc;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 10px;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+.control-group::-webkit-scrollbar {
+  width: 4px;
+}
+
+.control-group::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 2px;
+}
+
+.slider-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.slider-label-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: #cbd5e1;
+}
+
+.slider-value {
+  font-weight: 600;
+  color: #00f2fe;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 5px;
+  border-radius: 3px;
+  background: #1e293b;
+  outline: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #00f2fe;
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(0, 242, 254, 0.6);
+  transition: transform 0.1s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.25);
+}
+
+/* Metrics Dashboard */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.metric-card {
+  background: rgba(30, 41, 59, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.metric-card.full-width {
+  grid-column: span 2;
+}
+
+.metric-card.highlight {
+  border-color: rgba(0, 242, 254, 0.3);
+  background: rgba(0, 242, 254, 0.05);
+}
+
+.metric-label {
+  font-size: 0.73rem;
+  color: #94a3b8;
+}
+
+.metric-value {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 0.73rem;
+  font-weight: 600;
+  width: fit-content;
+}
+
+.status-clear {
+  background: rgba(0, 230, 118, 0.15);
+  color: #00e676;
+  border: 1px solid rgba(0, 230, 118, 0.3);
+}
+
+.status-contact {
+  background: rgba(255, 179, 0, 0.15);
+  color: #ffb300;
+  border: 1px solid rgba(255, 179, 0, 0.3);
+}
+
+.status-overlap {
+  background: rgba(255, 82, 82, 0.15);
+  color: #ff5252;
+  border: 1px solid rgba(255, 82, 82, 0.3);
+}
+
+/* Footer Section */
+.footer-card {
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 22px 28px;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+.footer-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #00f2fe;
+  margin-bottom: 12px;
+}
+
+.math-content-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.math-box {
+  background: rgba(30, 41, 59, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  padding: 14px;
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+.math-box h4 {
+  color: #f1f5f9;
+  font-size: 0.9rem;
+  margin-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 4px;
+}
+
+.math-formula {
+  background: rgba(10, 16, 30, 0.6);
+  padding: 6px 10px;
+  border-radius: 6px;
+  margin: 6px 0;
+  color: #38bdf8;
+  font-family: 'Times New Roman', serif;
+  text-align: center;
+}
+</style>
+
+<div class="app-container">
+  <!-- Header -->
+  <header class="header-card">
+    <div class="header-title-box">
+      <h1>열교환기 관형(Tubular) 패킹 구조 3D 시뮬레이터</h1>
+      <p>공간 직선의 방정식과 꼬인 위치 최단 거리 & 충전 구체 기하학적 해석</p>
+    </div>
+    <div class="badge">화학공학과 × 고교 기하</div>
+  </header>
+
+  <!-- Main Grid -->
+  <div class="main-grid">
+    <!-- Left 3D Viewport -->
+    <div class="canvas-card">
+      <div id="three-canvas-container"></div>
+      <div class="canvas-legend">
+        <div class="legend-item">
+          <div class="legend-color" style="background: #00f2fe;"></div>
+          <span>파이프 1 (기준 관 중심선 $L_1$)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color" style="background: #ffb300;"></div>
+          <span>파이프 2 (변위 관 중심선 $L_2$)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color" style="background: #ff5252;"></div>
+          <span>최단 거리 선분 ($Q_1 Q_2$)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color" style="background: rgba(0, 230, 118, 0.7);"></div>
+          <span>충전 구체 (Packing Sphere)</span>
+        </div>
+      </div>
+      <div class="canvas-hint">🖱️ 마우스 드래그: 회전 | 스크롤: 확대/축소</div>
+    </div>
+
+    <!-- Right Controls & Dashboard -->
+    <div class="sidebar-container">
+      <!-- Input Control Panel -->
+      <div class="glass-panel">
+        <div class="panel-title">
+          <span>⚙️ 기하학적 변수 조작</span>
+        </div>
+        <div class="control-group">
+          <div class="slider-box">
+            <div class="slider-label-row">
+              <span>관1 방향각 ($\theta_1$)</span>
+              <span class="slider-value" id="val-th1">0°</span>
+            </div>
+            <input type="range" id="slider-th1" min="-90" max="90" value="0" step="1">
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-label-row">
+              <span>관2 X 위치 ($X_2$)</span>
+              <span class="slider-value" id="val-x2">3.0</span>
+            </div>
+            <input type="range" id="slider-x2" min="-6" max="6" value="3" step="0.1">
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-label-row">
+              <span>관2 Y 위치 ($Y_2$)</span>
+              <span class="slider-value" id="val-y2">3.5</span>
+            </div>
+            <input type="range" id="slider-y2" min="-6" max="6" value="3.5" step="0.1">
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-label-row">
+              <span>관2 Z 위치 ($Z_2$)</span>
+              <span class="slider-value" id="val-z2">1.5</span>
+            </div>
+            <input type="range" id="slider-z2" min="-6" max="6" value="1.5" step="0.1">
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-label-row">
+              <span>관2 회전각 ($\theta_2$)</span>
+              <span class="slider-value" id="val-th2">60°</span>
+            </div>
+            <input type="range" id="slider-th2" min="-90" max="90" value="60" step="1">
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-label-row">
+              <span>관2 경사각 ($\phi_2$)</span>
+              <span class="slider-value" id="val-ph2">30°</span>
+            </div>
+            <input type="range" id="slider-ph2" min="-60" max="60" value="30" step="1">
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-label-row">
+              <span>관 반지름 ($R$)</span>
+              <span class="slider-value" id="val-r">1.0</span>
+            </div>
+            <input type="range" id="slider-r" min="0.4" max="2.2" value="1.0" step="0.05">
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-label-row">
+              <span>충전 구 반지름 ($r_{sp}$)</span>
+              <span class="slider-value" id="val-rsp">1.2</span>
+            </div>
+            <input type="range" id="slider-rsp" min="0.4" max="3.0" value="1.2" step="0.05">
+          </div>
+        </div>
+      </div>
+
+      <!-- Math Dashboard -->
+      <div class="glass-panel">
+        <div class="panel-title">
+          <span>📊 수학적 산출 대시보드</span>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric-card highlight">
+            <span class="metric-label">중심선 최단 거리 ($d$)</span>
+            <span class="metric-value" id="res-d">0.000</span>
+          </div>
+          <div class="metric-card highlight">
+            <span class="metric-label">관 표면 간격 ($d - 2R$)</span>
+            <span class="metric-value" id="res-gap">0.000</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">방향벡터 내적 ($\vec{d}_1 \cdot \vec{d}_2$)</span>
+            <span class="metric-value" id="res-dot">0.0000</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">두 중심선 사이각 ($\theta$)</span>
+            <span class="metric-value" id="res-angle">0.0°</span>
+          </div>
+          <div class="metric-card full-width">
+            <span class="metric-label">관 물리적 간섭/접촉 판정</span>
+            <div style="margin-top: 4px;" id="res-status-wrap">
+              <span class="status-badge status-clear" id="res-status">안전 간격 확보</span>
+            </div>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">최단거리 접점 $Q_1 (L_1)$</span>
+            <span class="metric-value" style="font-size: 0.82rem;" id="res-q1">(0,0,0)</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">최단거리 접점 $Q_2 (L_2)$</span>
+            <span class="metric-value" style="font-size: 0.82rem;" id="res-q2">(0,0,0)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer Math Explanation -->
+  <footer class="footer-card">
+    <div class="footer-title">📐 고등학교 기하 교과서 원리 해석</div>
+    <div class="math-content-grid">
+      <div class="math-box">
+        <h4>1. 공간에서 직선의 방향벡터와 위치벡터</h4>
+        점 $P_1(x_1, y_1, z_1)$을 지나고 방향벡터가 $\vec{d} = (u, v, w)$인 공간 직선의 방정식은 다음과 같습니다.
+        <div class="math-formula">$\vec{r}(t) = \vec{P}_1 + t \cdot \vec{d} \quad (t \in \mathbb{R})$</div>
+        두 파이프의 중심축을 공간좌표계 상의 두 1차 직선으로 모델링합니다.
+      </div>
+
+      <div class="math-box">
+        <h4>2. 꼬인 위치(Skew Lines) 두 직선의 최단 거리</h4>
+        두 공간 직선 $L_1, L_2$의 공통 수직벡터는 두 방향벡터의 외적 $\vec{n} = \vec{d}_1 \times \vec{d}_2$입니다. 최단 거리 $d$는 기준점 차이 vectors의 정사영 크기와 같습니다.
+        <div class="math-formula">$d = \frac{|(\vec{P}_2 - \vec{P}_1) \cdot (\vec{d}_1 \times \vec{d}_2)|}{|\vec{d}_1 \times \vec{d}_2|}$</div>
+      </div>
+
+      <div class="math-box">
+        <h4>3. 파이프 외접 조건과 충전 구(Sphere) 배치</h4>
+        반지름이 $R$인 두 파이프의 표면 간격은 $d_{gap} = d - 2R$입니다. $d_{gap} > 0$일 때 파이프 사이 공간 중심에 반지름 $r_{sp} = \frac{d}{2}$인 충전 구를 배치하면 두 파이프와 동시에 접하게 됩니다.
+        <div class="math-formula">$(x - x_m)^2 + (y - y_m)^2 + (z - z_m)^2 = r_{sp}^2$</div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+// Global Three.js variables
+let scene, camera, renderer;
+let pipe1Mesh, pipe2Mesh;
+let pipe1Line, pipe2Line;
+let shortestLine, markerQ1, markerQ2;
+let packingSphere;
+
+// Camera interaction state
+let isDragging = false;
+let previousMousePosition = { x: 0, y: 0 };
+let cameraAngleX = 0.5;
+let cameraAngleY = 0.75;
+let cameraDistance = 24;
+
+function init() {
+  const container = document.getElementById('three-canvas-container');
+  const width = container.clientWidth || 600;
+  const height = container.clientHeight || 640;
+
+  // 1. Scene
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x070c16);
+
+  // 2. Camera
+  camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+  updateCameraPosition();
+
+  // 3. Renderer
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(width, height);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  container.appendChild(renderer.domElement);
+
+  // 4. Lights
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+  scene.add(ambientLight);
+
+  const dirLight1 = new THREE.DirectionalLight(0x00f2fe, 0.8);
+  dirLight1.position.set(15, 20, 15);
+  scene.add(dirLight1);
+
+  const dirLight2 = new THREE.DirectionalLight(0xffb300, 0.5);
+  dirLight2.position.set(-15, -10, -15);
+  scene.add(dirLight2);
+
+  // 5. Grid Helper
+  const gridHelper = new THREE.GridHelper(24, 24, 0x00f2fe, 0x1e293b);
+  gridHelper.position.y = -6;
+  scene.add(gridHelper);
+
+  // 6. Initialize Render Objects (Recycled in memory)
+  initObjects();
+
+  // 7. Interaction Listeners
+  setupEventListeners(container);
+
+  // 8. Initial calculation
+  updateGeometry();
+
+  // 9. Animation loop
+  animate();
+}
+
+function updateCameraPosition() {
+  camera.position.x = cameraDistance * Math.sin(cameraAngleY) * Math.cos(cameraAngleX);
+  camera.position.y = cameraDistance * Math.sin(cameraAngleX);
+  camera.position.z = cameraDistance * Math.cos(cameraAngleY) * Math.cos(cameraAngleX);
+  camera.lookAt(0, 0, 0);
+}
+
+function initObjects() {
+  // Unit Pipe Cylinder Geometries (Scale & position will be updated dynamically)
+  const cylGeo = new THREE.CylinderGeometry(1, 1, 1, 32);
+
+  // Pipe 1 Material & Mesh (Cyan)
+  const mat1 = new THREE.MeshStandardMaterial({
+    color: 0x00f2fe,
+    transparent: true,
+    opacity: 0.55,
+    roughness: 0.3,
+    metalness: 0.2
+  });
+  pipe1Mesh = new THREE.Mesh(cylGeo, mat1);
+  scene.add(pipe1Mesh);
+
+  // Pipe 2 Material & Mesh (Amber)
+  const mat2 = new THREE.MeshStandardMaterial({
+    color: 0xffb300,
+    transparent: true,
+    opacity: 0.55,
+    roughness: 0.3,
+    metalness: 0.2
+  });
+  pipe2Mesh = new THREE.Mesh(cylGeo, mat2);
+  scene.add(pipe2Mesh);
+
+  // [수정] 동적 직선 및 최단 거리 선분 절두체 컬링 방지
+  const lineMat1 = new THREE.LineBasicMaterial({ color: 0x00f2fe, linewidth: 2 });
+  pipe1Line = new THREE.Line(new THREE.BufferGeometry(), lineMat1);
+  pipe1Line.frustumCulled = false;
+  scene.add(pipe1Line);
+
+  const lineMat2 = new THREE.LineBasicMaterial({ color: 0xffb300, linewidth: 2 });
+  pipe2Line = new THREE.Line(new THREE.BufferGeometry(), lineMat2);
+  pipe2Line.frustumCulled = false;
+  scene.add(pipe2Line);
+
+  // Shortest distance line segment (Red)
+  const shortestMat = new THREE.LineDashedMaterial({
+    color: 0xff5252,
+    linewidth: 3,
+    scale: 1,
+    dashSize: 0.3,
+    gapSize: 0.15
+  });
+  shortestLine = new THREE.Line(new THREE.BufferGeometry(), shortestMat);
+  shortestLine.frustumCulled = false;
+  scene.add(shortestLine);
+
+  // Markers Q1, Q2
+  const sphereGeo = new THREE.SphereGeometry(0.2, 16, 16);
+  markerQ1 = new THREE.Mesh(sphereGeo, new THREE.MeshBasicMaterial({ color: 0x00f2fe }));
+  markerQ2 = new THREE.Mesh(sphereGeo, new THREE.MeshBasicMaterial({ color: 0xffb300 }));
+  scene.add(markerQ1);
+  scene.add(markerQ2);
+
+  // Packing Sphere
+  const packMat = new THREE.MeshStandardMaterial({
+    color: 0x00e676,
+    transparent: true,
+    opacity: 0.35,
+    roughness: 0.1,
+    metalness: 0.1,
+    wireframe: false
+  });
+  packingSphere = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 32), packMat);
+  scene.add(packingSphere);
+}
+
+function updateGeometry() {
+  // Read Sliders
+  const th1Deg = parseFloat(document.getElementById('slider-th1').value);
+  const x2 = parseFloat(document.getElementById('slider-x2').value);
+  const y2 = parseFloat(document.getElementById('slider-y2').value);
+  const z2 = parseFloat(document.getElementById('slider-z2').value);
+  const th2Deg = parseFloat(document.getElementById('slider-th2').value);
+  const ph2Deg = parseFloat(document.getElementById('slider-ph2').value);
+  const R = parseFloat(document.getElementById('slider-r').value);
+  const rSp = parseFloat(document.getElementById('slider-rsp').value);
+
+  // UI Slider values update
+  document.getElementById('val-th1').textContent = th1Deg + '°';
+  document.getElementById('val-x2').textContent = x2.toFixed(1);
+  document.getElementById('val-y2').textContent = y2.toFixed(1);
+  document.getElementById('val-z2').textContent = z2.toFixed(1);
+  document.getElementById('val-th2').textContent = th2Deg + '°';
+  document.getElementById('val-ph2').textContent = ph2Deg + '°';
+  document.getElementById('val-r').textContent = R.toFixed(2);
+  document.getElementById('val-rsp').textContent = rSp.toFixed(2);
+
+  // Math Conversion
+  const th1 = (th1Deg * Math.PI) / 180;
+  const th2 = (th2Deg * Math.PI) / 180;
+  const ph2 = (ph2Deg * Math.PI) / 180;
+
+  // Line 1: Center P1 = (0,0,0), d1
+  const P1 = new THREE.Vector3(0, 0, 0);
+  const d1 = new THREE.Vector3(Math.cos(th1), 0, Math.sin(th1)).normalize();
+
+  // Line 2: Center P2 = (x2, y2, z2), d2
+  const P2 = new THREE.Vector3(x2, y2, z2);
+  const d2 = new THREE.Vector3(
+    Math.cos(th2) * Math.cos(ph2),
+    Math.sin(ph2),
+    Math.sin(th2) * Math.cos(ph2)
+  ).normalize();
+
+  // Update Cylinder 1 Transform
+  const pipeLength = 16;
+  const defaultAxis = new THREE.Vector3(0, 1, 0);
+
+  const q1Rot = new THREE.Quaternion().setFromUnitVectors(defaultAxis, d1);
+  pipe1Mesh.quaternion.copy(q1Rot);
+  pipe1Mesh.position.copy(P1);
+  pipe1Mesh.scale.set(R, pipeLength, R);
+
+  // Update Line 1 Endpoints
+  const P1_start = P1.clone().addScaledVector(d1, -pipeLength / 2);
+  const P1_end = P1.clone().addScaledVector(d1, pipeLength / 2);
+  pipe1Line.geometry.setFromPoints([P1_start, P1_end]);
+  pipe1Line.geometry.computeBoundingSphere();
+
+  // Update Cylinder 2 Transform
+  const q2Rot = new THREE.Quaternion().setFromUnitVectors(defaultAxis, d2);
+  pipe2Mesh.quaternion.copy(q2Rot);
+  pipe2Mesh.position.copy(P2);
+  pipe2Mesh.scale.set(R, pipeLength, R);
+
+  // Update Line 2 Endpoints
+  const P2_start = P2.clone().addScaledVector(d2, -pipeLength / 2);
+  const P2_end = P2.clone().addScaledVector(d2, pipeLength / 2);
+  pipe2Line.geometry.setFromPoints([P2_start, P2_end]);
+  pipe2Line.geometry.computeBoundingSphere();
+
+  // --- Calculate Shortest Distance between Skew Lines ---
+  const w0 = new THREE.Vector3().subVectors(P1, P2);
+  const a = d1.dot(d1); // 1.0
+  const b = d1.dot(d2);
+  const c = d2.dot(d2); // 1.0
+  const d_proj = d1.dot(w0);
+  const e = d2.dot(w0);
+
+  const denom = a * c - b * b; // 1 - (d1.d2)^2
+
+  let Q1 = new THREE.Vector3();
+  let Q2 = new THREE.Vector3();
+  let dist = 0;
+
+  if (denom < 1e-5) {
+    // Parallel lines case
+    const proj = w0.dot(d1);
+    Q1.copy(P1);
+    Q2.copy(P2).addScaledVector(d1, proj);
+    dist = Q1.distanceTo(Q2);
+  } else {
+    const t0 = (b * e - c * d_proj) / denom;
+    const s0 = (a * e - b * d_proj) / denom;
+
+    Q1.copy(P1).addScaledVector(d1, t0);
+    Q2.copy(P2).addScaledVector(d2, s0);
+    dist = Q1.distanceTo(Q2);
+  }
+
+  // Update Shortest Distance Line & Markers
+  shortestLine.geometry.setFromPoints([Q1, Q2]);
+  shortestLine.computeLineDistances();
+  shortestLine.geometry.computeBoundingSphere();
+
+  markerQ1.position.copy(Q1);
+  markerQ2.position.copy(Q2);
+
+  // Packing Sphere Center (Midpoint of Q1 and Q2)
+  const midPoint = new THREE.Vector3().addVectors(Q1, Q2).multiplyScalar(0.5);
+  packingSphere.position.copy(midPoint);
+  packingSphere.scale.setScalar(rSp);
+
+  // --- Update Dashboard Results ---
+  const dGap = dist - 2 * R;
+  const dotProd = d1.dot(d2);
+  const angleDeg = Math.acos(Math.max(-1, Math.min(1, Math.abs(dotProd)))) * (180 / Math.PI);
+
+  document.getElementById('res-d').textContent = dist.toFixed(3);
+  document.getElementById('res-gap').textContent = dGap.toFixed(3);
+  document.getElementById('res-dot').textContent = dotProd.toFixed(4);
+  document.getElementById('res-angle').textContent = angleDeg.toFixed(1) + '°';
+  document.getElementById('res-q1').textContent = `(${Q1.x.toFixed(1)}, ${Q1.y.toFixed(1)}, ${Q1.z.toFixed(1)})`;
+  document.getElementById('res-q2').textContent = `(${Q2.x.toFixed(1)}, ${Q2.y.toFixed(1)}, ${Q2.z.toFixed(1)})`;
+
+  const statusEl = document.getElementById('res-status');
+  if (dGap > 0.05) {
+    statusEl.textContent = '안전 간격 확보';
+    statusEl.className = 'status-badge status-clear';
+  } else if (Math.abs(dGap) <= 0.05) {
+    statusEl.textContent = '외접 접촉 상태';
+    statusEl.className = 'status-badge status-contact';
+  } else {
+    statusEl.textContent = '관 간섭/충돌';
+    statusEl.className = 'status-badge status-overlap';
+  }
+}
+
+function setupEventListeners(container) {
+  // Input Sliders listener
+  const sliders = document.querySelectorAll('input[type="range"]');
+  sliders.forEach(slider => {
+    slider.addEventListener('input', updateGeometry);
+  });
+
+  // Mouse drag orbit controls
+  container.addEventListener('mousedown', (e) => {
+    isDragging = true;
+    previousMousePosition = { x: e.clientX, y: e.clientY };
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!isDragging) return;
+    const deltaX = e.clientX - previousMousePosition.x;
+    const deltaY = e.clientY - previousMousePosition.y;
+
+    cameraAngleY -= deltaX * 0.008;
+    cameraAngleX = Math.max(-Math.PI / 2.2, Math.min(Math.PI / 2.2, cameraAngleX + deltaY * 0.008));
+
+    previousMousePosition = { x: e.clientX, y: e.clientY };
+    updateCameraPosition();
+  });
+
+  window.addEventListener('mouseup', () => { isDragging = false; });
+
+  container.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    cameraDistance = Math.max(8, Math.min(50, cameraDistance + e.deltaY * 0.02));
+    updateCameraPosition();
+  }, { passive: false });
+
+  // Window resize
+  window.addEventListener('resize', () => {
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+    if (w <= 0 || h <= 0) return;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  });
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  renderer.render(scene, camera);
+}
+
+// Window load init
+if (document.readyState === 'loading') {
+  window.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+</script>
+
+
+</body>
+</html>

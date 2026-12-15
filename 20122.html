@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>기하 융합 주제 탐구 시뮬레이터</title>
+    
+    <!-- 필수 라이브러리 및 환경 세팅 (CDN, 폰트, MathJax) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<!-- ====================================================================== -->
+<!-- 🚨 [학생 코딩 영역] 기존 코드를 지우지 말고, 아래 빈칸에 AI 코드를 그대로 붙여넣으세요! 🚨 -->
+<!-- ====================================================================== -->
+<style>
+  :root {
+    --bg-gradient: linear-gradient(135deg, #0a0f1d 0%, #0f172a 50%, #1e1b4b 100%);
+    --panel-bg: rgba(15, 23, 42, 0.75);
+    --panel-border: rgba(0, 242, 254, 0.25);
+    --neon-cyan: #00f2fe;
+    --neon-teal: #4facfe;
+    --neon-amber: #ffb302;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --card-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.5), 0 0 15px rgba(0, 242, 254, 0.15);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  body {
+    background: var(--bg-gradient);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--panel-bg);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--panel-border);
+    border-radius: 16px;
+    padding: 20px 28px;
+    box-shadow: var(--card-shadow);
+  }
+
+  .header-title-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .header-icon {
+    width: 36px;
+    height: 36px;
+    background: radial-gradient(circle, var(--neon-cyan) 0%, transparent 70%);
+    border-radius: 50%;
+    box-shadow: 0 0 12px var(--neon-cyan);
+  }
+
+  .header h1 {
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, #ffffff 0%, var(--neon-cyan) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .badge {
+    background: rgba(0, 242, 254, 0.12);
+    color: var(--neon-cyan);
+    border: 1px solid rgba(0, 242, 254, 0.35);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+
+  /* Main Layout */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 20px;
+  }
+
+  @media (max-width: 1024px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Glassmorphism Card */
+  .glass-card {
+    background: var(--panel-bg);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--panel-border);
+    border-radius: 16px;
+    box-shadow: var(--card-shadow);
+    padding: 20px;
+  }
+
+  /* 3D Canvas Container */
+  .canvas-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 540px;
+  }
+
+  .canvas-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .canvas-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .canvas-title::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background-color: var(--neon-cyan);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--neon-cyan);
+  }
+
+  #canvas-container {
+    width: 100%;
+    height: 100%;
+    min-height: 480px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: radial-gradient(circle at center, #0d1527 0%, #050811 100%);
+    position: relative;
+  }
+
+  .canvas-overlay-legend {
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+    background: rgba(10, 15, 29, 0.85);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 10px 14px;
+    display: flex;
+    gap: 16px;
+    font-size: 0.78rem;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .legend-color {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+  }
+
+  /* Controls & Dashboard */
+  .control-card {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .section-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--neon-cyan);
+    margin-bottom: 14px;
+    border-bottom: 1px solid rgba(0, 242, 254, 0.2);
+    padding-bottom: 8px;
+  }
+
+  .slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .slider-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .slider-label-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+  }
+
+  .slider-name {
+    color: var(--text-secondary);
+  }
+
+  .slider-val {
+    color: var(--neon-cyan);
+    font-weight: 700;
+    font-family: monospace;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    background: #1e293b;
+    border-radius: 3px;
+    outline: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--neon-cyan);
+    cursor: pointer;
+    box-shadow: 0 0 10px var(--neon-cyan);
+    transition: transform 0.1s ease;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+  }
+
+  /* Dashboard Metrics */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .metric-box {
+    background: rgba(30, 41, 59, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .metric-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+  }
+
+  .metric-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--neon-amber);
+    font-family: monospace;
+  }
+
+  /* Footer Explanation */
+  .footer-card {
+    line-height: 1.6;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+
+  .footer-card h3 {
+    color: var(--text-primary);
+    font-size: 1.05rem;
+    margin-bottom: 8px;
+  }
+
+  .formula-box {
+    background: rgba(15, 23, 42, 0.9);
+    border-left: 3px solid var(--neon-cyan);
+    padding: 12px 16px;
+    margin: 10px 0;
+    border-radius: 0 8px 8px 0;
+    color: var(--text-primary);
+  }
+</style>
+
+<div class="header">
+  <div class="header-title-group">
+    <div class="header-icon"></div>
+    <h1>AI 자율주행 LiDAR × 공간도형 정사영 시뮬레이터</h1>
+  </div>
+  <span class="badge">2022 개정 교육과정 《기하》 연계</span>
+</div>
+
+<div class="main-grid">
+  <!-- 3D Canvas -->
+  <div class="glass-card canvas-card">
+    <div class="canvas-header">
+      <div class="canvas-title">3D 라이다 주사 평면 및 정사영 기하 모델</div>
+    </div>
+    <div id="canvas-container">
+      <div class="canvas-overlay-legend">
+        <div class="legend-item">
+          <div class="legend-color" style="background: #ffb302;"></div>
+          <span>센서 감지면 ($S$)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color" style="background: #00f2fe;"></div>
+          <span>도로 투영 정사영 ($S'$)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color" style="background: #4facfe;"></div>
+          <span>법선벡터 ($\vec{n}_1, \vec{n}_2$)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controls & Dashboard -->
+  <div class="control-card">
+    <div class="glass-card">
+      <div class="section-title">기하학적 Parameter 변수 조작</div>
+      <div class="slider-group">
+        <div class="slider-item">
+          <div class="slider-label-row">
+            <span class="slider-name">LiDAR 센서 주사 기울기각 ($\theta$)</span>
+            <span class="slider-val" id="val-angle">30°</span>
+          </div>
+          <input type="range" id="slider-angle" min="0" max="75" step="1" value="30">
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-label-row">
+            <span class="slider-name">3D 감지 물체 단면적 넓이 ($S$)</span>
+            <span class="slider-val" id="val-area">25.0 m²</span>
+          </div>
+          <input type="range" id="slider-area" min="5" max="50" step="0.5" value="25">
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-label-row">
+            <span class="slider-name">센서 수직 높이 ($h$)</span>
+            <span class="slider-val" id="val-height">5.0 m</span>
+          </div>
+          <input type="range" id="slider-height" min="1" max="10" step="0.5" value="5">
+        </div>
+      </div>
+    </div>
+
+    <div class="glass-card">
+      <div class="section-title">수학적 연산 결괏값 대시보드</div>
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <span class="metric-label">법선벡터 내적 ($\vec{n}_1 \cdot \vec{n}_2$)</span>
+          <span class="metric-value" id="out-dot">0.8660</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">두 평면의 이면각 ($\theta$)</span>
+          <span class="metric-value" id="out-angle">30.0°</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">도로면 정사영 넓이 ($S'$)</span>
+          <span class="metric-value" style="color: var(--neon-cyan);" id="out-proj-area">21.65 m²</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">센서 평면 수직거리 ($d$)</span>
+          <span class="metric-value" id="out-dist">4.33 m</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="glass-card footer-card">
+  <h3>📐 고교 《기하》 교과 원리 및 AI 융합 메커니즘</h3>
+  <p>
+    자율주행 차량의 <strong>LiDAR(라이다) 센서</strong>가 3차원 공간으로 발사하는 레이저 주사 평면과 도로 평면의 관계를 고등학교 기하의 <strong>공간도형, 이면각, 정사영</strong> 원리로 도식화합니다.
+  </p>
+  <div class="formula-box">
+    • <strong>두 평면의 이면각과 법선벡터 내적:</strong> $\cos \theta = \frac{|\vec{n}_1 \cdot \vec{n}_2|}{|\vec{n}_1||\vec{n}_2|}$ (단, $\vec{n}_1=(0,1,0)$, $\vec{n}_2=(0, \cos\theta, \sin\theta)$)<br>
+    • <strong>정사영 넓이 정리:</strong> 도로면 투영 면적 $S' = S \cos \theta$<br>
+    • <strong>AI 객체 인식 수직 거리:</strong> $d = h \cos \theta$
+  </div>
+  <p>
+    LiDAR 센서의 주사 각도 $\theta$가 증가할수록 코사인 값 $\cos\theta$가 감소하여 도로 표면에 형상화되는 정사영 면적 $S'$가 축소되는 기하학적 수렴성을 확인할 수 있습니다.
+  </p>
+</div>
+
+<script>
+  // 3D Scene Variables
+  let container, scene, camera, renderer, controls;
+  let roadPlaneMesh, gridHelper, sensorPlaneMesh, sensorEmitterMesh;
+  let targetMesh, projectedMesh;
+  let arrowN1, arrowN2, heightLine;
+  let projLines = [];
+  let isInitialized = false;
+
+  function init() {
+    // [수정] init() 이중 호출로 캔버스가 2개 생성되어 조작이 멈추는 버그 방지
+    if (isInitialized) return;
+    isInitialized = true;
+
+    container = document.getElementById('canvas-container');
+    if (!container) return;
+    const width = container.clientWidth || 600;
+    const height = container.clientHeight || 480;
+
+    // Scene
+    scene = new THREE.Scene();
+
+    // Camera
+    camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+    camera.position.set(9, 9, 14);
+
+    // Renderer
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    // OrbitControls
+    const ControlsClass = THREE.OrbitControls || window.OrbitControls;
+    if (ControlsClass) {
+      controls = new ControlsClass(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.05;
+      controls.target.set(0, 2.5, 0);
+    }
+
+    // Lights
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+    scene.add(ambientLight);
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
+    dirLight.position.set(10, 20, 15);
+    scene.add(dirLight);
+
+    const pointLight = new THREE.PointLight(0x00f2fe, 1.5, 30);
+    pointLight.position.set(0, 5, 0);
+    scene.add(pointLight);
+
+    // Initialize Objects
+    initObjects();
+
+    // Listeners
+    document.getElementById('slider-angle').addEventListener('input', updateSimulation);
+    document.getElementById('slider-area').addEventListener('input', updateSimulation);
+    document.getElementById('slider-height').addEventListener('input', updateSimulation);
+
+    window.addEventListener('resize', onWindowResize);
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(onWindowResize);
+      ro.observe(container);
+    }
+
+    // Initial update
+    updateSimulation();
+    animate();
+  }
+
+  function initObjects() {
+    // 1. Road Plane (y=0)
+    const roadGeo = new THREE.PlaneGeometry(22, 22);
+    const roadMat = new THREE.MeshStandardMaterial({
+      color: 0x0f172a,
+      roughness: 0.8,
+      metalness: 0.2,
+      side: THREE.DoubleSide
+    });
+    roadPlaneMesh = new THREE.Mesh(roadGeo, roadMat);
+    roadPlaneMesh.rotation.x = -Math.PI / 2;
+    scene.add(roadPlaneMesh);
+
+    // Grid Helper
+    gridHelper = new THREE.GridHelper(22, 22, 0x00f2fe, 0x334155);
+    gridHelper.position.y = 0.005;
+    scene.add(gridHelper);
+
+    // 2. Sensor Emitter Node
+    const sensorGeo = new THREE.SphereGeometry(0.35, 16, 16);
+    const sensorMat = new THREE.MeshStandardMaterial({
+      color: 0xffb302,
+      emissive: 0xffb302,
+      emissiveIntensity: 0.6
+    });
+    sensorEmitterMesh = new THREE.Mesh(sensorGeo, sensorMat);
+    scene.add(sensorEmitterMesh);
+
+    // 3. Sensor Plane Mesh
+    const sensorPlaneGeo = new THREE.PlaneGeometry(10, 10);
+    const sensorPlaneMat = new THREE.MeshBasicMaterial({
+      color: 0x4facfe,
+      transparent: true,
+      opacity: 0.12,
+      side: THREE.DoubleSide
+    });
+    sensorPlaneMesh = new THREE.Mesh(sensorPlaneGeo, sensorPlaneMat);
+    scene.add(sensorPlaneMesh);
+
+    // 4. Target Obstacle Surface (S)
+    const targetGeo = new THREE.PlaneGeometry(1, 1);
+    const targetMat = new THREE.MeshStandardMaterial({
+      color: 0xffb302,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.85,
+      roughness: 0.3
+    });
+    targetMesh = new THREE.Mesh(targetGeo, targetMat);
+    scene.add(targetMesh);
+
+    // 5. Projected Surface on Road Plane (S')
+    const projectedGeo = new THREE.PlaneGeometry(1, 1);
+    const projectedMat = new THREE.MeshStandardMaterial({
+      color: 0x00f2fe,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.85,
+      roughness: 0.3
+    });
+    projectedMesh = new THREE.Mesh(projectedGeo, projectedMat);
+    projectedMesh.rotation.x = -Math.PI / 2;
+    scene.add(projectedMesh);
+
+    // 6. Normal Vector Arrows
+    arrowN1 = new THREE.ArrowHelper(
+      new THREE.Vector3(0, 1, 0),
+      new THREE.Vector3(0, 0, 0),
+      2.5,
+      0x00f2fe,
+      0.4,
+      0.2
+    );
+    scene.add(arrowN1);
+
+    arrowN2 = new THREE.ArrowHelper(
+      new THREE.Vector3(0, 1, 0),
+      new THREE.Vector3(0, 0, 0),
+      2.5,
+      0xffb302,
+      0.4,
+      0.2
+    );
+    scene.add(arrowN2);
+
+    // 7. Corner Projection Lines (4 Lines) - [수정] 동적 선분 컬링 방지
+    const lineMat = new THREE.LineDashedMaterial({
+      color: 0x00f2fe,
+      dashSize: 0.2,
+      gapSize: 0.15
+    });
+    for (let i = 0; i < 4; i++) {
+      const geo = new THREE.BufferGeometry();
+      geo.setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, 0)]);
+      const line = new THREE.Line(geo, lineMat);
+      line.frustumCulled = false;
+      projLines.push(line);
+      scene.add(line);
+    }
+
+    // 8. Height Indicator Line - [수정] 동적 선분 컬링 방지
+    const heightGeo = new THREE.BufferGeometry();
+    heightGeo.setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 1, 0)]);
+    const heightMat = new THREE.LineDashedMaterial({
+      color: 0xffb302,
+      dashSize: 0.25,
+      gapSize: 0.15
+    });
+    heightLine = new THREE.Line(heightGeo, heightMat);
+    heightLine.frustumCulled = false;
+    scene.add(heightLine);
+  }
+
+  function updateSimulation() {
+    const angleDeg = parseFloat(document.getElementById('slider-angle').value);
+    const areaS = parseFloat(document.getElementById('slider-area').value);
+    const heightH = parseFloat(document.getElementById('slider-height').value);
+
+    // Label UI updates
+    document.getElementById('val-angle').textContent = `${angleDeg}°`;
+    document.getElementById('val-area').textContent = `${areaS.toFixed(1)} m²`;
+    document.getElementById('val-height').textContent = `${heightH.toFixed(1)} m`;
+
+    const angleRad = (angleDeg * Math.PI) / 180;
+    const cosTheta = Math.cos(angleRad);
+    const sinTheta = Math.sin(angleRad);
+
+    const sideW = Math.sqrt(areaS);
+    const sideL = Math.sqrt(areaS);
+
+    // 1. Update Sensor Node Position
+    sensorEmitterMesh.position.set(0, heightH, 0);
+
+    // 2. Update Sensor Plane - [수정] 도로(XZ 평면) 기준 이면각 θ 및 법선 n₂=(0, cosθ, sinθ)에 맞게 -π/2 오프셋 적용
+    sensorPlaneMesh.position.set(0, heightH, 0);
+    sensorPlaneMesh.rotation.set(-Math.PI / 2 + angleRad, 0, 0);
+
+    // 3. Update Target Mesh (Surface S) - [수정] 도로(XZ 평면) 기준 이면각 θ에 맞게 회전 교정
+    targetMesh.position.set(0, heightH, 0);
+    targetMesh.rotation.set(-Math.PI / 2 + angleRad, 0, 0);
+    targetMesh.scale.set(sideW, sideL, 1);
+
+    // 4. Update Projected Mesh (Surface S')
+    const projL = sideL * cosTheta;
+    projectedMesh.position.set(0, 0.015, 0);
+    projectedMesh.scale.set(sideW, projL, 1);
+
+    // 5. Update Normal Vectors
+    const n2Dir = new THREE.Vector3(0, cosTheta, sinTheta).normalize();
+    arrowN2.setDirection(n2Dir);
+    arrowN2.position.set(0, heightH, 0);
+
+    // 6. Update 4 Corner Projection Lines - [수정] -π/2 + θ 회전 후 실제 꼭짓점과 도로면 정사영 꼭짓점 일치 교정
+    const halfW = sideW / 2;
+    const halfL = sideL / 2;
+
+    const localCorners = [
+      new THREE.Vector3(-halfW, -halfL, 0),
+      new THREE.Vector3(halfW, -halfL, 0),
+      new THREE.Vector3(halfW, halfL, 0),
+      new THREE.Vector3(-halfW, halfL, 0)
+    ];
+
+    localCorners.forEach((pt, idx) => {
+      const yRot = pt.y * sinTheta;
+      const zRot = -pt.y * cosTheta;
+      const worldPt = new THREE.Vector3(pt.x, heightH + yRot, zRot);
+      const projPt = new THREE.Vector3(pt.x, 0.015, zRot);
+
+      projLines[idx].geometry.setFromPoints([worldPt, projPt]);
+      projLines[idx].computeLineDistances();
+      projLines[idx].geometry.computeBoundingSphere();
+    });
+
+    // 7. Update Height Line
+    heightLine.geometry.setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, heightH, 0)]);
+    heightLine.computeLineDistances();
+    heightLine.geometry.computeBoundingSphere();
+
+    // 8. Update Output Dashboard Values
+    const dotVal = cosTheta;
+    const projAreaVal = areaS * cosTheta;
+    const perpDistVal = heightH * cosTheta;
+
+    document.getElementById('out-dot').textContent = dotVal.toFixed(4);
+    document.getElementById('out-angle').textContent = `${angleDeg.toFixed(1)}°`;
+    document.getElementById('out-proj-area').textContent = `${projAreaVal.toFixed(2)} m²`;
+    document.getElementById('out-dist').textContent = `${perpDistVal.toFixed(2)} m`;
+  }
+
+  function onWindowResize() {
+    if (!container || !renderer || !camera) return;
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    if (width <= 0 || height <= 0) return;
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height);
+  }
+
+  function animate() {
+    requestAnimationFrame(animate);
+    if (controls) controls.update();
+    if (renderer && scene && camera) renderer.render(scene, camera);
+  }
+
+  // [수정] 단일 초기화 실행 보장
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+</script>
+
+</body>
+</html>

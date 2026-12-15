@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>기하 융합 주제 탐구 시뮬레이터</title>
+    
+    <!-- 필수 라이브러리 및 환경 세팅 (CDN, 폰트, MathJax) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<!-- ====================================================================== -->
+<!-- 🚨 [학생 코딩 영역] 기존 코드를 지우지 말고, 아래 빈칸에 AI 코드를 그대로 붙여넣으세요! 🚨 -->
+<!-- ====================================================================== -->
+
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    background: linear-gradient(135deg, #0a1128 0%, #1c2541 50%, #001233 100%);
+    color: #f1f5f9;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  
+  /* Header */
+  .header {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 20px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  }
+  .header-title-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .header-title {
+    font-size: 1.45rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, #00f5d4 0%, #00b4d8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+  }
+  .header-subtitle {
+    font-size: 0.88rem;
+    color: #94a3b8;
+  }
+  .badge {
+    background: linear-gradient(135deg, rgba(0, 245, 212, 0.15) 0%, rgba(0, 180, 216, 0.15) 100%);
+    border: 1px solid rgba(0, 245, 212, 0.4);
+    color: #00f5d4;
+    padding: 8px 16px;
+    border-radius: 30px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    box-shadow: 0 0 15px rgba(0, 245, 212, 0.2);
+  }
+
+  /* Main Grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 20px;
+    flex: 1;
+    min-height: 580px;
+  }
+
+  @media (max-width: 1024px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* 3D Canvas Container */
+  .canvas-card {
+    background: rgba(255, 255, 255, 0.02);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  }
+  .canvas-header {
+    position: absolute;
+    top: 16px;
+    left: 20px;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    pointer-events: none;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.75);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .legend-color {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  /* [수정] 리사이즈 시 캔버스가 컨테이너 크기를 고정·팽창시키지 않도록 절대 배치 */
+  #canvas-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 500px;
+    flex: 1;
+  }
+  #canvas-container canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+  }
+
+  /* Sidebar Controls & Dashboard */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .glass-panel {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  }
+
+  .panel-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 10px;
+  }
+  .panel-title span {
+    color: #00f5d4;
+  }
+
+  /* Controls */
+  .control-group {
+    margin-bottom: 14px;
+  }
+  .control-group:last-child {
+    margin-bottom: 0;
+  }
+  .label-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    color: #cbd5e1;
+    margin-bottom: 6px;
+  }
+  .value-badge {
+    font-weight: 700;
+    color: #00f5d4;
+    font-family: monospace;
+  }
+  input[type="range"] {
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.1);
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #00f5d4;
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(0, 245, 212, 0.8);
+    transition: transform 0.1s ease;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+  }
+
+  /* Dashboard Metrics */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .metric-card {
+    background: rgba(15, 23, 42, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .metric-card.full-width {
+    grid-column: span 2;
+  }
+  .metric-label {
+    font-size: 0.75rem;
+    color: #94a3b8;
+  }
+  .metric-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #ffb703;
+    font-family: monospace;
+  }
+  .metric-sub {
+    font-size: 0.7rem;
+    color: #64748b;
+  }
+  .status-pill {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 10px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    width: fit-content;
+    margin-top: 4px;
+  }
+  .status-good {
+    background: rgba(6, 214, 160, 0.2);
+    color: #06d6a0;
+    border: 1px solid rgba(6, 214, 160, 0.4);
+  }
+  .status-warn {
+    background: rgba(255, 183, 3, 0.2);
+    color: #ffb703;
+    border: 1px solid rgba(255, 183, 3, 0.4);
+  }
+  .status-bad {
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.4);
+  }
+
+  /* Footer */
+  .footer-card {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 20px 24px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  }
+  .footer-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #00f5d4;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .formula-box {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: #cbd5e1;
+  }
+  .formula-item {
+    background: rgba(15, 23, 42, 0.4);
+    border-left: 3px solid #00f5d4;
+    padding: 10px 14px;
+    border-radius: 0 8px 8px 0;
+  }
+  .formula-item strong {
+    color: #f8fafc;
+  }
+</style>
+
+<!-- [수정] 본문 내 중복 <body> / </body> 태그 제거 -->
+<!-- Header -->
+<header class="header">
+  <div class="header-title-group">
+    <div class="header-title">🫀 CPR 공간좌표 &amp; 벡터 내적 시뮬레이터</div>
+    <div class="header-subtitle">심폐소생술 손 압박 위치 벡터와 가슴 수직 기준 벡터의 내적 분석</div>
+  </div>
+  <div class="badge">간호학과 × 고교 기하 융합 세특</div>
+</header>
+
+<!-- Main Grid -->
+<div class="main-grid">
+  <!-- 3D Canvas Card -->
+  <div class="canvas-card">
+    <div class="canvas-header">
+      <div class="legend-item">
+        <div class="legend-color" style="background: #ef4444;"></div>
+        <span>심장 중심점 C(0, 1.2, 0)</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color" style="background: #00f5d4;"></div>
+        <span>손 압박점 P(x, y, z)</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color" style="background: #06d6a0;"></div>
+        <span>수직 기준 벡터 u</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color" style="background: #ffb703;"></div>
+        <span>실제 압박 벡터 v</span>
+      </div>
+    </div>
+    <div id="canvas-container"></div>
+  </div>
+
+  <!-- Sidebar Controls & Dashboard -->
+  <div class="sidebar">
+    <!-- Controls Panel -->
+    <div class="glass-panel">
+      <div class="panel-title">🎛️ <span>기하학적 조작 변수</span></div>
+      
+      <div class="control-group">
+        <div class="label-row">
+          <span>손 좌우 위치 변이 ($x$)</span>
+          <span class="value-badge" id="val-x">0.0 cm</span>
+        </div>
+        <input type="range" id="slider-x" min="-5" max="5" step="0.1" value="0">
+      </div>
+
+      <div class="control-group">
+        <div class="label-row">
+          <span>손 상하 위치 변이 ($z$)</span>
+          <span class="value-badge" id="val-z">0.0 cm</span>
+        </div>
+        <input type="range" id="slider-z" min="-5" max="5" step="0.1" value="0">
+      </div>
+
+      <div class="control-group">
+        <div class="label-row">
+          <span>수직 대비 기울기 각도 ($\theta$)</span>
+          <span class="value-badge" id="val-theta">0.0°</span>
+        </div>
+        <input type="range" id="slider-theta" min="0" max="30" step="0.5" value="0">
+      </div>
+
+      <div class="control-group">
+        <div class="label-row">
+          <span>기울기 방위각 ($\phi$)</span>
+          <span class="value-badge" id="val-phi">0.0°</span>
+        </div>
+        <input type="range" id="slider-phi" min="0" max="360" step="5" value="0">
+      </div>
+
+      <div class="control-group">
+        <div class="label-row">
+          <span>수직 압박 깊이 ($h$)</span>
+          <span class="value-badge" id="val-depth">5.0 cm</span>
+        </div>
+        <input type="range" id="slider-depth" min="0" max="6" step="0.1" value="5.0">
+      </div>
+    </div>
+
+    <!-- Dashboard Panel -->
+    <div class="glass-panel">
+      <div class="panel-title">📊 <span>수학적 계산 대시보드</span></div>
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-label">중심점 변이 거리 d</div>
+          <div class="metric-value" id="out-distance">0.00 cm</div>
+          <div class="metric-sub">이상적 위치 대비 오차</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">벡터 내적 u · v</div>
+          <div class="metric-value" id="out-dot">1.000</div>
+          <div class="metric-sub">cos(θ) 수직도</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">수직 전달 효율</div>
+          <div class="metric-value" id="out-eff">100.0%</div>
+          <div id="status-pill" class="status-pill status-good">이상적 수직 압박</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">압박 벡터 v 성분</div>
+          <div class="metric-value" id="out-vec" style="font-size: 0.95rem;">(0.00, -1.00, 0.00)</div>
+          <div class="metric-sub">단위벡터 (vx, vy, vz)</div>
+        </div>
+        <div class="metric-card full-width">
+          <div class="metric-label">손 위치 공간좌표 P(x, y, z)</div>
+          <div class="metric-value" id="out-coord" style="font-size: 1.05rem; color: #00f5d4;">(0.0, 3.0, 0.0)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="footer-card">
+  <div class="footer-title">📐 고등학교 기하 교과서 수식 원리 해설</div>
+  <div class="formula-box">
+    <div class="formula-item">
+      <strong>1. 두 점 사이의 공간거리</strong><br>
+      이상적 압박점 중심 $T(0, 3.0, 0)$와 실제 손 위치 $P(x, 3.0, z)$ 사이의 평면 위치 변이 거리는 $d = \sqrt{x^2 + z^2}$로 산출됩니다.
+    </div>
+    <div class="formula-item">
+      <strong>2. 단위벡터의 내적과 이루는 각</strong><br>
+      가슴 수직 기준 단위벡터 $\vec{u}=(0,-1,0)$와 실제 압박 방향 단위벡터 $\vec{v}$의 내적은 $\vec{u} \cdot \vec{v} = |\vec{u}||\vec{v}|\cos\theta = \cos\theta$입니다.
+    </div>
+    <div class="formula-item">
+      <strong>3. 정사영과 수직 전달 효율</strong><br>
+      실제 압박 벡터의 수직 방향 정사영 크기는 $v_y = |\vec{v}|\cos\theta$이며, 기울기 각도 $\theta$가 증가할수록 수직 전달 효율 $\cos\theta$가 감소합니다.
+    </div>
+  </div>
+</footer>
+
+<script>
+(function() {
+  // DOM Elements
+  const container = document.getElementById('canvas-container');
+  const sliderX = document.getElementById('slider-x');
+  const sliderZ = document.getElementById('slider-z');
+  const sliderTheta = document.getElementById('slider-theta');
+  const sliderPhi = document.getElementById('slider-phi');
+  const sliderDepth = document.getElementById('slider-depth');
+
+  const valX = document.getElementById('val-x');
+  const valZ = document.getElementById('val-z');
+  const valTheta = document.getElementById('val-theta');
+  const valPhi = document.getElementById('val-phi');
+  const valDepth = document.getElementById('val-depth');
+
+  const outDistance = document.getElementById('out-distance');
+  const outDot = document.getElementById('out-dot');
+  const outEff = document.getElementById('out-eff');
+  const outVec = document.getElementById('out-vec');
+  const outCoord = document.getElementById('out-coord');
+  const statusPill = document.getElementById('status-pill');
+
+  // Three.js Scene Components
+  // [수정] controls를 상위 스코프 변수로 선언해 animate() 루프에서 정상 갱신되도록 교정
+  let scene, camera, renderer, controls;
+  let heartMesh, chestMesh, handMesh, gridHelper;
+  let uArrow, vArrow, rLine, normalGuideLine;
+  let isInitialized = false;
+  const chestSurfaceY = 3.0; // Baseline chest height
+
+  /**
+   * Three.js 씬, 카메라, 렌더러, OrbitControls 및 3D 모델 초기화
+   */
+  function initThree() {
+    if (isInitialized || !container) return;
+    isInitialized = true;
+
+    const width = container.clientWidth || 600;
+    const height = container.clientHeight || 500;
+
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0a1128);
+
+    camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+    camera.position.set(12, 14, 18);
+    camera.lookAt(0, 1, 0);
+
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    container.appendChild(renderer.domElement);
+
+    // OrbitControls Initialization
+    const OrbitControlsClass = THREE.OrbitControls || window.OrbitControls;
+    if (OrbitControlsClass) {
+      controls = new OrbitControlsClass(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.05;
+      controls.target.set(0, 1, 0);
+      controls.update();
+    } else {
+      let isDragging = false, prevMouse = { x: 0, y: 0 };
+      renderer.domElement.addEventListener('mousedown', e => { isDragging = true; prevMouse = { x: e.clientX, y: e.clientY }; });
+      window.addEventListener('mouseup', () => isDragging = false);
+      renderer.domElement.addEventListener('mousemove', e => {
+        if (!isDragging) return;
+        const deltaX = e.clientX - prevMouse.x;
+        const deltaY = e.clientY - prevMouse.y;
+        prevMouse = { x: e.clientX, y: e.clientY };
+        
+        const radius = camera.position.distanceTo(new THREE.Vector3(0, 1, 0));
+        let theta = Math.atan2(camera.position.x, camera.position.z) - deltaX * 0.005;
+        let phi = Math.acos(Math.max(-1, Math.min(1, camera.position.y / radius))) - deltaY * 0.005;
+        phi = Math.max(0.1, Math.min(Math.PI / 2 - 0.05, phi));
+        
+        camera.position.x = radius * Math.sin(phi) * Math.sin(theta);
+        camera.position.y = radius * Math.cos(phi);
+        camera.position.z = radius * Math.sin(phi) * Math.cos(theta);
+        camera.lookAt(0, 1, 0);
+      });
+    }
+
+    // Lights
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+    scene.add(ambientLight);
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+    dirLight.position.set(10, 20, 15);
+    scene.add(dirLight);
+
+    const pointLight = new THREE.PointLight(0x00f5d4, 1, 20);
+    pointLight.position.set(0, 5, 0);
+    scene.add(pointLight);
+
+    // Grid & Coordinate Plane
+    gridHelper = new THREE.GridHelper(20, 20, 0x00f5d4, 0x1c2541);
+    gridHelper.position.y = 0;
+    scene.add(gridHelper);
+
+    // Chest Torso Model
+    const chestGeo = new THREE.BoxGeometry(10, 3, 14);
+    const chestMat = new THREE.MeshPhongMaterial({
+      color: 0x1e293b,
+      transparent: true,
+      opacity: 0.55,
+      shininess: 30
+    });
+    chestMesh = new THREE.Mesh(chestGeo, chestMat);
+    chestMesh.position.set(0, 1.5, 0);
+    scene.add(chestMesh);
+
+    const wireGeo = new THREE.WireframeGeometry(chestGeo);
+    const wireMat = new THREE.LineBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.4 });
+    const wireMesh = new THREE.LineSegments(wireGeo, wireMat);
+    chestMesh.add(wireMesh);
+
+    // Heart Target Center C(0, 1.2, 0)
+    const heartGeo = new THREE.SphereGeometry(1.2, 32, 32);
+    const heartMat = new THREE.MeshStandardMaterial({
+      color: 0xef4444,
+      emissive: 0x991b1b,
+      emissiveIntensity: 0.6,
+      roughness: 0.3
+    });
+    heartMesh = new THREE.Mesh(heartGeo, heartMat);
+    heartMesh.position.set(0, 1.2, 0);
+    scene.add(heartMesh);
+
+    // Heart Pulse Ring on Surface
+    const ringGeo = new THREE.RingGeometry(1.4, 1.6, 32);
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide, transparent: true, opacity: 0.6 });
+    const heartRing = new THREE.Mesh(ringGeo, ringMat);
+    heartRing.rotation.x = Math.PI / 2;
+    heartRing.position.set(0, 3.01, 0);
+    scene.add(heartRing);
+
+    // Target Crosshair on Chest Surface
+    const crossMat = new THREE.LineBasicMaterial({ color: 0x06d6a0, transparent: true, opacity: 0.8 });
+    const crossGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-1.5, 3.02, 0), new THREE.Vector3(1.5, 3.02, 0),
+      new THREE.Vector3(0, 3.02, -1.5), new THREE.Vector3(0, 3.02, 1.5)
+    ]);
+    const crossLine = new THREE.LineSegments(crossGeo, crossMat);
+    scene.add(crossLine);
+
+    // Hand Press Point Mesh P(x, y, z)
+    const handGeo = new THREE.SphereGeometry(0.5, 24, 24);
+    const handMat = new THREE.MeshStandardMaterial({
+      color: 0x00f5d4,
+      emissive: 0x00f5d4,
+      emissiveIntensity: 0.5,
+      metalness: 0.2
+    });
+    handMesh = new THREE.Mesh(handGeo, handMat);
+    handMesh.position.set(0, chestSurfaceY, 0);
+    scene.add(handMesh);
+
+    // Objects Pre-creation for Memory Recycling
+    uArrow = new THREE.ArrowHelper(
+      new THREE.Vector3(0, -1, 0),
+      new THREE.Vector3(0, chestSurfaceY, 0),
+      3.0,
+      0x06d6a0,
+      0.6,
+      0.4
+    );
+    scene.add(uArrow);
+
+    vArrow = new THREE.ArrowHelper(
+      new THREE.Vector3(0, -1, 0),
+      new THREE.Vector3(0, chestSurfaceY, 0),
+      3.0,
+      0xffb703,
+      0.6,
+      0.4
+    );
+    scene.add(vArrow);
+
+    // Line r connecting Hand P to Heart C - [수정] 동적 선분 절두체 컬링 방지
+    const lineGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0, chestSurfaceY, 0),
+      new THREE.Vector3(0, 1.2, 0)
+    ]);
+    const lineMat = new THREE.LineDashedMaterial({
+      color: 0x38bdf8,
+      dashSize: 0.3,
+      gapSize: 0.15,
+      transparent: true,
+      opacity: 0.7
+    });
+    rLine = new THREE.Line(lineGeo, lineMat);
+    rLine.frustumCulled = false;
+    rLine.computeLineDistances();
+    scene.add(rLine);
+
+    // Vertical Reference Guide Line - [수정] 동적 선분 절두체 컬링 방지
+    const normalGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0, chestSurfaceY, 0),
+      new THREE.Vector3(0, 0, 0)
+    ]);
+    const normalMat = new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.3 });
+    normalGuideLine = new THREE.Line(normalGeo, normalMat);
+    normalGuideLine.frustumCulled = false;
+    scene.add(normalGuideLine);
+
+    window.addEventListener('resize', handleResize);
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(handleResize);
+      ro.observe(container);
+    }
+
+    updateGeometry();
+    animate();
+  }
+
+  /**
+   * 슬라이더 입력값에 따른 압박 벡터, 변이 거리, 내적 효율 및 3D 모델 실시간 갱신
+   */
+  function updateGeometry() {
+    const x = parseFloat(sliderX.value);
+    const z = parseFloat(sliderZ.value);
+    const thetaDeg = parseFloat(sliderTheta.value);
+    const phiDeg = parseFloat(sliderPhi.value);
+    const depth = parseFloat(sliderDepth.value);
+
+    // Update Slider Badges (Pure Text)
+    valX.textContent = `${x >= 0 ? '+' : ''}${x.toFixed(1)} cm`;
+    valZ.textContent = `${z >= 0 ? '+' : ''}${z.toFixed(1)} cm`;
+    valTheta.textContent = `${thetaDeg.toFixed(1)}°`;
+    valPhi.textContent = `${phiDeg.toFixed(0)}°`;
+    valDepth.textContent = `${depth.toFixed(1)} cm`;
+
+    const thetaRad = (thetaDeg * Math.PI) / 180;
+    const phiRad = (phiDeg * Math.PI) / 180;
+
+    const currentY = chestSurfaceY;
+    const handPos = new THREE.Vector3(x, currentY, z);
+    const heartPos = new THREE.Vector3(0, 1.2, 0);
+
+    // 1. Update Hand Mesh Position
+    handMesh.position.copy(handPos);
+
+    // 2. Unit Vector Calculations
+    const dirU = new THREE.Vector3(0, -1, 0);
+
+    const vx = Math.sin(thetaRad) * Math.cos(phiRad);
+    const vy = -Math.cos(thetaRad);
+    const vz = Math.sin(thetaRad) * Math.sin(phiRad);
+    const dirV = new THREE.Vector3(vx, vy, vz).normalize();
+
+    const arrowLen = 2.5 + depth * 0.2;
+
+    // 3. Update Pre-created Arrows (Property Update Only)
+    uArrow.position.copy(handPos);
+    uArrow.setDirection(dirU);
+    uArrow.setLength(arrowLen, 0.5, 0.3);
+
+    vArrow.position.copy(handPos);
+    vArrow.setDirection(dirV);
+    vArrow.setLength(arrowLen, 0.5, 0.3);
+
+    // 4. Update Line Geometries (Safe setFromPoints + computeBoundingSphere)
+    rLine.geometry.setFromPoints([handPos, heartPos]);
+    rLine.computeLineDistances();
+    rLine.geometry.computeBoundingSphere();
+
+    normalGuideLine.geometry.setFromPoints([handPos, new THREE.Vector3(x, 0, z)]);
+    normalGuideLine.geometry.computeBoundingSphere();
+
+    // 5. Visual Heart Deformation
+    const distToHeart = handPos.distanceTo(heartPos);
+    const compressionFactor = Math.max(0.6, 1.0 - (depth / 6.0) * 0.3 * (1.0 / (1.0 + distToHeart * 0.2)));
+    heartMesh.scale.set(1.0, compressionFactor, 1.0);
+
+    // 6. Mathematical Calculations
+    const targetPosOnSurface = new THREE.Vector3(0, chestSurfaceY, 0);
+    const offsetDistance = handPos.distanceTo(targetPosOnSurface);
+
+    const dotProduct = dirU.dot(dirV); // = cos(thetaRad)
+    const verticalEfficiency = dotProduct * 100;
+
+    // 7. Update Dashboard Outputs (Pure Text)
+    outDistance.textContent = `${offsetDistance.toFixed(2)} cm`;
+    outDot.textContent = dotProduct.toFixed(3);
+    outEff.textContent = `${verticalEfficiency.toFixed(1)}%`;
+    outVec.textContent = `(${vx.toFixed(2)}, ${vy.toFixed(2)}, ${vz.toFixed(2)})`;
+    outCoord.textContent = `(${x.toFixed(1)}, ${currentY.toFixed(1)}, ${z.toFixed(1)})`;
+
+    // Status Pill Class & Text Update
+    if (verticalEfficiency >= 95 && offsetDistance <= 1.5) {
+      statusPill.textContent = "이상적 수직 압박 (정확)";
+      statusPill.className = "status-pill status-good";
+    } else if (verticalEfficiency >= 85 && offsetDistance <= 3.0) {
+      statusPill.textContent = "주의: 기울기/위치 오차 발생";
+      statusPill.className = "status-pill status-warn";
+    } else {
+      statusPill.textContent = "비효율적 압박 (교정 필요)";
+      statusPill.className = "status-pill status-bad";
+    }
+  }
+
+  function handleResize() {
+    if (!container || !renderer || !camera) return;
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    // [수정] 0px 리사이즈 방어 조건 추가
+    if (width <= 0 || height <= 0) return;
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height);
+  }
+
+  function animate() {
+    requestAnimationFrame(animate);
+    // [수정] OrbitControls 갱신 호출로 3D 드래그 회전·이동·줌 복구
+    if (controls) controls.update();
+    renderer.render(scene, camera);
+  }
+
+  [sliderX, sliderZ, sliderTheta, sliderPhi, sliderDepth].forEach(slider => {
+    slider.addEventListener('input', updateGeometry);
+  });
+
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', initThree);
+  } else {
+    initThree();
+  }
+})();
+</script>
+
+</body>
+</html>

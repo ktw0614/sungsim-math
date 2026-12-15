@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>기하 융합 주제 탐구 시뮬레이터</title>
+    
+    <!-- 필수 라이브러리 및 환경 세팅 (CDN, 폰트, MathJax) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<!-- ====================================================================== -->
+<!-- 🚨 [학생 코딩 영역] 기존 코드를 지우지 말고, 아래 빈칸에 AI 코드를 그대로 붙여넣으세요! 🚨 -->
+<!-- ====================================================================== -->
+<style>
+/* Reset & Base Styles */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+body {
+  background: linear-gradient(135deg, #0a0f1d 0%, #070a14 50%, #131b2e 100%);
+  color: #e2e8f0;
+  min-height: 100vh;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Glassmorphism Cards */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+/* Header */
+header.glass-panel {
+  padding: 20px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.header-title-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.header-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  background: linear-gradient(90deg, #00f3ff, #00ffe1);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.badge {
+  background: rgba(0, 243, 255, 0.15);
+  color: #00f3ff;
+  border: 1px solid rgba(0, 243, 255, 0.3);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* Main Grid Layout */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 20px;
+  flex: 1;
+}
+
+@media (max-width: 968px) {
+  .main-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 3D Canvas Area */
+.canvas-container {
+  position: relative;
+  width: 100%;
+  min-height: 500px;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+}
+/* [수정] 리사이즈 시 캔버스가 컨테이너 크기를 고정·팽창시키지 않도록 절대 배치 */
+#three-canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 500px;
+  flex: 1;
+  display: block;
+}
+#three-canvas canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+.canvas-overlay {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 2;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  background: rgba(10, 15, 29, 0.75);
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.dot-a { background-color: #00f3ff; box-shadow: 0 0 8px #00f3ff; }
+.dot-b { background-color: #ffb700; box-shadow: 0 0 8px #ffb700; }
+.dot-c { background-color: #ff0055; box-shadow: 0 0 8px #ff0055; }
+
+/* Control & Dashboard Sidebar */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+}
+
+.section-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #f1f5f9;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-title::before {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 16px;
+  background: #00f3ff;
+  border-radius: 2px;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.slider-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.slider-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+.slider-value {
+  color: #00f3ff;
+  font-weight: 600;
+}
+input[type="range"] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+  outline: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #00f3ff;
+  cursor: pointer;
+  box-shadow: 0 0 10px rgba(0, 243, 255, 0.8);
+  transition: transform 0.1s ease;
+}
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.dash-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 12px;
+  border-radius: 10px;
+}
+.dash-card.full {
+  grid-column: span 2;
+}
+.dash-label {
+  font-size: 0.75rem;
+  color: #64748b;
+  margin-bottom: 4px;
+}
+.dash-val {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #f8fafc;
+  font-family: 'Fira Code', 'Courier New', monospace;
+}
+.dash-val.cyan { color: #00f3ff; }
+.dash-val.amber { color: #ffb700; }
+.dash-val.rose { color: #ff0055; }
+.dash-val.teal { color: #00ffe1; }
+
+/* Footer */
+footer.glass-panel {
+  padding: 20px 28px;
+}
+.footer-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #00ffe1;
+  margin-bottom: 10px;
+}
+.math-explanation {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: #cbd5e1;
+}
+</style>
+
+<!-- [수정] 중복된 내부 <body> / </body> 태그 제거 -->
+<!-- Top Header -->
+<header class="glass-panel">
+  <div class="header-title-container">
+    <h1 class="header-title">🎯 양궁 조준 보정의 평면벡터 성분 및 내적 시뮬레이터</h1>
+  </div>
+  <span class="badge">체육교육 × 기하 융합 세특</span>
+</header>
+
+<!-- Main Grid Layout -->
+<div class="main-grid">
+  <!-- Left: 3D Canvas -->
+  <div class="canvas-container glass-panel">
+    <div id="three-canvas"></div>
+    <div class="canvas-overlay">
+      <div class="legend-item"><span class="dot dot-a"></span> 주 조준 벡터 (a⃗)</div>
+      <div class="legend-item"><span class="dot dot-b"></span> 바람/보정 벡터 (b⃗)</div>
+      <div class="legend-item"><span class="dot dot-c"></span> 최종 합성 벡터 (c⃗ = a⃗ + b⃗)</div>
+    </div>
+  </div>
+
+  <!-- Right: Control Sliders & Math Dashboard -->
+  <div class="sidebar glass-panel">
+    <!-- Input Sliders -->
+    <div>
+      <div class="section-title">조작 변수 (Input)</div>
+      <div class="control-group">
+        <!-- Slider 1: |a| -->
+        <div class="slider-item">
+          <div class="slider-header">
+            <span>주 조준 벡터 크기 |a⃗|</span>
+            <span class="slider-value" id="val-mag-a">6.0</span>
+          </div>
+          <input type="range" id="slider-mag-a" min="1" max="10" step="0.1" value="6.0">
+        </div>
+        <!-- Slider 2: theta_1 -->
+        <div class="slider-item">
+          <div class="slider-header">
+            <span>주 조준 방향각 θ₁</span>
+            <span class="slider-value" id="val-ang-a">45°</span>
+          </div>
+          <input type="range" id="slider-ang-a" min="0" max="360" step="1" value="45">
+        </div>
+        <!-- Slider 3: |b| -->
+        <div class="slider-item">
+          <div class="slider-header">
+            <span>보정(바람) 벡터 크기 |b⃗|</span>
+            <span class="slider-value" id="val-mag-b">2.5</span>
+          </div>
+          <input type="range" id="slider-mag-b" min="0" max="5" step="0.1" value="2.5">
+        </div>
+        <!-- Slider 4: theta_2 -->
+        <div class="slider-item">
+          <div class="slider-header">
+            <span>보정(바람) 방향각 θ₂</span>
+            <span class="slider-value" id="val-ang-b">150°</span>
+          </div>
+          <input type="range" id="slider-ang-b" min="0" max="360" step="1" value="150">
+        </div>
+      </div>
+    </div>
+
+    <!-- Mathematical Dashboard Output -->
+    <div>
+      <div class="section-title">수학적 연산 결과 (Output)</div>
+      <div class="dashboard-grid">
+        <div class="dash-card">
+          <div class="dash-label">주 조준 성분 a⃗</div>
+          <div class="dash-val cyan" id="dash-a-comp">(4.24, 4.24)</div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-label">보정 성분 b⃗</div>
+          <div class="dash-val amber" id="dash-b-comp">(-2.17, 1.25)</div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-label">합성 성분 c⃗ = a⃗+b⃗</div>
+          <div class="dash-val rose" id="dash-c-comp">(2.07, 5.49)</div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-label">합성 벡터 크기 |c⃗|</div>
+          <div class="dash-val teal" id="dash-c-mag">5.87</div>
+        </div>
+        <div class="dash-card full">
+          <div class="dash-label">두 벡터의 내적 (a⃗ · b⃗)</div>
+          <div class="dash-val cyan" id="dash-dot-prod">-3.89</div>
+        </div>
+        <div class="dash-card full">
+          <div class="dash-label">두 벡터의 사잇각 (θ)</div>
+          <div class="dash-val amber" id="dash-angle-between">105.00°</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Footer: Math Concept Explanation -->
+<footer class="glass-panel">
+  <div class="footer-title">📐 고교 기하 교과서 수식 원리 탐구</div>
+  <div class="math-explanation">
+    양궁 경기에서 조준선 벡터 $\vec{a} = (a_1, a_2) = (|\vec{a}|\cos\theta_1, |\vec{a}|\sin\theta_1)$와 바람 보정 벡터 $\vec{b} = (b_1, b_2) = (|\vec{b}|\cos\theta_2, |\vec{b}|\sin\theta_2)$의 <b>위치벡터 성분 합성</b>을 통해 최종 화살 도착 지점의 위치벡터 $\vec{c} = \vec{a} + \vec{b} = (a_1+b_1, a_2+b_2)$를 구합니다. 
+    두 벡터의 조준 일치성을 나타내는 <b>벡터의 내적</b>은 $\vec{a} \cdot \vec{b} = a_1 b_1 + a_2 b_2 = |\vec{a}||\vec{b}|\cos\theta$로 계산되며, 두 벡터가 이루는 사잇각 $\theta$가 $0^\circ$에 가까울수록 조준 방향과 보정 방향이 순풍을 받아 화살의 사거리가 극대화되고, $180^\circ$일 때 서로의 상쇄 작용이 최대화됩니다.
+  </div>
+</footer>
+
+<!-- Three.js & Real-time Simulation Script -->
+<script>
+  // Three.js Globals
+  let scene, camera, renderer;
+  let arrowA, arrowB, arrowC, lineB;
+  let gridHelper;
+  let isInitialized = false;
+
+  // DOM Elements
+  const sliderMagA = document.getElementById('slider-mag-a');
+  const sliderAngA = document.getElementById('slider-ang-a');
+  const sliderMagB = document.getElementById('slider-mag-b');
+  const sliderAngB = document.getElementById('slider-ang-b');
+
+  const valMagA = document.getElementById('val-mag-a');
+  const valAngA = document.getElementById('val-ang-a');
+  const valMagB = document.getElementById('val-mag-b');
+  const valAngB = document.getElementById('val-ang-b');
+
+  const dashAComp = document.getElementById('dash-a-comp');
+  const dashBComp = document.getElementById('dash-b-comp');
+  const dashCComp = document.getElementById('dash-c-comp');
+  const dashCMag = document.getElementById('dash-c-mag');
+  const dashDotProd = document.getElementById('dash-dot-prod');
+  const dashAngleBetween = document.getElementById('dash-angle-between');
+
+  /**
+   * Three.js 씬, 카메라, 렌더러 및 과녁·벡터 객체 초기화
+   */
+  function init() {
+    if (isInitialized) return;
+    isInitialized = true;
+
+    const container = document.getElementById('three-canvas');
+    if (!container) return;
+    // [수정] 컨테이너 초기 크기 안전 기본값 적용
+    const width = container.clientWidth || 600;
+    const height = container.clientHeight || 500;
+
+    // 1. Scene Setup
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0a0f1d);
+
+    // 2. Camera Setup
+    camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+    camera.position.set(0, 0, 22);
+    camera.lookAt(0, 0, 0);
+
+    // 3. Renderer Setup
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    // 4. Lighting
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+    scene.add(ambientLight);
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.5);
+    dirLight.position.set(5, 10, 7);
+    scene.add(dirLight);
+
+    // 5. Archery Target Board Graphic (Concentric Rings)
+    initArcheryTarget();
+
+    // 6. Coordinate Grid Helper (XY Plane)
+    gridHelper = new THREE.GridHelper(24, 24, 0x00f3ff, 0x1e293b);
+    gridHelper.rotation.x = Math.PI / 2;
+    gridHelper.position.z = -0.05;
+    scene.add(gridHelper);
+
+    // 7. Initialize Persistent 3D Vector Objects (Object Reuse)
+    initObjects();
+
+    // 8. Event Listeners
+    sliderMagA.addEventListener('input', updateGeometry);
+    sliderAngA.addEventListener('input', updateGeometry);
+    sliderMagB.addEventListener('input', updateGeometry);
+    sliderAngB.addEventListener('input', updateGeometry);
+
+    window.addEventListener('resize', onWindowResize);
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(onWindowResize);
+      ro.observe(container);
+    }
+
+    // Initial Update & Animation Loop
+    updateGeometry();
+    animate();
+  }
+
+  function initArcheryTarget() {
+    const rings = [
+      { radius: 10, color: 0x334155 },
+      { radius: 8, color: 0x1e293b },
+      { radius: 6, color: 0x2563eb },
+      { radius: 4, color: 0xdc2626 },
+      { radius: 2, color: 0xeab308 }
+    ];
+
+    rings.forEach(ring => {
+      const geom = new THREE.CircleGeometry(ring.radius, 48);
+      const mat = new THREE.MeshBasicMaterial({ color: ring.color, transparent: true, opacity: 0.22 });
+      const mesh = new THREE.Mesh(geom, mat);
+      mesh.position.z = -0.1;
+      scene.add(mesh);
+    });
+  }
+
+  function initObjects() {
+    const defaultDir = new THREE.Vector3(1, 0, 0);
+    const origin = new THREE.Vector3(0, 0, 0);
+
+    // Vector A (Cyan)
+    arrowA = new THREE.ArrowHelper(defaultDir, origin, 1, 0x00f3ff, 0.6, 0.4);
+    scene.add(arrowA);
+
+    // Dashed Line B (Tip of A to Tip of C) - [수정] 동적 점선 절두체 컬링 방지
+    const lineGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(1, 0, 0)
+    ]);
+    const lineMat = new THREE.LineDashedMaterial({
+      color: 0xffb700,
+      dashSize: 0.3,
+      gapSize: 0.15,
+      linewidth: 2
+    });
+    lineB = new THREE.Line(lineGeo, lineMat);
+    lineB.frustumCulled = false;
+    lineB.computeLineDistances();
+    scene.add(lineB);
+
+    // Vector B from Origin (Amber)
+    arrowB = new THREE.ArrowHelper(defaultDir, origin, 1, 0xffb700, 0.5, 0.3);
+    scene.add(arrowB);
+
+    // Resultant Vector C (Rose/Red)
+    arrowC = new THREE.ArrowHelper(defaultDir, origin, 1, 0xff0055, 0.7, 0.4);
+    scene.add(arrowC);
+  }
+
+  // Real-time Update Function (Memory Optimized, Plain Text DOM Updates)
+  function updateGeometry() {
+    const magA = parseFloat(sliderMagA.value);
+    const degA = parseFloat(sliderAngA.value);
+    const magB = parseFloat(sliderMagB.value);
+    const degB = parseFloat(sliderAngB.value);
+
+    // Update Slider Label Displays
+    valMagA.textContent = magA.toFixed(1);
+    valAngA.textContent = `${degA}°`;
+    valMagB.textContent = magB.toFixed(1);
+    valAngB.textContent = `${degB}°`;
+
+    // Convert angles to radians
+    const radA = (degA * Math.PI) / 180;
+    const radB = (degB * Math.PI) / 180;
+
+    // Vector Component Calculations
+    const ax = magA * Math.cos(radA);
+    const ay = magA * Math.sin(radA);
+
+    const bx = magB * Math.cos(radB);
+    const by = magB * Math.sin(radB);
+
+    const cx = ax + bx;
+    const cy = ay + by;
+
+    const magC = Math.sqrt(cx * cx + cy * cy);
+    const dotProduct = ax * bx + ay * by;
+
+    // Calculate angle between vectors
+    let angleBetweenDeg = 0;
+    if (magA > 0 && magB > 0) {
+      let cosTheta = dotProduct / (magA * magB);
+      cosTheta = Math.max(-1, Math.min(1, cosTheta)); // Clamp range
+      angleBetweenDeg = (Math.acos(cosTheta) * 180) / Math.PI;
+    }
+
+    // 1. Update Arrow A properties
+    const dirVecA = new THREE.Vector3(ax, ay, 0);
+    const lenA = dirVecA.length();
+    if (lenA > 0.0001) {
+      dirVecA.normalize();
+      arrowA.setDirection(dirVecA);
+      arrowA.setLength(lenA, Math.min(0.6, lenA * 0.3), Math.min(0.4, lenA * 0.2));
+      arrowA.visible = true;
+    } else {
+      arrowA.visible = false;
+    }
+
+    // 2. Update Arrow B from Origin properties
+    const dirVecB = new THREE.Vector3(bx, by, 0);
+    const lenB = dirVecB.length();
+    if (lenB > 0.0001) {
+      dirVecB.normalize();
+      arrowB.setDirection(dirVecB);
+      arrowB.setLength(lenB, Math.min(0.5, lenB * 0.3), Math.min(0.3, lenB * 0.2));
+      arrowB.visible = true;
+    } else {
+      arrowB.visible = false;
+    }
+
+    // 3. Update Dashed Line B (Safe BufferGeometry method) - [수정] computeBoundingSphere() 추가
+    const pStart = new THREE.Vector3(ax, ay, 0);
+    const pEnd = new THREE.Vector3(cx, cy, 0);
+    lineB.geometry.setFromPoints([pStart, pEnd]);
+    lineB.computeLineDistances();
+    lineB.geometry.computeBoundingSphere();
+
+    // 4. Update Arrow C properties
+    const dirVecC = new THREE.Vector3(cx, cy, 0);
+    const lenC = dirVecC.length();
+    if (lenC > 0.0001) {
+      dirVecC.normalize();
+      arrowC.setDirection(dirVecC);
+      arrowC.setLength(lenC, Math.min(0.7, lenC * 0.3), Math.min(0.4, lenC * 0.2));
+      arrowC.visible = true;
+    } else {
+      arrowC.visible = false;
+    }
+
+    // 5. Update Output Dashboard UI (Plain Text DOM, NO MathJax to prevent freezing)
+    dashAComp.textContent = `(${ax.toFixed(2)}, ${ay.toFixed(2)})`;
+    dashBComp.textContent = `(${bx.toFixed(2)}, ${by.toFixed(2)})`;
+    dashCComp.textContent = `(${cx.toFixed(2)}, ${cy.toFixed(2)})`;
+    dashCMag.textContent = magC.toFixed(2);
+    dashDotProd.textContent = dotProduct.toFixed(2);
+    dashAngleBetween.textContent = `${angleBetweenDeg.toFixed(2)}°`;
+  }
+
+  function onWindowResize() {
+    const container = document.getElementById('three-canvas');
+    if (!container || !renderer || !camera) return;
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    // [수정] 0px 리사이즈 방어 조건 추가
+    if (width <= 0 || height <= 0) return;
+
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height);
+  }
+
+  function animate() {
+    requestAnimationFrame(animate);
+    renderer.render(scene, camera);
+  }
+
+  // [수정] 문서 로드 상태에 따른 안전한 단일 초기화
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+</script>
+
+</body>
+</html>

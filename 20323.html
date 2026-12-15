@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>기하 융합 주제 탐구 시뮬레이터</title>
+    
+    <!-- 필수 라이브러리 및 환경 세팅 (CDN, 폰트, MathJax) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<!-- ====================================================================== -->
+<!-- 🚨 [학생 코딩 영역] 기존 코드를 지우지 말고, 아래 빈칸에 AI 코드를 그대로 붙여넣으세요! 🚨 -->
+<!-- ====================================================================== -->
+
+<style>
+  :root {
+    --bg-dark: #0a0f1d;
+    --card-bg: rgba(22, 34, 56, 0.65);
+    --card-border: rgba(255, 255, 255, 0.12);
+    --accent-cyan: #00f5d4;
+    --accent-teal: #00bbf9;
+    --accent-amber: #ffb703;
+    --accent-pink: #f72585;
+    --text-main: #e2e8f0;
+    --text-muted: #94a3b8;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  body {
+    background: linear-gradient(135deg, #070b19 0%, #0f172a 50%, #0a1128 100%);
+    color: var(--text-main);
+    padding: 20px;
+    min-height: 100vh;
+  }
+
+  .app-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Header */
+  header {
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 20px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  }
+
+  .header-title h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, var(--accent-cyan), var(--accent-teal));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 4px;
+  }
+
+  .header-title p {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  .badge {
+    background: rgba(0, 245, 212, 0.1);
+    border: 1px solid var(--accent-cyan);
+    color: var(--accent-cyan);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  /* Main Grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 20px;
+  }
+
+  @media (max-width: 1024px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Canvas Card */
+  .canvas-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+    height: 600px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  }
+
+  /* [수정] 리사이즈 시 캔버스가 컨테이너 크기를 고정·팽창시키지 않도록 절대 배치 */
+  #canvas-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  #canvas-container canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+  }
+
+  .canvas-overlay {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 2;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .overlay-tag {
+    background: rgba(10, 15, 29, 0.75);
+    border: 1px solid var(--card-border);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    backdrop-filter: blur(8px);
+  }
+
+  /* Control & Dashboard Panel */
+  .dashboard-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .glass-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  }
+
+  .card-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title::before {
+    content: '';
+    display: inline-block;
+    width: 4px;
+    height: 16px;
+    background: var(--accent-teal);
+    border-radius: 2px;
+  }
+
+  /* Slider Controls */
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .section-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 4px;
+  }
+
+  .label-cyan { color: var(--accent-cyan); }
+  .label-amber { color: var(--accent-amber); }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .slider-row label {
+    font-size: 0.825rem;
+    color: var(--text-muted);
+    width: 70px;
+  }
+
+  .slider-row input[type="range"] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.15);
+    outline: none;
+  }
+
+  .slider-row input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 0.1s ease;
+  }
+
+  .slider-cyan input[type="range"]::-webkit-slider-thumb {
+    background: var(--accent-cyan);
+    box-shadow: 0 0 8px var(--accent-cyan);
+  }
+
+  .slider-amber input[type="range"]::-webkit-slider-thumb {
+    background: var(--accent-amber);
+    box-shadow: 0 0 8px var(--accent-amber);
+  }
+
+  .slider-row input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+  }
+
+  .slider-value {
+    font-size: 0.825rem;
+    font-family: monospace;
+    color: #fff;
+    width: 42px;
+    text-align: right;
+  }
+
+  /* Output Dashboard Metrics */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .metric-box {
+    background: rgba(10, 15, 29, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .metric-box.full-width {
+    grid-column: span 2;
+  }
+
+  .metric-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .metric-val {
+    font-size: 1.1rem;
+    font-weight: 700;
+    font-family: monospace;
+    color: #fff;
+  }
+
+  .val-highlight {
+    color: var(--accent-cyan);
+  }
+
+  .val-highlight-amber {
+    color: var(--accent-amber);
+  }
+
+  .val-large {
+    font-size: 1.4rem;
+    color: var(--accent-pink);
+  }
+
+  .status-badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-top: 4px;
+    background: rgba(0, 187, 249, 0.15);
+    color: var(--accent-teal);
+    border: 1px solid rgba(0, 187, 249, 0.3);
+  }
+
+  /* Footer Section */
+  footer {
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  }
+
+  .footer-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--accent-cyan);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .footer-content {
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .formula-box {
+    background: rgba(10, 15, 29, 0.6);
+    border: 1px solid rgba(0, 245, 212, 0.2);
+    border-radius: 10px;
+    padding: 14px 18px;
+    color: #fff;
+    font-family: serif;
+    overflow-x: auto;
+  }
+</style>
+
+<div class="app-container">
+  <!-- Header -->
+  <header>
+    <div class="header-title">
+      <h1>현미경 이중 조명 광선의 공간벡터 사잇각 시뮬레이터</h1>
+      <p>3D 입체 현미경의 두 광선 방향벡터와 내적(Dot Product) 기반 사잇각 분석</p>
+    </div>
+    <div class="badge">화학공학 / 바이오광학 융합</div>
+  </header>
+
+  <!-- Main Grid -->
+  <div class="main-grid">
+    <!-- 3D Canvas -->
+    <div class="canvas-card">
+      <div id="canvas-container"></div>
+      <div class="canvas-overlay">
+        <div class="overlay-tag">💡 드래그: 3D 회전 | 스크롤: 줌 In/Out</div>
+        <div class="overlay-tag">📍 원점 O(0, 0.2, 0): 시료 관측 지점</div>
+      </div>
+    </div>
+
+    <!-- Right Controls & Dashboard -->
+    <div class="dashboard-panel">
+      <!-- Controls -->
+      <div class="glass-card">
+        <div class="card-title">광원 위치 제어 (공간좌표)</div>
+        <div class="control-group">
+          <!-- Light 1 Controls -->
+          <div class="section-label label-cyan">조명 1 광원 (Vector u)</div>
+          <div class="slider-row slider-cyan">
+            <label>X₁ 좌표</label>
+            <input type="range" id="slider-x1" min="-8" max="8" step="0.1" value="-5">
+            <span class="slider-value" id="val-x1">-5.0</span>
+          </div>
+          <div class="slider-row slider-cyan">
+            <label>Y₁ 높이</label>
+            <input type="range" id="slider-y1" min="1" max="10" step="0.1" value="6">
+            <span class="slider-value" id="val-y1">6.0</span>
+          </div>
+          <div class="slider-row slider-cyan">
+            <label>Z₁ 좌표</label>
+            <input type="range" id="slider-z1" min="-8" max="8" step="0.1" value="4">
+            <span class="slider-value" id="val-z1">4.0</span>
+          </div>
+
+          <!-- Light 2 Controls -->
+          <div class="section-label label-amber" style="margin-top: 10px;">조명 2 광원 (Vector v)</div>
+          <div class="slider-row slider-amber">
+            <label>X₂ 좌표</label>
+            <input type="range" id="slider-x2" min="-8" max="8" step="0.1" value="5">
+            <span class="slider-value" id="val-x2">5.0</span>
+          </div>
+          <div class="slider-row slider-amber">
+            <label>Y₂ 높이</label>
+            <input type="range" id="slider-y2" min="1" max="10" step="0.1" value="7">
+            <span class="slider-value" id="val-y2">7.0</span>
+          </div>
+          <div class="slider-row slider-amber">
+            <label>Z₂ 좌표</label>
+            <input type="range" id="slider-z2" min="-8" max="8" step="0.1" value="-3">
+            <span class="slider-value" id="val-z2">-3.0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dashboard -->
+      <div class="glass-card">
+        <div class="card-title">수학적 연산 대시보드</div>
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <span class="metric-label">조명 1 벡터 u</span>
+            <span class="metric-val val-highlight" id="disp-u">(-5.0, 5.8, 4.0)</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">조명 2 벡터 v</span>
+            <span class="metric-val val-highlight-amber" id="disp-v">(5.0, 6.8, -3.0)</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">벡터 길이 |u|, |v|</span>
+            <span class="metric-val" id="disp-lens">8.68 / 8.96</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">벡터 내적 (u · v)</span>
+            <span class="metric-val" id="disp-dot">-26.44</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">cos θ 값</span>
+            <span class="metric-val" id="disp-cos">-0.340</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">광선 사잇각 (θ)</span>
+            <span class="metric-val val-large" id="disp-angle">109.9°</span>
+          </div>
+          <div class="metric-box full-width">
+            <span class="metric-label">조명 기하학적 관측 상태</span>
+            <div id="disp-status" class="status-badge">둔각 음영 조명 모드</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-title">📘 고등학교 기하 교과서 수식 원리: 공간벡터와 내적</div>
+    <div class="footer-content">
+      <p>
+        현미경 관측 시 두 광원에서 출발한 조명 광선이 시료 상의 한 점 $O(0, 0, 0)$에 도달할 때, 각 광선의 방향을 3차원 공간벡터 $\vec{u} = (x_1, y_1, z_1)$ 및 $\vec{v} = (x_2, y_2, z_2)$로 표현할 수 있습니다.
+      </p>
+      <div class="formula-box">
+        1. 벡터의 내적 성분 공식: $\vec{u} \cdot \vec{v} = x_1 x_2 + y_1 y_2 + z_1 z_2$<br>
+        2. 벡터의 크기: $|\vec{u}| = \sqrt{x_1^2 + y_1^2 + z_1^2}, \quad |\vec{v}| = \sqrt{x_2^2 + y_2^2 + z_2^2}$<br>
+        3. 두 광선이 이루는 사잇각 $\theta$: $\cos\theta = \frac{\vec{u} \cdot \vec{v}}{|\vec{u}||\vec{v}|} = \frac{x_1 x_2 + y_1 y_2 + z_1 z_2}{\sqrt{x_1^2 + y_1^2 + z_1^2}\sqrt{x_2^2 + y_2^2 + z_2^2}}$
+      </div>
+      <p>
+        <b>화학공학/바이오 응용 원리:</b> 두 조명 광선의 사잇각 $\theta$가 직각($90^\circ$, 내적값 0)에 가까워질수록 표면 3D 입체 음영의 대비(Contrast)가 최대화되며, 예각($\theta < 60^\circ$)일 때는 특정 영역에 빛이 집중되어 고휘도 관측이 가능해집니다.
+      </p>
+    </div>
+  </footer>
+</div>
+
+<script>
+  // Global 3D Scene Variables
+  let scene, camera, renderer;
+  let sampleStage, sampleObject;
+  let sourceMesh1, sourceMesh2;
+  let beamMesh1, beamMesh2;
+  let arcLine;
+  let isInitialized = false;
+  
+  // Custom Controls State
+  let isDragging = false;
+  let previousMousePosition = { x: 0, y: 0 };
+  let cameraAngleX = 0.6;
+  let cameraAngleY = 0.8;
+  let cameraRadius = 24;
+
+  // Constants
+  const TARGET_POS = new THREE.Vector3(0, 0.2, 0);
+
+  /**
+   * Three.js 씬, 카메라, 렌더러 및 인터랙션 초기화
+   */
+  function initScene() {
+    if (isInitialized) return;
+    isInitialized = true;
+
+    const container = document.getElementById('canvas-container');
+    if (!container) return;
+    // [수정] 컨테이너 초기 크기 안전 기본값 적용
+    const width = container.clientWidth || 600;
+    const height = container.clientHeight || 600;
+
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x070b19);
+
+    camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+    updateCameraPosition();
+
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    container.appendChild(renderer.domElement);
+
+    // Lights
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+    scene.add(ambientLight);
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+    dirLight.position.set(10, 20, 15);
+    scene.add(dirLight);
+
+    // Initialize 3D Objects once
+    initObjects();
+
+    // Event Listeners for Interaction
+    setupInteraction(container);
+
+    // Window & Container Resize Handler
+    function handleResize() {
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      // [수정] 0px 리사이즈 방어 조건 추가
+      if (w <= 0 || h <= 0) return;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+
+    window.addEventListener('resize', handleResize);
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(handleResize);
+      ro.observe(container);
+    }
+
+    // Slider Event Listeners
+    const sliderIds = ['slider-x1', 'slider-y1', 'slider-z1', 'slider-x2', 'slider-y2', 'slider-z2'];
+    sliderIds.forEach(id => {
+      document.getElementById(id).addEventListener('input', updateGeometry);
+    });
+
+    // First Update
+    updateGeometry();
+
+    // Animation Loop
+    animate();
+  }
+
+  /**
+   * 시료 스테이지, 두 광원, 원통형 광선 및 사잇각 원호 생성
+   */
+  function initObjects() {
+    // 1. Grid & Base Stage
+    const gridHelper = new THREE.GridHelper(20, 20, 0x00f5d4, 0x1c2541);
+    gridHelper.position.y = 0;
+    scene.add(gridHelper);
+
+    // Sample Base Plate (Glass Stage)
+    const stageGeo = new THREE.CylinderGeometry(4, 4, 0.2, 32);
+    const stageMat = new THREE.MeshPhongMaterial({
+      color: 0x1c2541,
+      transparent: true,
+      opacity: 0.7,
+      shininess: 90
+    });
+    sampleStage = new THREE.Mesh(stageGeo, stageMat);
+    sampleStage.position.set(0, 0, 0);
+    scene.add(sampleStage);
+
+    // Micro Sample at Target Point O(0, 0.2, 0)
+    const sampleGeo = new THREE.SphereGeometry(0.5, 32, 32);
+    const sampleMat = new THREE.MeshStandardMaterial({
+      color: 0xf72585,
+      roughness: 0.3,
+      metalness: 0.8
+    });
+    sampleObject = new THREE.Mesh(sampleGeo, sampleMat);
+    sampleObject.position.copy(TARGET_POS);
+    scene.add(sampleObject);
+
+    // 2. Emitter Housing 1 (Cyan)
+    const emitterGeo = new THREE.SphereGeometry(0.4, 16, 16);
+    const mat1 = new THREE.MeshBasicMaterial({ color: 0x00f5d4 });
+    sourceMesh1 = new THREE.Mesh(emitterGeo, mat1);
+    scene.add(sourceMesh1);
+
+    // 3. Emitter Housing 2 (Amber)
+    const mat2 = new THREE.MeshBasicMaterial({ color: 0xffb703 });
+    sourceMesh2 = new THREE.Mesh(emitterGeo, mat2);
+    scene.add(sourceMesh2);
+
+    // 4. Cylinder Light Beam 1 (Cyan Beam)
+    const beamGeo1 = new THREE.CylinderGeometry(0.08, 0.08, 1, 16);
+    beamGeo1.translate(0, 0.5, 0); // Origin at base
+    const beamMat1 = new THREE.MeshBasicMaterial({
+      color: 0x00f5d4,
+      transparent: true,
+      opacity: 0.6
+    });
+    beamMesh1 = new THREE.Mesh(beamGeo1, beamMat1);
+    scene.add(beamMesh1);
+
+    // 5. Cylinder Light Beam 2 (Amber Beam)
+    const beamGeo2 = new THREE.CylinderGeometry(0.08, 0.08, 1, 16);
+    beamGeo2.translate(0, 0.5, 0); // Origin at base
+    const beamMat2 = new THREE.MeshBasicMaterial({
+      color: 0xffb703,
+      transparent: true,
+      opacity: 0.6
+    });
+    beamMesh2 = new THREE.Mesh(beamGeo2, beamMat2);
+    scene.add(beamMesh2);
+
+    // 6. Arc Line for Angle Visualization - [수정] 동적 각도 호 절두체 컬링 방지
+    const arcGeo = new THREE.BufferGeometry();
+    const arcMat = new THREE.LineBasicMaterial({ color: 0xffffff, linewidth: 2 });
+    arcLine = new THREE.Line(arcGeo, arcMat);
+    arcLine.frustumCulled = false;
+    scene.add(arcLine);
+  }
+
+  /**
+   * 슬라이더 입력값에 따른 두 광원 방향벡터, 사잇각 원호 및 대시보드 갱신
+   */
+  function updateGeometry() {
+    // Read Sliders
+    const x1 = parseFloat(document.getElementById('slider-x1').value);
+    const y1 = parseFloat(document.getElementById('slider-y1').value);
+    const z1 = parseFloat(document.getElementById('slider-z1').value);
+
+    const x2 = parseFloat(document.getElementById('slider-x2').value);
+    const y2 = parseFloat(document.getElementById('slider-y2').value);
+    const z2 = parseFloat(document.getElementById('slider-z2').value);
+
+    // Update Slider UI Value Displays
+    document.getElementById('val-x1').innerText = x1.toFixed(1);
+    document.getElementById('val-y1').innerText = y1.toFixed(1);
+    document.getElementById('val-z1').innerText = z1.toFixed(1);
+    document.getElementById('val-x2').innerText = x2.toFixed(1);
+    document.getElementById('val-y2').innerText = y2.toFixed(1);
+    document.getElementById('val-z2').innerText = z2.toFixed(1);
+
+    // Positions of Light Sources
+    const p1 = new THREE.Vector3(x1, y1, z1);
+    const p2 = new THREE.Vector3(x2, y2, z2);
+
+    sourceMesh1.position.copy(p1);
+    sourceMesh2.position.copy(p2);
+
+    // Vector u: from Target to Source 1
+    const u = new THREE.Vector3().subVectors(p1, TARGET_POS);
+    // Vector v: from Target to Source 2
+    const v = new THREE.Vector3().subVectors(p2, TARGET_POS);
+
+    const lenU = u.length();
+    const lenV = v.length();
+
+    // Update Beam 1 (Position, Scale, Orientation)
+    beamMesh1.position.copy(TARGET_POS);
+    beamMesh1.scale.set(1, lenU, 1);
+    beamMesh1.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), u.clone().normalize());
+
+    // Update Beam 2 (Position, Scale, Orientation)
+    beamMesh2.position.copy(TARGET_POS);
+    beamMesh2.scale.set(1, lenV, 1);
+    beamMesh2.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.clone().normalize());
+
+    // Mathematical Calculations
+    const dotProduct = u.dot(v);
+    let cosTheta = dotProduct / (lenU * lenV);
+    cosTheta = Math.max(-1, Math.min(1, cosTheta)); // Clamp to avoid NaN
+
+    const angleRad = Math.acos(cosTheta);
+    const angleDeg = angleRad * (180 / Math.PI);
+
+    // [수정] SyntaxError를 일으키던 `for (let i <= segments; i++)` 문법 오류 복구 및
+    //       180° 정반대에서도 안정적으로 그려지는 회전축 기반 원호(applyAxisAngle) 적용
+    const arcRadius = 1.8;
+    const segments = 32;
+    const unitU = u.clone().normalize();
+    const unitV = v.clone().normalize();
+
+    if (angleRad > 0.005) {
+      arcLine.visible = true;
+      const rotAxis = new THREE.Vector3().crossVectors(unitU, unitV);
+      if (rotAxis.lengthSq() < 1e-6) {
+        const refAxis = Math.abs(unitU.x) < 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 0, 1);
+        rotAxis.crossVectors(unitU, refAxis);
+      }
+      rotAxis.normalize();
+
+      const arcPoints = [];
+      for (let i = 0; i <= segments; i++) {
+        const t = i / segments;
+        const currentDir = unitU.clone().applyAxisAngle(rotAxis, angleRad * t);
+        const pt = TARGET_POS.clone().add(currentDir.multiplyScalar(arcRadius));
+        arcPoints.push(pt);
+      }
+      arcLine.geometry.setFromPoints(arcPoints);
+      arcLine.geometry.computeBoundingSphere();
+    } else {
+      arcLine.visible = false;
+    }
+
+    // Update Output Dashboard Text Elements
+    document.getElementById('disp-u').innerText = `(${u.x.toFixed(1)}, ${u.y.toFixed(1)}, ${u.z.toFixed(1)})`;
+    document.getElementById('disp-v').innerText = `(${v.x.toFixed(1)}, ${v.y.toFixed(1)}, ${v.z.toFixed(1)})`;
+    document.getElementById('disp-lens').innerText = `${lenU.toFixed(2)} / ${lenV.toFixed(2)}`;
+    document.getElementById('disp-dot').innerText = dotProduct.toFixed(2);
+    document.getElementById('disp-cos').innerText = cosTheta.toFixed(3);
+    document.getElementById('disp-angle').innerText = `${angleDeg.toFixed(1)}°`;
+
+    // Status Badge Logic
+    const statusElem = document.getElementById('disp-status');
+    if (angleDeg >= 80 && angleDeg <= 100) {
+      statusElem.innerText = '수직 직교 조명 모드 (3D 음영 대비 극대화)';
+      statusElem.style.borderColor = 'rgba(0, 245, 212, 0.5)';
+      statusElem.style.color = 'var(--accent-cyan)';
+    } else if (angleDeg < 60) {
+      statusElem.innerText = '예각 집광 조명 모드 (국소 고휘도 관측)';
+      statusElem.style.borderColor = 'rgba(247, 37, 133, 0.5)';
+      statusElem.style.color = 'var(--accent-pink)';
+    } else {
+      statusElem.innerText = '둔각 음영 조명 모드 (광범위 조도 분산)';
+      statusElem.style.borderColor = 'rgba(255, 183, 3, 0.5)';
+      statusElem.style.color = 'var(--accent-amber)';
+    }
+  }
+
+  // Camera Orbit Logic
+  function updateCameraPosition() {
+    camera.position.x = cameraRadius * Math.sin(cameraAngleY) * Math.cos(cameraAngleX);
+    camera.position.y = cameraRadius * Math.cos(cameraAngleY);
+    camera.position.z = cameraRadius * Math.sin(cameraAngleY) * Math.sin(cameraAngleX);
+    camera.lookAt(0, 1, 0);
+  }
+
+  function setupInteraction(element) {
+    element.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      previousMousePosition = { x: e.clientX, y: e.clientY };
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const deltaX = e.clientX - previousMousePosition.x;
+      const deltaY = e.clientY - previousMousePosition.y;
+
+      cameraAngleX += deltaX * 0.008;
+      cameraAngleY = Math.max(0.1, Math.min(Math.PI / 2 - 0.05, cameraAngleY - deltaY * 0.008));
+
+      updateCameraPosition();
+      previousMousePosition = { x: e.clientX, y: e.clientY };
+    });
+
+    window.addEventListener('mouseup', () => { isDragging = false; });
+
+    element.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      cameraRadius = Math.max(8, Math.min(45, cameraRadius + e.deltaY * 0.02));
+      updateCameraPosition();
+    }, { passive: false });
+  }
+
+  // Render Loop
+  function animate() {
+    requestAnimationFrame(animate);
+    renderer.render(scene, camera);
+  }
+
+  // [수정] 문서 로드 상태에 따른 안전한 단일 초기화
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', initScene);
+  } else {
+    initScene();
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>기하 융합 주제 탐구 시뮬레이터</title>
+    
+    <!-- 필수 라이브러리 및 환경 세팅 (CDN, 폰트, MathJax) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<!-- ====================================================================== -->
+<!-- 🚨 [학생 코딩 영역] 기존 코드를 지우지 말고, 아래 빈칸에 AI 코드를 그대로 붙여넣으세요! 🚨 -->
+<!-- ====================================================================== -->
+
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  body {
+    background: linear-gradient(135deg, #070a13 0%, #0b132b 50%, #1c2541 100%);
+    color: #e2e8f0;
+    min-height: 100vh;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+
+  .app-container {
+    max-width: 1440px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Header */
+  .header-card {
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 20px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.37);
+  }
+
+  .header-title-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .header-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, #00f5d4, #00bbf9);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.02em;
+  }
+
+  .header-subtitle {
+    font-size: 0.85rem;
+    color: #94a3b8;
+  }
+
+  .badge-group {
+    display: flex;
+    gap: 10px;
+  }
+
+  .badge {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: rgba(0, 245, 212, 0.12);
+    color: #00f5d4;
+    border: 1px solid rgba(0, 245, 212, 0.3);
+  }
+
+  .badge-sec {
+    background: rgba(254, 228, 64, 0.12);
+    color: #fee440;
+    border: 1px solid rgba(254, 228, 64, 0.3);
+  }
+
+  /* Main Grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 20px;
+  }
+
+  @media (max-width: 1080px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* 3D Canvas Card */
+  .canvas-card {
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    position: relative;
+    min-height: 580px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.37);
+  }
+
+  #canvas-container {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  /* [수정] 리사이즈 시 캔버스가 컨테이너 크기를 고정·팽창시키지 않도록 절대 배치 */
+  #canvas-container canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+  }
+
+  .canvas-overlay {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    z-index: 2;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(15, 23, 42, 0.75);
+    padding: 7px 14px;
+    border-radius: 12px;
+    font-size: 0.78rem;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(8px);
+  }
+
+  .legend-color {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  /* Sidebar Dashboard & Controls */
+  .sidebar-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .glass-panel {
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.37);
+  }
+
+  .panel-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #f8fafc;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 10px;
+  }
+
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .control-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .control-label-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    color: #cbd5e1;
+  }
+
+  .val-badge {
+    color: #00f5d4;
+    font-weight: 700;
+    font-family: monospace;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: #1e293b;
+    outline: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #00f5d4;
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(0, 245, 212, 0.6);
+    transition: transform 0.1s;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+  }
+
+  /* Math Dashboard Metrics */
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .metric-box {
+    background: rgba(30, 41, 59, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .metric-box.full {
+    grid-column: span 2;
+  }
+
+  .metric-label {
+    font-size: 0.74rem;
+    color: #94a3b8;
+  }
+
+  .metric-value {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #00f5d4;
+    font-family: 'JetBrains Mono', monospace, sans-serif;
+    word-break: break-all;
+  }
+
+  .metric-value.amber { color: #fee440; }
+  .metric-value.teal { color: #00bbf9; }
+  .metric-value.pink { color: #f15bb5; }
+
+  /* Footer Card */
+  .footer-card {
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.37);
+  }
+
+  .principle-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 16px;
+    margin-top: 14px;
+  }
+
+  .principle-item {
+    background: rgba(30, 41, 59, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 14px;
+    padding: 16px;
+  }
+
+  .principle-item h4 {
+    font-size: 0.9rem;
+    color: #00bbf9;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .principle-item p {
+    font-size: 0.82rem;
+    color: #cbd5e1;
+    line-height: 1.6;
+  }
+</style>
+
+<!-- [수정] 중복된 내부 <body> / </body> 태그 제거 -->
+<div class="app-container">
+  <!-- Header -->
+  <header class="header-card">
+    <div class="header-title-group">
+      <h1 class="header-title">3D 공간기하 기반 안와-시신경 교차-대뇌 시각피질 시뮬레이터</h1>
+      <p class="header-subtitle">고등학교 기하(공간좌표·구의 방정식·벡터 내적·정사영) 융합 탐구 세특 포트폴리오</p>
+    </div>
+    <div class="badge-group">
+      <span class="badge">기하 교과 융합</span>
+      <span class="badge badge-sec">의학 × 뇌과학</span>
+    </div>
+  </header>
+
+  <!-- Main Grid -->
+  <main class="main-grid">
+    <!-- 3D Canvas -->
+    <section class="canvas-card">
+      <div id="canvas-container"></div>
+      <div class="canvas-overlay">
+        <div class="legend-item">
+          <div class="legend-color" style="background: #00f5d4;"></div>
+          <span>좌측 안구 및 시신경 위치벡터 ($\vec{v}_L$)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color" style="background: #00bbf9;"></div>
+          <span>우측 안구 및 시신경 위치벡터 ($\vec{v}_R$)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color" style="background: #fee440;"></div>
+          <span>시신경 교차 지점 (Optic Chiasm Node)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color" style="background: #f15bb5;"></div>
+          <span>대뇌 시각피질 타깃 평면 및 정사영 ($S'$)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sidebar Controls & Dashboard -->
+    <aside class="sidebar-card">
+      <!-- Control Sliders -->
+      <div class="glass-panel">
+        <h2 class="panel-title">⚙️ 기하학적 파라미터 조작</h2>
+        <div class="control-group">
+          <div class="control-item">
+            <div class="control-label-row">
+              <span>안구 거리 ($d_{eye}$)</span>
+              <span id="disp-eye-dist" class="val-badge">10.0</span>
+            </div>
+            <input type="range" id="slider-eye-dist" min="6.0" max="14.0" step="0.5" value="10.0">
+          </div>
+
+          <div class="control-item">
+            <div class="control-label-row">
+              <span>시신경 교차점 Z좌표 ($z_{chiasm}$)</span>
+              <span id="disp-chiasm-z" class="val-badge">0.0</span>
+            </div>
+            <input type="range" id="slider-chiasm-z" min="-5.0" max="8.0" step="0.5" value="0.0">
+          </div>
+
+          <div class="control-item">
+            <div class="control-label-row">
+              <span>시각피질 이면각 ($\theta_{cortex}$)</span>
+              <span id="disp-cortex-angle" class="val-badge">35°</span>
+            </div>
+            <input type="range" id="slider-cortex-angle" min="0" max="75" step="1" value="35">
+          </div>
+
+          <div class="control-item">
+            <div class="control-label-row">
+              <span>입사 망막 면적 ($S$)</span>
+              <span id="disp-retina-area" class="val-badge">12.0 cm²</span>
+            </div>
+            <input type="range" id="slider-retina-area" min="5.0" max="30.0" step="1.0" value="12.0">
+          </div>
+        </div>
+      </div>
+
+      <!-- Math Dashboard -->
+      <div class="glass-panel">
+        <h2 class="panel-title">📐 순수 기하학 계산 대시보드</h2>
+        <div class="dashboard-grid">
+          <div class="metric-box full">
+            <span class="metric-label">좌측 시신경 위치벡터 ($\vec{v}_L$)</span>
+            <span id="val-vl" class="metric-value">(10.0, 0.0, -20.0)</span>
+          </div>
+          <div class="metric-box full">
+            <span class="metric-label">우측 시신경 위치벡터 ($\vec{v}_R$)</span>
+            <span id="val-vr" class="metric-value">(-10.0, 0.0, -20.0)</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">벡터 내적값 ($\vec{v}_L \cdot \vec{v}_R$)</span>
+            <span id="val-dot" class="metric-value teal">300.00</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">시신경 교차각 ($\theta$)</span>
+            <span id="val-chiasm-angle" class="metric-value amber">53.1°</span>
+          </div>
+          <div class="metric-box full">
+            <span class="metric-label">벡터 크기 ($|\vec{v}_L|, |\vec{v}_R|$)</span>
+            <span id="val-mag" class="metric-value">22.36, 22.36</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">시각피질 정사영 면적 ($S'$)</span>
+            <span id="val-proj-area" class="metric-value pink">9.83 cm²</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">정사영 비율 ($S'/S$)</span>
+            <span id="val-proj-ratio" class="metric-value teal">81.9%</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Footer Principle Explanation -->
+  <footer class="footer-card">
+    <h3 class="panel-title">📘 고등학교 기하 교과서 수식 원리 해체</h3>
+    <div class="principle-grid">
+      <div class="principle-item">
+        <h4>1. 안와 및 공간 좌표 상의 구의 방정식</h4>
+        <p>
+          안구의 공간적 위치는 중심이 $(x_0, y_0, z_0)$이고 반지름이 $R$인 <b>구의 방정식</b> $(x-x_0)^2 + (y-y_0)^2 + (z-z_0)^2 = R^2$으로 정의됩니다. 시신경은 안와 후방 후극부 구면 좌표로부터 발원하여 시신경관을 통과하는 3D 선분으로 모델링됩니다.
+        </p>
+      </div>
+      <div class="principle-item">
+        <h4>2. 공간벡터 내적과 시신경 교차각 ($\theta$)</h4>
+        <p>
+          좌/우 시신경 주행 경로를 공간위치벡터 $\vec{v}_L, \vec{v}_R$로 나타낼 때, 두 벡터가 교차점(Optic Chiasm)에서 이루는 교각 $\theta$는 <b>벡터의 내적 수식</b>을 통해 도출됩니다:
+          $$\cos \theta = \frac{\vec{v}_L \cdot \vec{v}_R}{|\vec{v}_L||\vec{v}_R|}$$
+        </p>
+      </div>
+      <div class="principle-item">
+        <h4>3. 공간도형의 이면각과 정사영 ($S' = S \cos \theta$)</h4>
+        <p>
+          망막 영상 넓이 $S$가 대뇌 후두엽 시각피질 평면과 이면각 $\theta_{cortex}$를 이룰 때, 시각피질 상에 최종 투영되는 기하학적 정사영 넓이 $S'$는 <b>정사영 정리</b>에 의해 다음과 같이 계산됩니다:
+          $$S' = S \cos \theta_{cortex}$$
+        </p>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+  // System Safety & Global Variable Management
+  let scene, camera, renderer, controls;
+  let leftEyeMesh, rightEyeMesh, chiasmMesh;
+  let leftNerveLine, rightNerveLine, leftTractLine, rightTractLine;
+  let cortexPlaneMesh, projectionShadowMesh, normalArrow;
+  let isInitialized = false;
+
+  /**
+   * Three.js 씬, 카메라, 렌더러 및 컨트롤 초기화
+   */
+  function initApp() {
+    if (isInitialized) return;
+    if (typeof THREE === 'undefined') {
+      setTimeout(initApp, 100);
+      return;
+    }
+    isInitialized = true;
+
+    const container = document.getElementById('canvas-container');
+    if (!container) return;
+    const width = container.clientWidth || 800;
+    const height = container.clientHeight || 580;
+
+    // 1. Scene Setup
+    scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x0b132b, 0.012);
+
+    // 2. Camera Setup
+    camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+    camera.position.set(0, 32, 60);
+
+    // 3. Renderer Setup
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    // 4. Orbit Controls Setup
+    const OrbitControlsClass = THREE.OrbitControls || window.OrbitControls;
+    if (OrbitControlsClass) {
+      controls = new OrbitControlsClass(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.05;
+      controls.maxPolarAngle = Math.PI / 2 + 0.1;
+    }
+
+    // 5. Lighting Setup
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+    scene.add(ambientLight);
+
+    const dirLight1 = new THREE.DirectionalLight(0x00f5d4, 1.2);
+    dirLight1.position.set(20, 40, 30);
+    scene.add(dirLight1);
+
+    const dirLight2 = new THREE.DirectionalLight(0x00bbf9, 1.0);
+    dirLight2.position.set(-20, -20, -30);
+    scene.add(dirLight2);
+
+    // 6. Grid & Spatial Reference Setup
+    const gridHelper = new THREE.GridHelper(70, 35, 0x00f5d4, 0x1c2541);
+    gridHelper.position.y = -12;
+    scene.add(gridHelper);
+
+    // 7. Object Pre-allocation (Memory Leak Protection Rule)
+    initObjects();
+
+    // 8. Event Listeners Setup
+    setupEventListeners();
+
+    // 9. Initial Geometry Sync
+    updateGeometry();
+
+    // 10. Animation Loop
+    animate();
+
+    // Window & Container Resize Listener
+    window.addEventListener('resize', onWindowResize);
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(onWindowResize);
+      ro.observe(container);
+    }
+  }
+
+  /**
+   * 안구, 시신경 교차점, 시신경 선분, 시각피질 평면 및 정사영 객체 생성
+   */
+  function initObjects() {
+    // Eyes Material & Geometry
+    const eyeGeo = new THREE.SphereGeometry(3.2, 32, 32);
+    
+    const leftEyeMat = new THREE.MeshStandardMaterial({
+      color: 0x00f5d4,
+      roughness: 0.2,
+      metalness: 0.3,
+      transparent: true,
+      opacity: 0.75,
+      wireframe: false
+    });
+    leftEyeMesh = new THREE.Mesh(eyeGeo, leftEyeMat);
+    scene.add(leftEyeMesh);
+
+    const rightEyeMat = new THREE.MeshStandardMaterial({
+      color: 0x00bbf9,
+      roughness: 0.2,
+      metalness: 0.3,
+      transparent: true,
+      opacity: 0.75
+    });
+    rightEyeMesh = new THREE.Mesh(eyeGeo, rightEyeMat);
+    scene.add(rightEyeMesh);
+
+    // Pupils / Cornea Markers
+    const pupilGeo = new THREE.SphereGeometry(1.0, 16, 16);
+    const pupilMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const leftPupil = new THREE.Mesh(pupilGeo, pupilMat);
+    leftPupil.position.set(0, 0, 2.8);
+    leftEyeMesh.add(leftPupil);
+
+    const rightPupil = new THREE.Mesh(pupilGeo, pupilMat);
+    rightPupil.position.set(0, 0, 2.8);
+    rightEyeMesh.add(rightPupil);
+
+    // Optic Chiasm Node
+    const chiasmGeo = new THREE.SphereGeometry(1.4, 24, 24);
+    const chiasmMat = new THREE.MeshStandardMaterial({
+      color: 0xfee440,
+      emissive: 0xfee440,
+      emissiveIntensity: 0.5,
+      roughness: 0.3
+    });
+    chiasmMesh = new THREE.Mesh(chiasmGeo, chiasmMat);
+    scene.add(chiasmMesh);
+
+    // Optic Nerves Lines - [수정] 동적 선분 4개 절두체 컬링 방지
+    const lineMatLeft = new THREE.LineBasicMaterial({ color: 0x00f5d4, linewidth: 3 });
+    const lineMatRight = new THREE.LineBasicMaterial({ color: 0x00bbf9, linewidth: 3 });
+    const lineMatTractLeft = new THREE.LineDashedMaterial({ color: 0xfee440, dashSize: 1, gapSize: 0.5 });
+    const lineMatTractRight = new THREE.LineDashedMaterial({ color: 0xfee440, dashSize: 1, gapSize: 0.5 });
+
+    leftNerveLine = new THREE.Line(new THREE.BufferGeometry(), lineMatLeft);
+    rightNerveLine = new THREE.Line(new THREE.BufferGeometry(), lineMatRight);
+    leftTractLine = new THREE.Line(new THREE.BufferGeometry(), lineMatTractLeft);
+    rightTractLine = new THREE.Line(new THREE.BufferGeometry(), lineMatTractRight);
+
+    leftNerveLine.frustumCulled = false;
+    rightNerveLine.frustumCulled = false;
+    leftTractLine.frustumCulled = false;
+    rightTractLine.frustumCulled = false;
+
+    scene.add(leftNerveLine);
+    scene.add(rightNerveLine);
+    scene.add(leftTractLine);
+    scene.add(rightTractLine);
+
+    // Visual Cortex Plane (Magenta/Pink Glass)
+    const cortexGeo = new THREE.PlaneGeometry(18, 12);
+    const cortexMat = new THREE.MeshStandardMaterial({
+      color: 0xf15bb5,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.65,
+      roughness: 0.3,
+      metalness: 0.1
+    });
+    cortexPlaneMesh = new THREE.Mesh(cortexGeo, cortexMat);
+    cortexPlaneMesh.position.set(0, 2, -22);
+    scene.add(cortexPlaneMesh);
+
+    // Orthogonal Projection Shadow Plane on Grid Floor
+    const projGeo = new THREE.PlaneGeometry(18, 12);
+    const projMat = new THREE.MeshBasicMaterial({
+      color: 0x00f5d4,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.25,
+      wireframe: true
+    });
+    projectionShadowMesh = new THREE.Mesh(projGeo, projMat);
+    projectionShadowMesh.position.set(0, -11.9, -22);
+    projectionShadowMesh.rotation.x = -Math.PI / 2;
+    scene.add(projectionShadowMesh);
+
+    // Normal Vector Arrow
+    normalArrow = new THREE.ArrowHelper(
+      new THREE.Vector3(0, 1, 0),
+      new THREE.Vector3(0, 2, -22),
+      8,
+      0xfee440,
+      1.5,
+      1.0
+    );
+    scene.add(normalArrow);
+  }
+
+  function setupEventListeners() {
+    document.getElementById('slider-eye-dist').addEventListener('input', updateGeometry);
+    document.getElementById('slider-chiasm-z').addEventListener('input', updateGeometry);
+    document.getElementById('slider-cortex-angle').addEventListener('input', updateGeometry);
+    document.getElementById('slider-retina-area').addEventListener('input', updateGeometry);
+  }
+
+  // High Performance Geometry Update Function (Freeze Prevention & Memory Safety)
+  function updateGeometry() {
+    const d_eye = parseFloat(document.getElementById('slider-eye-dist').value);
+    const z_chiasm = parseFloat(document.getElementById('slider-chiasm-z').value);
+    const theta_deg = parseFloat(document.getElementById('slider-cortex-angle').value);
+    const S_area = parseFloat(document.getElementById('slider-retina-area').value);
+
+    // 1. Label UI Updates
+    document.getElementById('disp-eye-dist').textContent = d_eye.toFixed(1);
+    document.getElementById('disp-chiasm-z').textContent = z_chiasm.toFixed(1);
+    document.getElementById('disp-cortex-angle').textContent = `${theta_deg}°`;
+    document.getElementById('disp-retina-area').textContent = `${S_area.toFixed(1)} cm²`;
+
+    // 2. Spatial Position Vectors
+    const posEyeLeft = new THREE.Vector3(-d_eye, 0, 20);
+    const posEyeRight = new THREE.Vector3(d_eye, 0, 20);
+    const posChiasm = new THREE.Vector3(0, 0, z_chiasm);
+    const posCortexLeft = new THREE.Vector3(-8, 2, -22);
+    const posCortexRight = new THREE.Vector3(8, 2, -22);
+
+    // Mesh Position Updates (Object reuse pattern)
+    leftEyeMesh.position.copy(posEyeLeft);
+    rightEyeMesh.position.copy(posEyeRight);
+    chiasmMesh.position.copy(posChiasm);
+
+    // 3. Line Updates - [수정] 점선 computeLineDistances() 및 boundingSphere 재계산 추가
+    leftNerveLine.geometry.setFromPoints([posEyeLeft, posChiasm]);
+    leftNerveLine.geometry.computeBoundingSphere();
+
+    rightNerveLine.geometry.setFromPoints([posEyeRight, posChiasm]);
+    rightNerveLine.geometry.computeBoundingSphere();
+
+    leftTractLine.geometry.setFromPoints([posChiasm, posCortexLeft]);
+    leftTractLine.computeLineDistances();
+    leftTractLine.geometry.computeBoundingSphere();
+
+    rightTractLine.geometry.setFromPoints([posChiasm, posCortexRight]);
+    rightTractLine.computeLineDistances();
+    rightTractLine.geometry.computeBoundingSphere();
+
+    // 4. Optic Nerve Vector Calculations
+    const vL = new THREE.Vector3().subVectors(posChiasm, posEyeLeft);
+    const vR = new THREE.Vector3().subVectors(posChiasm, posEyeRight);
+
+    const magL = vL.length();
+    const magR = vR.length();
+    const dotProduct = vL.dot(vR);
+
+    const cosChiasm = Math.min(Math.max(dotProduct / (magL * magR), -1.0), 1.0);
+    const chiasmAngleRad = Math.acos(cosChiasm);
+    const chiasmAngleDeg = (chiasmAngleRad * 180) / Math.PI;
+
+    // 5. Visual Cortex Plane & Orthogonal Projection Calculations
+    // [수정] 바닥(XZ 평면) 기준 이면각 θ 및 정사영 공식 S' = S cosθ와 일치하도록 -π/2 + θ 회전 및 법선벡터 교정
+    const theta_rad = (theta_deg * Math.PI) / 180;
+    cortexPlaneMesh.rotation.x = -Math.PI / 2 + theta_rad;
+
+    // Normal Vector calculation for Arrow Helper (평면에 정확히 수직: (0, cosθ, sinθ))
+    const normalVec = new THREE.Vector3(0, Math.cos(theta_rad), Math.sin(theta_rad)).normalize();
+    normalArrow.setDirection(normalVec);
+
+    // Orthogonal Projection Area Formula S' = S * cos(theta)
+    const cosTheta = Math.cos(theta_rad);
+    const S_prime = S_area * cosTheta;
+
+    // Scale shadow mesh visually to reflect projected area reduction
+    projectionShadowMesh.scale.set(1, cosTheta, 1);
+
+    // 6. Direct Text Dashboard Updates (NO MathJax typesetting in live loop)
+    document.getElementById('val-vl').textContent = `(${vL.x.toFixed(1)}, ${vL.y.toFixed(1)}, ${vL.z.toFixed(1)})`;
+    document.getElementById('val-vr').textContent = `(${vR.x.toFixed(1)}, ${vR.y.toFixed(1)}, ${vR.z.toFixed(1)})`;
+    document.getElementById('val-dot').textContent = dotProduct.toFixed(2);
+    document.getElementById('val-mag').textContent = `${magL.toFixed(2)}, ${magR.toFixed(2)}`;
+    document.getElementById('val-chiasm-angle').textContent = `${chiasmAngleDeg.toFixed(1)}°`;
+    document.getElementById('val-proj-area').textContent = `${S_prime.toFixed(2)} cm²`;
+    document.getElementById('val-proj-ratio').textContent = `${(cosTheta * 100).toFixed(1)}%`;
+  }
+
+  function animate() {
+    requestAnimationFrame(animate);
+    if (controls) controls.update();
+
+    // Subtle ambient motion for active visualization
+    const time = Date.now() * 0.001;
+    if (chiasmMesh) {
+      chiasmMesh.scale.setScalar(1.0 + 0.05 * Math.sin(time * 3));
+    }
+
+    renderer.render(scene, camera);
+  }
+
+  function onWindowResize() {
+    const container = document.getElementById('canvas-container');
+    if (!container || !renderer || !camera) return;
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    // [수정] 0px 리사이즈 방어 조건 추가
+    if (width <= 0 || height <= 0) return;
+
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height);
+  }
+
+  // Safe Execution Launch
+  if (document.readyState === 'complete' || document.readyState === 'interactive') {
+    initApp();
+  } else {
+    document.addEventListener('DOMContentLoaded', initApp);
+  }
+</script>
+
+</body>
+</html>

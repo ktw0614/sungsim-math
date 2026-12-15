@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>기하 융합 주제 탐구 시뮬레이터</title>
+    
+    <!-- 필수 라이브러리 및 환경 세팅 (CDN, 폰트, MathJax) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<!-- ====================================================================== -->
+<!-- 🚨 [학생 코딩 영역] 기존 코드를 지우지 말고, 아래 빈칸에 AI 코드를 그대로 붙여넣으세요! 🚨 -->
+<!-- ====================================================================== -->
+
+<style>
+  :root {
+    --bg-dark: #0a0f1d;
+    --bg-card: rgba(18, 25, 44, 0.65);
+    --border-glass: rgba(0, 242, 254, 0.18);
+    --text-primary: #e2e8f0;
+    --text-muted: #94a3b8;
+    --accent-cyan: #00f2fe;
+    --accent-teal: #4facfe;
+    --accent-amber: #f6d365;
+    --accent-rose: #ffb199;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  body {
+    background: radial-gradient(circle at 50% 10%, #1a2639 0%, var(--bg-dark) 100%);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Header */
+  .header-card {
+    background: var(--bg-card);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border-glass);
+    border-radius: 16px;
+    padding: 20px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  }
+
+  .header-title-group h1 {
+    font-size: 1.45rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, #ffffff, var(--accent-cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.02em;
+  }
+
+  .header-title-group p {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .badge-container {
+    display: flex;
+    gap: 8px;
+  }
+
+  .badge {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .badge-primary {
+    background: rgba(0, 242, 254, 0.12);
+    color: var(--accent-cyan);
+    border: 1px solid rgba(0, 242, 254, 0.3);
+  }
+
+  .badge-secondary {
+    background: rgba(79, 172, 254, 0.12);
+    color: var(--accent-teal);
+    border: 1px solid rgba(79, 172, 254, 0.3);
+  }
+
+  /* Main Grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 20px;
+    flex: 1;
+  }
+
+  @media (max-width: 1024px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .glass-panel {
+    background: var(--bg-card);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border-glass);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* 3D Canvas Area */
+  .canvas-wrapper {
+    position: relative;
+    width: 100%;
+    height: 480px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: rgba(5, 8, 16, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  /* [수정] 리사이즈 시 캔버스가 컨테이너 크기를 고정·팽창시키지 않도록 절대 배치 */
+  #canvas-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  #canvas-container canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+  }
+
+  .legend-overlay {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 2;
+    background: rgba(10, 15, 29, 0.8);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.76rem;
+    pointer-events: none;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  /* Control Panel & Dashboard */
+  .panel-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--accent-cyan);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 10px;
+  }
+
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .slider-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.02);
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.04);
+  }
+
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.84rem;
+  }
+
+  .slider-label {
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+
+  .slider-value {
+    color: var(--accent-amber);
+    font-weight: 700;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.12);
+    outline: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent-cyan);
+    box-shadow: 0 0 10px var(--accent-cyan);
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+  }
+
+  .toggle-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    font-size: 0.84rem;
+  }
+
+  /* Metrics Dashboard */
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .metric-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .metric-card.highlight {
+    background: rgba(0, 242, 254, 0.05);
+    border-color: rgba(0, 242, 254, 0.3);
+  }
+
+  .metric-title {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+  }
+
+  .metric-value {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--accent-cyan);
+  }
+
+  .metric-value.amber {
+    color: var(--accent-amber);
+  }
+
+  .metric-value.teal {
+    color: var(--accent-teal);
+  }
+
+  /* Status Bar */
+  .status-container {
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 10px;
+    padding: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .status-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+  }
+
+  .status-bar-bg {
+    width: 100%;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .status-bar-fill {
+    height: 100%;
+    width: 50%;
+    background: linear-gradient(90deg, var(--accent-teal), var(--accent-cyan));
+    border-radius: 4px;
+    transition: width 0.2s ease, background 0.2s ease;
+  }
+
+  .status-badge {
+    font-size: 0.75rem;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+
+  .status-high { background: rgba(0, 242, 254, 0.15); color: var(--accent-cyan); }
+  .status-med { background: rgba(246, 211, 101, 0.15); color: var(--accent-amber); }
+  .status-low { background: rgba(255, 177, 153, 0.15); color: var(--accent-rose); }
+
+  /* Footer Explanation */
+  .footer-card {
+    background: var(--bg-card);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border-glass);
+    border-radius: 16px;
+    padding: 20px 24px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  }
+
+  .footer-title {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--accent-teal);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .formula-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    font-size: 0.85rem;
+    color: #cbd5e1;
+    line-height: 1.6;
+  }
+
+  .formula-box {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    padding: 12px 16px;
+  }
+
+  .formula-box strong {
+    color: var(--accent-cyan);
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .formula-box .inline-emphasis {
+    color: var(--accent-amber);
+    font-weight: 700;
+  }
+</style>
+
+<!-- Header -->
+<div class="header-card">
+  <div class="header-title-group">
+    <h1>친환경 식품 포장재 설계 & 공간도형 부피 최적화</h1>
+    <p>고등학교 기하 교과서 (공간도형·원뿔대·절단면·이면각) 수식 모델링</p>
+  </div>
+  <div class="badge-container">
+    <span class="badge badge-primary">기하 교과 융합</span>
+    <span class="badge badge-secondary">식품공학 세특</span>
+  </div>
+</div>
+
+<!-- Main Grid -->
+<div class="main-grid">
+  <!-- Left: 3D Canvas -->
+  <div class="glass-panel">
+    <div class="panel-title">
+      <span>📐 3D 공간도형 실시간 모델링 (Three.js)</span>
+    </div>
+    <div class="canvas-wrapper">
+      <div id="canvas-container"></div>
+      <div class="legend-overlay">
+        <div class="legend-item"><div class="legend-dot" style="background: #ffb199;"></div> 상단 반지름 ($r$)</div>
+        <div class="legend-item"><div class="legend-dot" style="background: #00f2fe;"></div> 하단 반지름 ($R$)</div>
+        <div class="legend-item"><div class="legend-dot" style="background: #4facfe;"></div> 용기 높이 ($h$)</div>
+        <div class="legend-item"><div class="legend-dot" style="background: #f6d365;"></div> 모선 길이 ($L$)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Controls & Dashboard -->
+  <div class="glass-panel">
+    <div class="panel-title">
+      <span>🎛️ 기하학적 조작 변수 (Input)</span>
+    </div>
+    
+    <div class="control-group">
+      <div class="slider-box">
+        <div class="slider-header">
+          <span class="slider-label">상단 반지름 ($r$)</span>
+          <span class="slider-value" id="val-r-display">2.5 cm</span>
+        </div>
+        <input type="range" id="input-r" min="1.0" max="6.0" step="0.1" value="2.5">
+      </div>
+
+      <div class="slider-box">
+        <div class="slider-header">
+          <span class="slider-label">하단 반지름 ($R$)</span>
+          <span class="slider-value" id="val-R-display">1.5 cm</span>
+        </div>
+        <input type="range" id="input-R" min="1.0" max="6.0" step="0.1" value="1.5">
+      </div>
+
+      <div class="slider-box">
+        <div class="slider-header">
+          <span class="slider-label">용기 높이 ($h$)</span>
+          <span class="slider-value" id="val-h-display">6.0 cm</span>
+        </div>
+        <input type="range" id="input-h" min="2.0" max="12.0" step="0.2" value="6.0">
+      </div>
+
+      <div class="toggle-box">
+        <span>축방향 중앙 절단면 (Cross-Section) 가시화</span>
+        <input type="checkbox" id="input-cut" checked>
+      </div>
+    </div>
+
+    <div class="panel-title" style="margin-top: 6px;">
+      <span>📊 순수 수학 계산 대시보드 (Output)</span>
+    </div>
+
+    <div class="dashboard-grid">
+      <div class="metric-card highlight">
+        <span class="metric-title">용기 부피 ($V$)</span>
+        <span class="metric-value" id="res-volume">0.00 cm³</span>
+      </div>
+
+      <div class="metric-card">
+        <span class="metric-title">전체 겉넓이 ($S$)</span>
+        <span class="metric-value teal" id="res-surface">0.00 cm²</span>
+      </div>
+
+      <div class="metric-card highlight">
+        <span class="metric-title">부피/겉넓이 효율성 ($V/S$)</span>
+        <span class="metric-value amber" id="res-efficiency">0.000 cm</span>
+      </div>
+
+      <div class="metric-card">
+        <span class="metric-title">밑면과 모선의 경사각 ($\theta$)</span>
+        <span class="metric-value" id="res-angle">0.0°</span>
+      </div>
+
+      <div class="metric-card">
+        <span class="metric-title">축절단면 넓이 ($S_{cross}$)</span>
+        <span class="metric-value teal" id="res-cross">0.00 cm²</span>
+      </div>
+
+      <div class="metric-card">
+        <span class="metric-title">모선의 길이 ($L$)</span>
+        <span class="metric-value amber" id="res-generatrix">0.00 cm</span>
+      </div>
+    </div>
+
+    <!-- Optimization Status -->
+    <div class="status-container">
+      <div class="status-header">
+        <span>친환경 패키징 친환경성 지수</span>
+        <span class="status-badge status-high" id="efficiency-status">최적화 계산 중</span>
+      </div>
+      <div class="status-bar-bg">
+        <div class="status-bar-fill" id="efficiency-bar-fill"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Footer: High School Geometry Textbook Principles -->
+<div class="footer-card">
+  <div class="footer-title">
+    <span>📘 고등학교 기하 교과서 수식 원리 및 식품공학적 융합 세특 해석</span>
+  </div>
+  <div class="formula-grid">
+    <div class="formula-box">
+      <strong>1. 원뿔대의 부피 및 겉넓이 수식</strong>
+      - 부피: $V = \frac{1}{3}\pi h (R^2 + Rr + r^2)$<br>
+      - 겉넓이: $S = \pi R^2 + \pi r^2 + \pi(R+r)L$<br>
+      - 모선 길이: $L = \sqrt{(R-r)^2 + h^2}$ (피타고라스 정리)
+    </div>
+
+    <div class="formula-box">
+      <strong>2. 공간도형의 절단면 및 이면각($\theta$)</strong>
+      - 용기 밑면과 모선이 이루는 경사각: $\tan\theta = \frac{h}{|R-r|}$<br>
+      - 축방향 절단면(대칭 등사다리꼴) 넓이: $S_{cross} = (R+r)h$<br>
+      - 이면각 조절을 통한 용기 적층(Stacking) 효율성 해석
+    </div>
+
+    <div class="formula-box">
+      <strong>3. 식품공학 융합 탐구 의의</strong>
+      <!-- [수정] HTML 본문에 원문 노출되던 마크다운 기호(**...**)를 강조 스타일 태그로 변환 -->
+      - 단위 겉넓이당 부피 비율 지표 $E = \frac{V}{S}$가 극대화되는 기하학적 치수를 도출하여 <span class="inline-emphasis">친환경 생분해 포장재의 원자재 소모량 절감</span> 모델 제시.
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const container = document.getElementById('canvas-container');
+  if (!container) return;
+
+  // 1. Three.js Scene Setup - [수정] 컨테이너 초기 크기 안전 기본값 적용
+  const initW = container.clientWidth || 600;
+  const initH = container.clientHeight || 480;
+
+  const scene = new THREE.Scene();
+  
+  const camera = new THREE.PerspectiveCamera(45, initW / initH, 0.1, 1000);
+  camera.position.set(12, 10, 16);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setSize(initW, initH);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  container.appendChild(renderer.domElement);
+
+  // OrbitControls
+  let controls = null;
+  if (typeof THREE.OrbitControls !== 'undefined') {
+    controls = new THREE.OrbitControls(camera, renderer.domElement);
+  } else if (typeof OrbitControls !== 'undefined') {
+    controls = new OrbitControls(camera, renderer.domElement);
+  }
+  if (controls) {
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+  }
+
+  // Lights
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.75);
+  scene.add(ambientLight);
+
+  const dirLight1 = new THREE.DirectionalLight(0x00f2fe, 0.8);
+  dirLight1.position.set(10, 20, 15);
+  scene.add(dirLight1);
+
+  const dirLight2 = new THREE.DirectionalLight(0xffb199, 0.4);
+  dirLight2.position.set(-10, -10, -10);
+  scene.add(dirLight2);
+
+  // Grid Helper
+  const gridHelper = new THREE.GridHelper(20, 20, 0x4facfe, 0x1f293d);
+  gridHelper.position.y = -5;
+  scene.add(gridHelper);
+
+  // Geometry Group (Object Recycling)
+  const coneGroup = new THREE.Group();
+  scene.add(coneGroup);
+
+  // Initial Solid Mesh
+  let coneGeo = new THREE.CylinderGeometry(2.5, 1.5, 6.0, 32);
+  const coneMat = new THREE.MeshPhongMaterial({
+    color: 0x00f2fe,
+    transparent: true,
+    opacity: 0.55,
+    shininess: 90,
+    side: THREE.DoubleSide
+  });
+  const coneMesh = new THREE.Mesh(coneGeo, coneMat);
+  coneGroup.add(coneMesh);
+
+  // Initial Wireframe Mesh
+  let wireGeo = new THREE.WireframeGeometry(coneGeo);
+  const wireMat = new THREE.LineBasicMaterial({ color: 0x4facfe, linewidth: 1, transparent: true, opacity: 0.35 });
+  const wireMesh = new THREE.LineSegments(wireGeo, wireMat);
+  coneGroup.add(wireMesh);
+
+  // Ring Highlight Lines - [수정] 동적 링·치수선 6개에 frustumCulled = false 적용으로 시점 회전 시 사라짐 방지
+  const ringMatTop = new THREE.LineBasicMaterial({ color: 0xffb199, linewidth: 2 });
+  const ringMatBottom = new THREE.LineBasicMaterial({ color: 0x00f2fe, linewidth: 2 });
+  const ringTopLine = new THREE.Line(new THREE.BufferGeometry(), ringMatTop);
+  const ringBottomLine = new THREE.Line(new THREE.BufferGeometry(), ringMatBottom);
+  ringTopLine.frustumCulled = false;
+  ringBottomLine.frustumCulled = false;
+  coneGroup.add(ringTopLine);
+  coneGroup.add(ringBottomLine);
+
+  // Dimension Lines (R, r, h, L)
+  const lineR = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: 0x00f2fe, dashSize: 0.2, gapSize: 0.1, linewidth: 2 }));
+  const liner = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: 0xffb199, dashSize: 0.2, gapSize: 0.1, linewidth: 2 }));
+  const lineH = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: 0x4facfe, dashSize: 0.2, gapSize: 0.1, linewidth: 2 }));
+  const lineL = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xf6d365, linewidth: 3 }));
+  lineR.frustumCulled = false;
+  liner.frustumCulled = false;
+  lineH.frustumCulled = false;
+  lineL.frustumCulled = false;
+  coneGroup.add(lineR);
+  coneGroup.add(liner);
+  coneGroup.add(lineH);
+  coneGroup.add(lineL);
+
+  // Cross-Section Slicing Plane
+  const crossPlaneGeo = new THREE.PlaneGeometry(1, 1);
+  const crossPlaneMat = new THREE.MeshBasicMaterial({
+    color: 0xf6d365,
+    side: THREE.DoubleSide,
+    transparent: true,
+    opacity: 0.22
+  });
+  const crossPlaneMesh = new THREE.Mesh(crossPlaneGeo, crossPlaneMat);
+  crossPlaneMesh.rotation.y = Math.PI / 2;
+  coneGroup.add(crossPlaneMesh);
+
+  // Circle point generator for ring lines
+  function getCirclePoints(radius, y, segments = 64) {
+    const pts = [];
+    for (let i = 0; i <= segments; i++) {
+      const theta = (i / segments) * Math.PI * 2;
+      pts.push(new THREE.Vector3(radius * Math.cos(theta), y, radius * Math.sin(theta)));
+    }
+    return pts;
+  }
+
+  // 2. Real-time Geometry & Dashboard Update Function
+  function updateGeometry() {
+    const r = parseFloat(document.getElementById('input-r').value);
+    const R = parseFloat(document.getElementById('input-R').value);
+    const h = parseFloat(document.getElementById('input-h').value);
+    const showCut = document.getElementById('input-cut').checked;
+
+    // Display Slider Values
+    document.getElementById('val-r-display').textContent = r.toFixed(1) + ' cm';
+    document.getElementById('val-R-display').textContent = R.toFixed(1) + ' cm';
+    document.getElementById('val-h-display').textContent = h.toFixed(1) + ' cm';
+
+    // Safe Three.js Mesh Regeneration with Memory Disposal
+    coneMesh.geometry.dispose();
+    wireMesh.geometry.dispose();
+
+    coneMesh.geometry = new THREE.CylinderGeometry(r, R, h, 32);
+    wireMesh.geometry = new THREE.WireframeGeometry(coneMesh.geometry);
+
+    // Update Rings - [수정] 동적 선분 갱신 후 computeBoundingSphere() 호출 추가
+    ringTopLine.geometry.setFromPoints(getCirclePoints(r, h / 2));
+    ringTopLine.geometry.computeBoundingSphere();
+
+    ringBottomLine.geometry.setFromPoints(getCirclePoints(R, -h / 2));
+    ringBottomLine.geometry.computeBoundingSphere();
+
+    // Safe Update of Lines using setFromPoints
+    lineR.geometry.setFromPoints([new THREE.Vector3(0, -h / 2, 0), new THREE.Vector3(R, -h / 2, 0)]);
+    liner.geometry.setFromPoints([new THREE.Vector3(0, h / 2, 0), new THREE.Vector3(r, h / 2, 0)]);
+    lineH.geometry.setFromPoints([new THREE.Vector3(0, -h / 2, 0), new THREE.Vector3(0, h / 2, 0)]);
+    lineL.geometry.setFromPoints([new THREE.Vector3(R, -h / 2, 0), new THREE.Vector3(r, h / 2, 0)]);
+
+    lineR.computeLineDistances();
+    liner.computeLineDistances();
+    lineH.computeLineDistances();
+
+    lineR.geometry.computeBoundingSphere();
+    liner.geometry.computeBoundingSphere();
+    lineH.geometry.computeBoundingSphere();
+    lineL.geometry.computeBoundingSphere();
+
+    // Cross-Section Plane Scale & Visibility
+    crossPlaneMesh.visible = showCut;
+    if (showCut) {
+      const maxRadius = Math.max(r, R);
+      crossPlaneMesh.scale.set(maxRadius * 2.2, h, 1);
+    }
+
+    // --- Mathematical Calculations ---
+    const L = Math.sqrt(Math.pow(R - r, 2) + Math.pow(h, 2));
+    const S_top = Math.PI * r * r;
+    const S_bottom = Math.PI * R * R;
+    const S_lateral = Math.PI * (R + r) * L;
+    const S_total = S_top + S_bottom + S_lateral;
+    const V = (1 / 3) * Math.PI * h * (R * R + R * r + r * r);
+    const efficiency = V / S_total;
+
+    const slantAngleRad = Math.atan2(h, Math.abs(R - r));
+    const slantAngleDeg = (slantAngleRad * 180) / Math.PI;
+    const S_cross = (R + r) * h;
+
+    // --- UI Plain Text Updates (No MathJax Typeset Calls) ---
+    document.getElementById('res-volume').textContent = V.toFixed(2) + ' cm³';
+    document.getElementById('res-surface').textContent = S_total.toFixed(2) + ' cm²';
+    document.getElementById('res-efficiency').textContent = efficiency.toFixed(3) + ' cm';
+    document.getElementById('res-angle').textContent = slantAngleDeg.toFixed(1) + '°';
+    document.getElementById('res-cross').textContent = S_cross.toFixed(2) + ' cm²';
+    document.getElementById('res-generatrix').textContent = L.toFixed(2) + ' cm';
+
+    // Status Bar Scaling
+    const effBar = document.getElementById('efficiency-bar-fill');
+    const effStatus = document.getElementById('efficiency-status');
+    const barWidth = Math.min(Math.max((efficiency / 1.5) * 100, 10), 100);
+    effBar.style.width = barWidth + '%';
+
+    if (efficiency >= 0.85) {
+      effStatus.textContent = '🌿 최적화 우수 (소재 절감 극대화)';
+      effStatus.className = 'status-badge status-high';
+      effBar.style.background = 'linear-gradient(90deg, #00f2fe, #4facfe)';
+    } else if (efficiency >= 0.6) {
+      effStatus.textContent = '⚖️ 표준 구조 (안정적 설계)';
+      effStatus.className = 'status-badge status-med';
+      effBar.style.background = 'linear-gradient(90deg, #f6d365, #fda085)';
+    } else {
+      effStatus.textContent = '⚠️ 표면적 과다 (재료 소모 높음)';
+      effStatus.className = 'status-badge status-low';
+      effBar.style.background = 'linear-gradient(90deg, #ff0844, #ffb199)';
+    }
+  }
+
+  function handleResize() {
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+    // [수정] 0px 리사이즈 방어 조건 추가
+    if (w <= 0 || h <= 0) return;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  }
+
+  // Input Listeners
+  document.getElementById('input-r').addEventListener('input', updateGeometry);
+  document.getElementById('input-R').addEventListener('input', updateGeometry);
+  document.getElementById('input-h').addEventListener('input', updateGeometry);
+  document.getElementById('input-cut').addEventListener('change', updateGeometry);
+
+  // Resize Handler & Observer
+  window.addEventListener('resize', handleResize);
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(handleResize);
+    ro.observe(container);
+  }
+
+  // Initial Calculation
+  updateGeometry();
+
+  // Animation Loop
+  function animate() {
+    requestAnimationFrame(animate);
+    if (controls) controls.update();
+    coneGroup.rotation.y += 0.003;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+
+</body>
+</html>

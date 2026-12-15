@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>기하 융합 주제 탐구 시뮬레이터</title>
+    
+    <!-- 필수 라이브러리 및 환경 세팅 (CDN, 폰트, MathJax) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<!-- ====================================================================== -->
+<!-- 🚨 [학생 코딩 영역] 기존 코드를 지우지 말고, 아래 빈칸에 AI 코드를 그대로 붙여넣으세요! 🚨 -->
+<!-- ====================================================================== -->
+
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  body, .eswl-container {
+    background: linear-gradient(135deg, #0a0f24 0%, #101a36 50%, #0d1527 100%);
+    color: #e2e8f0;
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  .eswl-wrapper {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Header Styling */
+  .header-card {
+    background: rgba(255, 255, 255, 0.04);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 20px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  }
+
+  .header-title-group h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, #ffffff 0%, #00f5d4 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-top: 4px;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 4px 12px;
+    background: rgba(0, 245, 212, 0.15);
+    border: 1px solid rgba(0, 245, 212, 0.4);
+    color: #00f5d4;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .header-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: #94a3b8;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    background-color: #00f5d4;
+    border-radius: 50%;
+    box-shadow: 0 0 10px #00f5d4;
+  }
+
+  /* Grid Layout */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 1024px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Card Component */
+  .card {
+    background: rgba(255, 255, 255, 0.04);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .card-header h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #f8fafc;
+  }
+
+  /* 3D Canvas Area */
+  .canvas-card {
+    position: relative;
+    min-height: 520px;
+  }
+
+  /* [수정] 리사이즈 시 캔버스가 컨테이너 크기를 고정·팽창시키지 않도록 절대 배치 */
+  #canvas-container {
+    position: relative;
+    width: 100%;
+    height: 440px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: radial-gradient(circle at center, #111a33 0%, #090d1a 100%);
+  }
+
+  #canvas-container canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+  }
+
+  .view-controls {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn-sm {
+    padding: 6px 14px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .btn-sm:hover, .btn-sm.active {
+    background: rgba(0, 245, 212, 0.2);
+    border-color: #00f5d4;
+    color: #00f5d4;
+  }
+
+  .canvas-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 12px;
+    font-size: 0.82rem;
+    color: #94a3b8;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .color-box {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+  }
+  .color-box.focus1 { background-color: #ff007f; box-shadow: 0 0 6px #ff007f; }
+  .color-box.focus2 { background-color: #ffb703; box-shadow: 0 0 6px #ffb703; }
+  .color-box.ray { background-color: #00f5d4; }
+  .color-box.normal { background-color: #00bbf9; }
+
+  /* Controls & Slider */
+  .slider-group {
+    margin-bottom: 18px;
+  }
+
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 0.88rem;
+    color: #cbd5e1;
+  }
+
+  .val-badge {
+    font-family: monospace;
+    font-weight: 700;
+    color: #00f5d4;
+    background: rgba(0, 245, 212, 0.1);
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    height: 6px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+    outline: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #00f5d4;
+    cursor: pointer;
+    box-shadow: 0 0 10px #00f5d4;
+    transition: transform 0.1s ease;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+  }
+
+  /* Dashboard Section */
+  .dashboard-section {
+    margin-top: 10px;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  .dashboard-section h3 {
+    font-size: 0.92rem;
+    color: #94a3b8;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .dash-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .dash-item {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 10px;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .dash-label {
+    font-size: 0.75rem;
+    color: #64748b;
+  }
+
+  .dash-val {
+    font-family: monospace;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #f1f5f9;
+  }
+
+  .neon-cyan { color: #00f5d4; }
+  .neon-amber { color: #ffb703; }
+  .neon-teal { color: #00bbf9; }
+  .neon-pink { color: #ff007f; }
+
+  /* Footer Card */
+  .footer-card {
+    line-height: 1.6;
+    font-size: 0.9rem;
+    color: #cbd5e1;
+  }
+
+  .footer-card h3 {
+    color: #00f5d4;
+    font-size: 1.05rem;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .footer-card strong {
+    color: #00f5d4;
+  }
+</style>
+
+<div class="eswl-container">
+  <div class="eswl-wrapper">
+    
+    <!-- Header -->
+    <header class="header-card">
+      <div class="header-title-group">
+        <span class="badge">기하 × 의공학 융합 세특 포트폴리오</span>
+        <h1>체외 충격파 쇄석기(ESWL) 타원 반사 및 초점 집속 시뮬레이터</h1>
+      </div>
+      <div class="header-status">
+        <span class="status-dot"></span> Three.js 3D Engine Active
+      </div>
+    </header>
+
+    <!-- Main Grid -->
+    <main class="main-grid">
+      
+      <!-- 3D Canvas -->
+      <div class="card canvas-card">
+        <div class="card-header">
+          <h2>3D 회전타원면 &amp; 충격파 반사 경로 Visualizer</h2>
+          <div class="view-controls">
+            <button id="btn-toggle-rays" class="btn-sm active">다중 파동선 ON</button>
+            <button id="btn-reset-view" class="btn-sm">시점 리셋</button>
+          </div>
+        </div>
+        <div id="canvas-container"></div>
+        <div class="canvas-legend">
+          <span class="legend-item"><span class="color-box focus1"></span> 충격파 발생원 F₁(-c,0)</span>
+          <span class="legend-item"><span class="color-box focus2"></span> 결석 타겟 F₂(c,0)</span>
+          <span class="legend-item"><span class="color-box ray"></span> 반사 경로 P</span>
+          <span class="legend-item"><span class="color-box normal"></span> 법선Vector (입사=반사)</span>
+        </div>
+      </div>
+
+      <!-- Controls & Dashboard -->
+      <div class="card control-card">
+        <div class="card-header">
+          <h2>기하학적 Parameter 조작</h2>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <label for="slider-a">장축 반길이 (a)</label>
+            <span id="val-a" class="val-badge">10.0 cm</span>
+          </div>
+          <input type="range" id="slider-a" min="6" max="15" step="0.1" value="10">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <label for="slider-b">단축 반길이 (b)</label>
+            <span id="val-b" class="val-badge">6.0 cm</span>
+          </div>
+          <input type="range" id="slider-b" min="3" max="12" step="0.1" value="6">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <label for="slider-theta">반사 지점 P의 위치각 (θ)</label>
+            <span id="val-theta" class="val-badge">45°</span>
+          </div>
+          <input type="range" id="slider-theta" min="10" max="170" step="1" value="45">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <label for="slider-depth">3D 절단 평면 위치 (x = k)</label>
+            <span id="val-depth" class="val-badge">0.0 cm</span>
+          </div>
+          <input type="range" id="slider-depth" min="-8" max="8" step="0.1" value="0">
+        </div>
+
+        <!-- Dashboard -->
+        <div class="dashboard-section">
+          <h3>수학적 실시간 계산 대시보드</h3>
+          <div class="dash-grid">
+            <div class="dash-item">
+              <span class="dash-label">초점 거리 (2c)</span>
+              <span id="out-2c" class="dash-val neon-cyan">16.00 cm</span>
+            </div>
+            <div class="dash-item">
+              <span class="dash-label">두 초점 F₁, F₂ 좌표</span>
+              <span id="out-foci" class="dash-val">(-8.00, 8.00)</span>
+            </div>
+            <div class="dash-item">
+              <span class="dash-label">거리의 합 (PF₁ + PF₂)</span>
+              <span id="out-sum" class="dash-val neon-amber">20.00 cm</span>
+            </div>
+            <div class="dash-item">
+              <span class="dash-label">PF₁ / PF₂ 각 거리</span>
+              <span id="out-distances" class="dash-val">12.30 / 7.70 cm</span>
+            </div>
+            <div class="dash-item">
+              <span class="dash-label">접선 기울기 (m)</span>
+              <span id="out-tangent-slope" class="dash-val">-0.360</span>
+            </div>
+            <div class="dash-item">
+              <span class="dash-label">입사각 = 반사각 검증</span>
+              <span id="out-angle-check" class="dash-val neon-teal">32.4° = 32.4° (성립)</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+
+    <!-- Footer Explanation -->
+    <footer class="card footer-card">
+      <h3>📐 교과서 기하학적 원리 규명: 타원의 광학적 성질 및 법선 벡터 이등분 증명</h3>
+      <!-- [수정] 원문 노출되던 마크다운 기호(**각이등분**)를 <strong> 태그로 변환 -->
+      <p>
+        타원의 방정식 $\frac{x^2}{a^2} + \frac{y^2}{b^2} = 1$ 위 한 점 $P(x_1, y_1)$에서의 법선 벡터는 $\vec{n} = \left(\frac{x_1}{a^2}, \frac{y_1}{b^2}\right)$입니다. 
+        두 초점 $F_1(-c, 0)$, $F_2(c, 0)$에서 나온 단위 위치 벡터 $\frac{\vec{PF_1}}{|\vec{PF_1}|}$과 $\frac{\vec{PF_2}}{|\vec{PF_2}|}$에 대해, 
+        법선 $\vec{n}$은 이 두 벡터가 이루는 사잇각을 정확히 <strong>각이등분</strong>합니다.
+        따라서 체외 충격파 쇄석기(ESWL)에서 한 초점 $F_1$에서 발사된 모든 충격파는 타원 반사경의 임의의 점 $P$에서 반사된 후, 
+        에너지 손실 없이 항상 다른 초점 $F_2$(환자의 결석 위치)로 완벽하게 집속됩니다.
+      </p>
+    </footer>
+
+  </div>
+</div>
+
+<script>
+  // Global Engine State
+  let scene, camera, renderer;
+  let isDragging = false;
+  let previousMousePosition = { x: 0, y: 0 };
+  let cameraAngleX = 0.3;
+  let cameraAngleY = 0.5;
+  let cameraRadius = 38;
+  let isInitialized = false;
+
+  // Persistent 3D Objects (Recycled to prevent memory leak)
+  let ellipseLine, ellipsoidMesh, focusMesh1, focusMesh2, pointPMesh;
+  let rayLine1, rayLine2, tangentLine, normalLine, cutPlaneMesh;
+  let multiRayGroup;
+  const NUM_MULTI_RAYS = 15;
+  let showMultiRays = true;
+
+  // DOM Elements
+  const container = document.getElementById('canvas-container');
+  const sliderA = document.getElementById('slider-a');
+  const sliderB = document.getElementById('slider-b');
+  const sliderTheta = document.getElementById('slider-theta');
+  const sliderDepth = document.getElementById('slider-depth');
+
+  const valA = document.getElementById('val-a');
+  const valB = document.getElementById('val-b');
+  const valTheta = document.getElementById('val-theta');
+  const valDepth = document.getElementById('val-depth');
+
+  const out2c = document.getElementById('out-2c');
+  const outFoci = document.getElementById('out-foci');
+  const outSum = document.getElementById('out-sum');
+  const outDistances = document.getElementById('out-distances');
+  const outTangentSlope = document.getElementById('out-tangent-slope');
+  const outAngleCheck = document.getElementById('out-angle-check');
+
+  const btnToggleRays = document.getElementById('btn-toggle-rays');
+  const btnResetView = document.getElementById('btn-reset-view');
+
+  /**
+   * Three.js 씬, 카메라, 렌더러 초기화 (중복 실행 방지 가드 적용)
+   */
+  function initEngine() {
+    // [수정] initEngine() 중복 실행으로 캔버스가 2개 생성되는 버그 차단
+    if (isInitialized || !container) return;
+    isInitialized = true;
+
+    const width = container.clientWidth || 600;
+    const height = container.clientHeight || 440;
+
+    scene = new THREE.Scene();
+
+    camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+    updateCameraPosition();
+
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    // Lights
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+    scene.add(ambientLight);
+
+    const dirLight1 = new THREE.DirectionalLight(0x00f5d4, 0.8);
+    dirLight1.position.set(20, 40, 30);
+    scene.add(dirLight1);
+
+    const dirLight2 = new THREE.DirectionalLight(0xff007f, 0.5);
+    dirLight2.position.set(-20, -20, -20);
+    scene.add(dirLight2);
+
+    // Grid Helper
+    const gridHelper = new THREE.GridHelper(40, 40, 0x1e293b, 0x0f172a);
+    gridHelper.position.y = -12;
+    scene.add(gridHelper);
+
+    initPersistentObjects();
+    setupEvents();
+    updateGeometry();
+    animate();
+  }
+
+  /**
+   * 타원체, 초점, 입사/반사 경로, 접선, 법선 및 다중 파동선 객체 생성
+   */
+  function initPersistentObjects() {
+    // [수정] 동적 선분 전체에 frustumCulled = false 적용으로 시점 회전 중 사라짐 방지
+    // 1. 2D Ellipse Outline
+    const ellipseGeo = new THREE.BufferGeometry();
+    const ellipseMat = new THREE.LineBasicMaterial({ color: 0x00f5d4, linewidth: 2 });
+    ellipseLine = new THREE.Line(ellipseGeo, ellipseMat);
+    ellipseLine.frustumCulled = false;
+    scene.add(ellipseLine);
+
+    // 2. 3D Ellipsoid Wireframe/Shell (Unit Sphere scaled later)
+    const sphereGeo = new THREE.SphereGeometry(1, 32, 24);
+    const ellipsoidMat = new THREE.MeshPhongMaterial({
+      color: 0x00f5d4,
+      transparent: true,
+      opacity: 0.12,
+      wireframe: true
+    });
+    ellipsoidMesh = new THREE.Mesh(sphereGeo, ellipsoidMat);
+    scene.add(ellipsoidMesh);
+
+    // 3. Focus Spheres F1 & F2
+    const focusGeo = new THREE.SphereGeometry(0.5, 16, 16);
+    focusMesh1 = new THREE.Mesh(focusGeo, new THREE.MeshBasicMaterial({ color: 0xff007f }));
+    focusMesh2 = new THREE.Mesh(focusGeo, new THREE.MeshBasicMaterial({ color: 0xffb703 }));
+    scene.add(focusMesh1);
+    scene.add(focusMesh2);
+
+    // 4. Point P Sphere
+    const pointPGeo = new THREE.SphereGeometry(0.6, 16, 16);
+    pointPMesh = new THREE.Mesh(pointPGeo, new THREE.MeshBasicMaterial({ color: 0x00f5d4 }));
+    scene.add(pointPMesh);
+
+    // 5. Incident & Reflected Ray Lines
+    const rayMat1 = new THREE.LineBasicMaterial({ color: 0xff007f, linewidth: 2 });
+    const rayMat2 = new THREE.LineBasicMaterial({ color: 0xffb703, linewidth: 2 });
+    rayLine1 = new THREE.Line(new THREE.BufferGeometry(), rayMat1);
+    rayLine2 = new THREE.Line(new THREE.BufferGeometry(), rayMat2);
+    rayLine1.frustumCulled = false;
+    rayLine2.frustumCulled = false;
+    scene.add(rayLine1);
+    scene.add(rayLine2);
+
+    // 6. Tangent & Normal Lines
+    const tangentMat = new THREE.LineDashedMaterial({ color: 0x94a3b8, dashSize: 0.4, gapSize: 0.2 });
+    tangentLine = new THREE.Line(new THREE.BufferGeometry(), tangentMat);
+    tangentLine.frustumCulled = false;
+    scene.add(tangentLine);
+
+    const normalMat = new THREE.LineBasicMaterial({ color: 0x00bbf9, linewidth: 2 });
+    normalLine = new THREE.Line(new THREE.BufferGeometry(), normalMat);
+    normalLine.frustumCulled = false;
+    scene.add(normalLine);
+
+    // 7. Cut Plane x = k
+    const planeGeo = new THREE.PlaneGeometry(1, 1);
+    const planeMat = new THREE.MeshBasicMaterial({
+      color: 0xff007f,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.25
+    });
+    cutPlaneMesh = new THREE.Mesh(planeGeo, planeMat);
+    cutPlaneMesh.rotation.y = Math.PI / 2;
+    scene.add(cutPlaneMesh);
+
+    // 8. Multi Ray Group
+    multiRayGroup = new THREE.Group();
+    const multiRayMat = new THREE.LineBasicMaterial({ color: 0x00f5d4, transparent: true, opacity: 0.3 });
+    for (let i = 0; i < NUM_MULTI_RAYS; i++) {
+      const line = new THREE.Line(new THREE.BufferGeometry(), multiRayMat);
+      line.frustumCulled = false;
+      multiRayGroup.add(line);
+    }
+    scene.add(multiRayGroup);
+  }
+
+  /**
+   * 슬라이더 입력값에 따른 타원, 입사·반사파, 접선·법선 및 대시보드 수치 갱신
+   */
+  function updateGeometry() {
+    let a = parseFloat(sliderA.value);
+    let b = parseFloat(sliderB.value);
+
+    // Maintain b < a constraint
+    if (b >= a) {
+      b = a - 0.2;
+      sliderB.value = b.toFixed(1);
+    }
+
+    const thetaDeg = parseFloat(sliderTheta.value);
+    const thetaRad = (thetaDeg * Math.PI) / 180;
+    const k = parseFloat(sliderDepth.value);
+
+    // Update Label UI
+    valA.textContent = `${a.toFixed(1)} cm`;
+    valB.textContent = `${b.toFixed(1)} cm`;
+    valTheta.textContent = `${thetaDeg}°`;
+    valDepth.textContent = `${k.toFixed(1)} cm`;
+
+    // Ellipse Focal Distance c = sqrt(a^2 - b^2)
+    const c = Math.sqrt(Math.max(0, a * a - b * b));
+
+    // Update Foci Positions F1(-c, 0, 0), F2(c, 0, 0)
+    focusMesh1.position.set(-c, 0, 0);
+    focusMesh2.position.set(c, 0, 0);
+
+    // Point P(x1, y1)
+    const px = a * Math.cos(thetaRad);
+    const py = b * Math.sin(thetaRad);
+    pointPMesh.position.set(px, py, 0);
+
+    // 1. Update 2D Ellipse Contour
+    const ellipsePoints = [];
+    const segments = 100;
+    for (let i = 0; i <= segments; i++) {
+      const angle = (i / segments) * Math.PI * 2;
+      ellipsePoints.push(new THREE.Vector3(a * Math.cos(angle), b * Math.sin(angle), 0));
+    }
+    ellipseLine.geometry.setFromPoints(ellipsePoints);
+    ellipseLine.geometry.computeBoundingSphere();
+
+    // 2. Update 3D Ellipsoid Mesh Scale (Unit Sphere -> Ellipsoid)
+    ellipsoidMesh.scale.set(a, b, b);
+
+    // 3. Update Incident & Reflected Rays (Safe setFromPoints + computeBoundingSphere)
+    const posF1 = new THREE.Vector3(-c, 0, 0);
+    const posF2 = new THREE.Vector3(c, 0, 0);
+    const posP = new THREE.Vector3(px, py, 0);
+
+    rayLine1.geometry.setFromPoints([posF1, posP]);
+    rayLine1.geometry.computeBoundingSphere();
+    rayLine2.geometry.setFromPoints([posP, posF2]);
+    rayLine2.geometry.computeBoundingSphere();
+
+    // 4. Update Tangent & Normal Vectors at P
+    const tx = -a * Math.sin(thetaRad);
+    const ty = b * Math.cos(thetaRad);
+    const tLen = Math.sqrt(tx * tx + ty * ty) || 1;
+    const uTx = (tx / tLen) * 5;
+    const uTy = (ty / tLen) * 5;
+
+    tangentLine.geometry.setFromPoints([
+      new THREE.Vector3(px - uTx, py - uTy, 0),
+      new THREE.Vector3(px + uTx, py + uTy, 0)
+    ]);
+    tangentLine.computeLineDistances();
+    tangentLine.geometry.computeBoundingSphere();
+
+    // Outward Normal Vector N = (b cos θ, a sin θ, 0)
+    // [수정] 법선을 타원 안쪽(입사파·반사파 사이)으로도 연장해 각의 이등분선 성질을 직관적으로 표시
+    const nx = b * Math.cos(thetaRad);
+    const ny = a * Math.sin(thetaRad);
+    const nLen = Math.sqrt(nx * nx + ny * ny) || 1;
+    const uNx = (nx / nLen) * 4;
+    const uNy = (ny / nLen) * 4;
+
+    normalLine.geometry.setFromPoints([
+      new THREE.Vector3(px - uNx, py - uNy, 0),
+      new THREE.Vector3(px + uNx * 0.5, py + uNy * 0.5, 0)
+    ]);
+    normalLine.geometry.computeBoundingSphere();
+
+    // 5. Update Multi Rays Fan
+    multiRayGroup.children.forEach((line, idx) => {
+      const rayAngle = (10 + (idx * 160 / (NUM_MULTI_RAYS - 1))) * Math.PI / 180;
+      const rPx = a * Math.cos(rayAngle);
+      const rPy = b * Math.sin(rayAngle);
+      line.geometry.setFromPoints([posF1, new THREE.Vector3(rPx, rPy, 0), posF2]);
+      line.geometry.computeBoundingSphere();
+    });
+
+    // 6. Update Cut Plane x = k
+    cutPlaneMesh.position.set(k, 0, 0);
+    const crossRadius = Math.abs(k) <= a ? b * Math.sqrt(Math.max(0, 1 - (k * k) / (a * a))) : 0;
+    cutPlaneMesh.scale.set(crossRadius * 2, crossRadius * 2, 1);
+
+    // 7. Update Dashboard Data (Pure Text)
+    const distPF1 = posP.distanceTo(posF1);
+    const distPF2 = posP.distanceTo(posF2);
+    const sumDist = distPF1 + distPF2;
+
+    out2c.textContent = `${(2 * c).toFixed(2)} cm`;
+    outFoci.textContent = `(-${c.toFixed(2)}, ${c.toFixed(2)})`;
+    outSum.textContent = `${sumDist.toFixed(2)} cm (2a=${(2 * a).toFixed(2)})`;
+    outDistances.textContent = `${distPF1.toFixed(2)} / ${distPF2.toFixed(2)} cm`;
+
+    // Tangent slope m = - (b^2 * px) / (a^2 * py)
+    if (Math.abs(py) < 0.01) {
+      outTangentSlope.textContent = "∞ (수직)";
+    } else {
+      const m = -(b * b * px) / (a * a * py);
+      outTangentSlope.textContent = m.toFixed(3);
+    }
+
+    // Incident & Reflection Angle Check via Vector Dot Product
+    const vecPF1 = new THREE.Vector3().subVectors(posF1, posP).normalize();
+    const vecPF2 = new THREE.Vector3().subVectors(posF2, posP).normalize();
+    const vecN = new THREE.Vector3(uNx, uNy, 0).normalize();
+
+    const cosIn = Math.abs(vecPF1.dot(vecN));
+    const cosOut = Math.abs(vecPF2.dot(vecN));
+
+    const angleInDeg = (Math.acos(Math.min(1.0, cosIn)) * 180 / Math.PI).toFixed(1);
+    const angleOutDeg = (Math.acos(Math.min(1.0, cosOut)) * 180 / Math.PI).toFixed(1);
+
+    outAngleCheck.textContent = `${angleInDeg}° = ${angleOutDeg}° (일치)`;
+  }
+
+  function handleResize() {
+    if (!container || !renderer || !camera) return;
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+    // [수정] 0px 리사이즈 방어 조건 추가
+    if (w <= 0 || h <= 0) return;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  }
+
+  // Camera Orbit Control Handling
+  function setupEvents() {
+    const dom = renderer.domElement;
+    dom.style.cursor = 'grab';
+
+    dom.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      previousMousePosition = { x: e.clientX, y: e.clientY };
+      dom.style.cursor = 'grabbing';
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const deltaX = e.clientX - previousMousePosition.x;
+      const deltaY = e.clientY - previousMousePosition.y;
+
+      cameraAngleY -= deltaX * 0.008;
+      cameraAngleX += deltaY * 0.008;
+      cameraAngleX = Math.max(-Math.PI / 2.2, Math.min(Math.PI / 2.2, cameraAngleX));
+
+      previousMousePosition = { x: e.clientX, y: e.clientY };
+      updateCameraPosition();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+      dom.style.cursor = 'grab';
+    });
+
+    dom.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      cameraRadius += e.deltaY * 0.03;
+      cameraRadius = Math.max(15, Math.min(80, cameraRadius));
+      updateCameraPosition();
+    }, { passive: false });
+
+    // Slider Listeners
+    [sliderA, sliderB, sliderTheta, sliderDepth].forEach(input => {
+      input.addEventListener('input', updateGeometry);
+    });
+
+    // Button Controls
+    btnToggleRays.addEventListener('click', () => {
+      showMultiRays = !showMultiRays;
+      multiRayGroup.visible = showMultiRays;
+      btnToggleRays.classList.toggle('active', showMultiRays);
+      btnToggleRays.textContent = showMultiRays ? '다중 파동선 ON' : '다중 파동선 OFF';
+    });
+
+    btnResetView.addEventListener('click', () => {
+      cameraAngleX = 0.3;
+      cameraAngleY = 0.5;
+      cameraRadius = 38;
+      updateCameraPosition();
+    });
+
+    // Responsive Resize & Observer
+    window.addEventListener('resize', handleResize);
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(handleResize);
+      ro.observe(container);
+    }
+  }
+
+  function updateCameraPosition() {
+    camera.position.x = cameraRadius * Math.sin(cameraAngleY) * Math.cos(cameraAngleX);
+    camera.position.y = cameraRadius * Math.sin(cameraAngleX);
+    camera.position.z = cameraRadius * Math.cos(cameraAngleY) * Math.cos(cameraAngleX);
+    camera.lookAt(0, 0, 0);
+  }
+
+  // Animation Loop
+  function animate() {
+    requestAnimationFrame(animate);
+    renderer.render(scene, camera);
+  }
+
+  // [수정] 문서 로드 상태에 따른 단일 초기화 보장
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', initEngine);
+  } else {
+    initEngine();
+  }
+</script>
+
+</body>
+</html>

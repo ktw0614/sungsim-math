@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>기하 융합 주제 탐구 시뮬레이터</title>
+    
+    <!-- 필수 라이브러리 및 환경 세팅 (CDN, 폰트, MathJax) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<!-- ====================================================================== -->
+<!-- 🚨 [학생 코딩 영역] 기존 코드를 지우지 말고, 아래 빈칸에 AI 코드를 그대로 붙여넣으세요! 🚨 -->
+<!-- ====================================================================== -->
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  body {
+    background: linear-gradient(135deg, #070b14 0%, #0b1528 50%, #0d1b2a 100%);
+    color: #e2e8f0;
+    min-height: 100vh;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  
+  .glass-card {
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(0, 242, 254, 0.18);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  }
+
+  header {
+    padding: 20px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  header h1 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, #00f2fe 0%, #4facfe 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .badge {
+    background: rgba(0, 242, 254, 0.12);
+    color: #00f2fe;
+    border: 1px solid rgba(0, 242, 254, 0.35);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 20px;
+    flex: 1;
+  }
+  @media (max-width: 1024px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .canvas-container {
+    position: relative;
+    min-width: 0;
+    width: 100%;
+    min-height: 520px;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  #webgl-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+  .overlay-info {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 10;
+    padding: 10px 16px;
+    font-size: 0.8rem;
+    color: #94a3b8;
+    background: rgba(10, 15, 29, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    pointer-events: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .overlay-info span {
+    color: #00f2fe;
+    font-weight: 600;
+  }
+
+  .legend-info {
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+    z-index: 10;
+    padding: 10px 14px;
+    font-size: 0.78rem;
+    color: #cbd5e1;
+    background: rgba(10, 15, 29, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    pointer-events: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dot-amber {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ffb703;
+  }
+  .dot-cyan {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #00f2fe;
+  }
+
+  .controls-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 24px;
+    min-width: 0;
+  }
+  .section-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #38bdf8;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+    padding-bottom: 8px;
+  }
+
+  .slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .control-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .control-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: #cbd5e1;
+  }
+  .control-value {
+    color: #00f2fe;
+    font-weight: 700;
+    font-family: 'Outfit', 'JetBrains Mono', monospace;
+  }
+  input[type="range"] {
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: #1e293b;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #00f2fe;
+    box-shadow: 0 0 10px #00f2fe;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+  }
+
+  .dash-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .dash-card {
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .dash-card.full-width {
+    grid-column: span 2;
+  }
+  .dash-label {
+    font-size: 0.75rem;
+    color: #94a3b8;
+  }
+  .dash-val {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #f8fafc;
+    font-family: 'Outfit', 'JetBrains Mono', monospace;
+  }
+  .dash-val.highlight-cyan { color: #00f2fe; }
+  .dash-val.highlight-amber { color: #ffb703; }
+  .dash-val.highlight-teal { color: #4facfe; }
+
+  footer {
+    padding: 24px;
+  }
+  .footer-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #ffb703;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .formula-content {
+    font-size: 0.88rem;
+    line-height: 1.7;
+    color: #cbd5e1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .formula-block {
+    background: rgba(10, 15, 29, 0.6);
+    border-left: 3px solid #00f2fe;
+    padding: 10px 16px;
+    border-radius: 4px;
+  }
+</style>
+
+<div class="glass-card" style="margin-bottom: -4px;">
+  <header>
+    <h1>🩺 3D Medical CT 단면 재구성을 위한 이면각과 정사영 시뮬레이터</h1>
+    <div class="badge">의예과 / 의료공학 × 기하 세특</div>
+  </header>
+</div>
+
+<div class="main-grid">
+  <div class="glass-card canvas-container" id="canvas-container">
+    <div class="overlay-info">
+      <div>🖱️ <span>좌클릭/터치</span>: 회전</div>
+      <div>✋ <span>우클릭/두손가락</span>: 이동</div>
+      <div>📜 <span>휠/핀치</span>: 확대·축소</div>
+    </div>
+    <div class="legend-info">
+      <div class="legend-item"><span class="dot-amber"></span>절단면 원본 도형 ($S$)</div>
+      <div class="legend-item"><span class="dot-cyan"></span>검출기 정사영 도형 ($S'$)</div>
+    </div>
+    <canvas id="webgl-canvas"></canvas>
+  </div>
+
+  <div class="glass-card controls-sidebar">
+    <div>
+      <div class="section-title">🎛️ 절단 평면(Slice Plane) 기하 조작</div>
+      <div class="slider-group">
+        <div class="control-item">
+          <div class="control-header">
+            <span>Pitch 경사각 (X축 회전 $\theta$)</span>
+            <span class="control-value" id="val-pitch">30°</span>
+          </div>
+          <input type="range" id="slider-pitch" min="-60" max="60" value="30" step="1">
+        </div>
+        <div class="control-item">
+          <div class="control-header">
+            <span>Roll 경사각 (Y축 회전 $\phi$)</span>
+            <span class="control-value" id="val-roll">20°</span>
+          </div>
+          <input type="range" id="slider-roll" min="-60" max="60" value="20" step="1">
+        </div>
+        <div class="control-item">
+          <div class="control-header">
+            <span>단면 원본 반지름 ($R$)</span>
+            <span class="control-value" id="val-radius">4.0</span>
+          </div>
+          <input type="range" id="slider-radius" min="2" max="6" value="4" step="0.1">
+        </div>
+        <div class="control-item">
+          <div class="control-header">
+            <span>절단 위치 ($Z_{slice}$)</span>
+            <span class="control-value" id="val-zoffset">0.0</span>
+          </div>
+          <input type="range" id="slider-zoffset" min="-3" max="3" value="0" step="0.1">
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">📊 기하학적 수치 산출 대시보드</div>
+      <div class="dash-grid">
+        <div class="dash-card full-width">
+          <div class="dash-label">절단면 단위 법선벡터 $\vec{n}_{slice}$</div>
+          <div class="dash-val highlight-cyan" id="dash-normal">(0.342, -0.470, 0.814)</div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-label">법선벡터 내적 $\vec{n}_1 \cdot \vec{n}_2$</div>
+          <div class="dash-val" id="dash-dot">0.8138</div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-label">두 평면의 이면각 ($\Theta$)</div>
+          <div class="dash-val highlight-amber" id="dash-angle">35.53°</div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-label">원본 단면 넓이 ($S$)</div>
+          <div class="dash-val highlight-teal" id="dash-area-orig">50.27</div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-label">정사영 넓이 ($S' = S\cos\Theta$)</div>
+          <div class="dash-val highlight-teal" id="dash-area-proj">40.91</div>
+        </div>
+        <div class="dash-card full-width">
+          <div class="dash-label">정사영 면적 투영 비율 ($S' / S$)</div>
+          <div class="dash-val highlight-cyan" id="dash-ratio">81.38% (감소율 18.62%)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="glass-card">
+  <footer>
+    <div class="footer-title">📐 고등학교 기하 교과 연계 원리 및 의학적 해석</div>
+    <div class="formula-content">
+      <div class="formula-block">
+        <strong>1. 공간에서의 두 평면이 이루는 이면각과 법선벡터의 내적:</strong><br>
+        절단 평면(Slice Plane)의 단위 법선벡터를 $\vec{n}_1 = (n_x, n_y, n_z)$, 기준 투영 평면(XY 평면)의 단위 법선벡터를 $\vec{n}_2 = (0, 0, 1)$라 할 때, 두 평면이 이루는 예각의 크기(이면각) $\Theta$는 두 법선벡터의 내적으로 정의됩니다:<br>
+        $$\cos\Theta = \frac{|\vec{n}_1 \cdot \vec{n}_2|}{|\vec{n}_1||\vec{n}_2|} = |n_z| = |\cos\phi \cos\theta_{pitch}|$$
+      </div>
+      <div class="formula-block">
+        <strong>2. 정사영의 넓이 정리 (Orthogonal Projection Area):</strong><br>
+        절단 평면 $\alpha$ 위의 반지름 $R$인 원형 관찰 단면(넓이 $S = \pi R^2$)을 검출기 기준 평면 $\beta$(XY 평면) 위로 정사영시킨 도형의 넓이를 $S'$라 하고, 두 평면이 이루는 이면각을 $\Theta$라 하면 다음 정리가 성립합니다:<br>
+        $$S' = S \cos\Theta$$
+      </div>
+      <div class="formula-block">
+        <strong>3. 세특 탐구 시사점 (의료 3D CT MPR 재구성):</strong><br>
+        환자의 3D CT Multiplanar Reformation (MPR) 영상 재구성 시, 절단 각도(Pitch, Roll)에 따른 2D 관찰 단면의 정사영 넓이 변화 비율을 정밀 계산함으로써 환자 장기의 왜곡 없는 실제 3D 부피 및 횡단면적을 복원하는 수학적 기하 메커니즘을 시각화합니다.
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function() {
+  const container = document.getElementById('canvas-container');
+  const canvas = document.getElementById('webgl-canvas');
+
+  const sliderPitch = document.getElementById('slider-pitch');
+  const sliderRoll = document.getElementById('slider-roll');
+  const sliderRadius = document.getElementById('slider-radius');
+  const sliderZOffset = document.getElementById('slider-zoffset');
+
+  const valPitch = document.getElementById('val-pitch');
+  const valRoll = document.getElementById('val-roll');
+  const valRadius = document.getElementById('val-radius');
+  const valZOffset = document.getElementById('val-zoffset');
+
+  const dashNormal = document.getElementById('dash-normal');
+  const dashDot = document.getElementById('dash-dot');
+  const dashAngle = document.getElementById('dash-angle');
+  const dashAreaOrig = document.getElementById('dash-area-orig');
+  const dashAreaProj = document.getElementById('dash-area-proj');
+  const dashRatio = document.getElementById('dash-ratio');
+
+  // Three.js Scene, Camera, Renderer
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x070b14);
+
+  const initWidth = container.clientWidth || 640;
+  const initHeight = container.clientHeight || 520;
+  const camera = new THREE.PerspectiveCamera(45, initWidth / initHeight, 0.1, 1000);
+  camera.position.set(17, 14, 17);
+
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+  renderer.setSize(initWidth, initHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+  // OrbitControls (Mouse & Touch support)
+  let controls = null;
+  if (typeof THREE.OrbitControls !== 'undefined') {
+    controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 12;
+    controls.maxDistance = 65;
+    controls.target.set(0, 0, -2.5);
+    controls.update();
+  }
+
+  // Responsive Resize Handling
+  function handleResize() {
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    if (width === 0 || height === 0) return;
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height);
+  }
+
+  if (typeof ResizeObserver !== 'undefined') {
+    const resizeObserver = new ResizeObserver(() => handleResize());
+    resizeObserver.observe(container);
+  } else {
+    window.addEventListener('resize', handleResize);
+  }
+
+  // Lights
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.75);
+  scene.add(ambientLight);
+
+  const dirLight1 = new THREE.DirectionalLight(0x00f2fe, 1.2);
+  dirLight1.position.set(15, 20, 15);
+  scene.add(dirLight1);
+
+  const dirLight2 = new THREE.DirectionalLight(0xffb703, 0.65);
+  dirLight2.position.set(-15, -10, -15);
+  scene.add(dirLight2);
+
+  // Helper: 3D Axis Sprite Label
+  function createAxisLabel(text, color, position) {
+    const labelCanvas = document.createElement('canvas');
+    const size = 128;
+    labelCanvas.width = size;
+    labelCanvas.height = size;
+    const ctx = labelCanvas.getContext('2d');
+
+    ctx.beginPath();
+    ctx.arc(size / 2, size / 2, 42, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(7, 11, 20, 0.85)';
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = color;
+    ctx.stroke();
+
+    ctx.font = 'bold 52px Outfit, sans-serif';
+    ctx.fillStyle = color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, size / 2, size / 2 + 2);
+
+    const texture = new THREE.CanvasTexture(labelCanvas);
+    texture.needsUpdate = true;
+
+    const material = new THREE.SpriteMaterial({
+      map: texture,
+      transparent: true,
+      depthTest: false
+    });
+    const sprite = new THREE.Sprite(material);
+    sprite.position.copy(position);
+    sprite.scale.set(1.3, 1.3, 1);
+    return sprite;
+  }
+
+  // Reference Coordinate Axes (X: Red, Y: Green, Z: Blue)
+  const axesGroup = new THREE.Group();
+  const axisLen = 10;
+  const origin = new THREE.Vector3(0, 0, 0);
+  axesGroup.add(
+    new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), origin, axisLen, 0xef4444, 0.5, 0.3),
+    new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), origin, axisLen, 0x10b981, 0.5, 0.3),
+    new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), origin, axisLen, 0x3b82f6, 0.5, 0.3),
+    createAxisLabel('X', '#ef4444', new THREE.Vector3(axisLen + 0.9, 0, 0)),
+    createAxisLabel('Y', '#10b981', new THREE.Vector3(0, axisLen + 0.9, 0)),
+    createAxisLabel('Z', '#3b82f6', new THREE.Vector3(0, 0, axisLen + 0.9))
+  );
+  scene.add(axesGroup);
+
+  // Organ Cylinder Volume (aligned along Z-axis; radius dynamically syncs with R)
+  const organGroup = new THREE.Group();
+  const organGeo = new THREE.CylinderGeometry(5, 5, 11, 36, 1, true);
+  const organMat = new THREE.MeshPhongMaterial({
+    color: 0x00f2fe,
+    transparent: true,
+    opacity: 0.12,
+    side: THREE.DoubleSide,
+    depthWrite: false
+  });
+  const organMesh = new THREE.Mesh(organGeo, organMat);
+  organGroup.add(organMesh);
+
+  const organWireMat = new THREE.MeshBasicMaterial({
+    color: 0x4facfe,
+    wireframe: true,
+    transparent: true,
+    opacity: 0.2
+  });
+  const organWireMesh = new THREE.Mesh(organGeo, organWireMat);
+  organGroup.add(organWireMesh);
+
+  // Align cylinder longitudinal axis (local Y) with world Z-axis
+  organGroup.rotation.x = Math.PI / 2;
+  scene.add(organGroup);
+
+  // Base Detector Plane (XY plane at z = -9 so slanted slice never clips through)
+  const basePlaneZ = -9;
+  const gridHelper = new THREE.GridHelper(20, 20, 0x00f2fe, 0x1e293b);
+  gridHelper.rotation.x = Math.PI / 2;
+  gridHelper.position.z = basePlaneZ;
+  scene.add(gridHelper);
+
+  const basePlaneGeo = new THREE.PlaneGeometry(20, 20);
+  const basePlaneMat = new THREE.MeshBasicMaterial({
+    color: 0x071326,
+    transparent: true,
+    opacity: 0.6,
+    side: THREE.DoubleSide,
+    depthWrite: false
+  });
+  const basePlaneMesh = new THREE.Mesh(basePlaneGeo, basePlaneMat);
+  basePlaneMesh.position.z = basePlaneZ;
+  scene.add(basePlaneMesh);
+
+  // Slice Plane & Original Cut Disk (Area S)
+  const sliceGroup = new THREE.Group();
+
+  const slicePlaneGeo = new THREE.CircleGeometry(7.5, 64);
+  const slicePlaneMat = new THREE.MeshPhongMaterial({
+    color: 0x00f2fe,
+    transparent: true,
+    opacity: 0.16,
+    side: THREE.DoubleSide,
+    depthWrite: false
+  });
+  const slicePlaneMesh = new THREE.Mesh(slicePlaneGeo, slicePlaneMat);
+  sliceGroup.add(slicePlaneMesh);
+
+  const sliceBorderGeo = new THREE.RingGeometry(7.4, 7.5, 64);
+  const sliceBorderMat = new THREE.MeshBasicMaterial({ color: 0x00f2fe, side: THREE.DoubleSide });
+  const sliceBorderMesh = new THREE.Mesh(sliceBorderGeo, sliceBorderMat);
+  sliceGroup.add(sliceBorderMesh);
+
+  // Translucent amber disk representing original area S on the tilted slice plane
+  const cutDiskGeo = new THREE.CircleGeometry(1, 64);
+  const cutDiskMat = new THREE.MeshBasicMaterial({
+    color: 0xffb703,
+    transparent: true,
+    opacity: 0.25,
+    side: THREE.DoubleSide,
+    depthWrite: false
+  });
+  const cutDiskMesh = new THREE.Mesh(cutDiskGeo, cutDiskMat);
+  cutDiskMesh.position.z = 0.02;
+  sliceGroup.add(cutDiskMesh);
+
+  scene.add(sliceGroup);
+
+  // Cut Contour Line (Amber) & Projected Contour Line (Cyan)
+  const SEGMENTS = 64;
+  const initialPoints = new Array(SEGMENTS + 1).fill(0).map(() => new THREE.Vector3());
+
+  const cutLineGeo = new THREE.BufferGeometry().setFromPoints(initialPoints);
+  const cutLineMat = new THREE.LineBasicMaterial({ color: 0xffb703 });
+  const cutLine = new THREE.Line(cutLineGeo, cutLineMat);
+  scene.add(cutLine);
+
+  const projLineGeo = new THREE.BufferGeometry().setFromPoints(initialPoints);
+  const projLineMat = new THREE.LineBasicMaterial({ color: 0x00f2fe });
+  const projLine = new THREE.Line(projLineGeo, projLineMat);
+  scene.add(projLine);
+
+  // Projected Filled Ellipse Mesh (Area S')
+  const projMeshGeo = new THREE.BufferGeometry();
+  const projPositions = new Float32Array((SEGMENTS + 2) * 3);
+  projMeshGeo.setAttribute('position', new THREE.BufferAttribute(projPositions, 3));
+
+  const indices = [];
+  for (let i = 1; i <= SEGMENTS; i++) {
+    indices.push(0, i, i + 1);
+  }
+  projMeshGeo.setIndex(indices);
+
+  const projMeshMat = new THREE.MeshBasicMaterial({
+    color: 0x00f2fe,
+    transparent: true,
+    opacity: 0.35,
+    side: THREE.DoubleSide,
+    depthWrite: false
+  });
+  const projMesh = new THREE.Mesh(projMeshGeo, projMeshMat);
+  scene.add(projMesh);
+
+  // Orthogonal Projection Dashed Rays
+  const RAY_COUNT = 16;
+  const rayGroup = new THREE.Group();
+  const rayGeometries = [];
+  const rayMat = new THREE.LineDashedMaterial({
+    color: 0xffb703,
+    dashSize: 0.35,
+    gapSize: 0.2,
+    transparent: true,
+    opacity: 0.55
+  });
+
+  for (let i = 0; i < RAY_COUNT; i++) {
+    const rayGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+    const rayLine = new THREE.Line(rayGeo, rayMat);
+    rayGroup.add(rayLine);
+    rayGeometries.push(rayGeo);
+  }
+  scene.add(rayGroup);
+
+  // Normal Vector Arrows (Slice Plane & Base Detector Plane)
+  const arrowSlice = new THREE.ArrowHelper(
+    new THREE.Vector3(0, 0, 1),
+    new THREE.Vector3(0, 0, 0),
+    4.5,
+    0x00f2fe,
+    0.85,
+    0.5
+  );
+  scene.add(arrowSlice);
+
+  const arrowBase = new THREE.ArrowHelper(
+    new THREE.Vector3(0, 0, 1),
+    new THREE.Vector3(0, 0, basePlaneZ),
+    4.5,
+    0xffb703,
+    0.85,
+    0.5
+  );
+  scene.add(arrowBase);
+
+  function updateGeometry() {
+    const pitchDeg = parseFloat(sliderPitch.value);
+    const rollDeg = parseFloat(sliderRoll.value);
+    const R = parseFloat(sliderRadius.value);
+    const Z_off = parseFloat(sliderZOffset.value);
+
+    valPitch.innerText = pitchDeg + '°';
+    valRoll.innerText = rollDeg + '°';
+    valRadius.innerText = R.toFixed(1);
+    valZOffset.innerText = Z_off.toFixed(1);
+
+    const pitch = pitchDeg * Math.PI / 180;
+    const roll = rollDeg * Math.PI / 180;
+
+    // Unified rotation quaternion ('XYZ' order) for slice plane, normal vector, and contour
+    const euler = new THREE.Euler(pitch, roll, 0, 'XYZ');
+    const quat = new THREE.Quaternion().setFromEuler(euler);
+
+    // Fix: apply quaternion directly (replaces broken rotation.identity())
+    sliceGroup.quaternion.copy(quat);
+    sliceGroup.position.set(0, 0, Z_off);
+
+    // Sync cut disk & cylinder organ radius with R
+    cutDiskMesh.scale.set(R, R, 1);
+    const radiusScale = R / 5;
+    organMesh.scale.set(radiusScale, 1, radiusScale);
+    organWireMesh.scale.set(radiusScale, 1, radiusScale);
+
+    // Fix: derive exact unit normal vector directly from the same rotation quaternion
+    const normalVec = new THREE.Vector3(0, 0, 1).applyQuaternion(quat).normalize();
+    const nx = normalVec.x;
+    const ny = normalVec.y;
+    const nz = normalVec.z;
+
+    arrowSlice.position.set(0, 0, Z_off);
+    arrowSlice.setDirection(normalVec);
+
+    // Dihedral angle & orthogonal projection calculations
+    const dotProduct = nz; // dot with n2 = (0, 0, 1)
+    const cosTheta = Math.min(1, Math.max(0, Math.abs(dotProduct)));
+    const dihedralRad = Math.acos(cosTheta);
+    const dihedralDeg = dihedralRad * 180 / Math.PI;
+
+    const S_orig = Math.PI * R * R;
+    const S_proj = S_orig * cosTheta;
+    const ratio = (S_proj / S_orig) * 100;
+    const reduction = 100 - ratio;
+
+    dashNormal.innerText = `(${nx.toFixed(3)}, ${ny.toFixed(3)}, ${nz.toFixed(3)})`;
+    dashDot.innerText = dotProduct.toFixed(4);
+    dashAngle.innerText = dihedralDeg.toFixed(2) + '°';
+    dashAreaOrig.innerText = S_orig.toFixed(2);
+    dashAreaProj.innerText = S_proj.toFixed(2);
+    dashRatio.innerText = `${ratio.toFixed(2)}% (감소율 ${reduction.toFixed(2)}%)`;
+
+    // Update 3D cut contour & orthogonal projection contour
+    const cutWorldPoints = [];
+    const projWorldPoints = [];
+
+    for (let i = 0; i <= SEGMENTS; i++) {
+      const t = (i / SEGMENTS) * Math.PI * 2;
+      const localPt = new THREE.Vector3(R * Math.cos(t), R * Math.sin(t), 0);
+      localPt.applyQuaternion(quat);
+      localPt.z += Z_off;
+
+      cutWorldPoints.push(localPt.clone());
+      projWorldPoints.push(new THREE.Vector3(localPt.x, localPt.y, basePlaneZ + 0.02));
+    }
+
+    cutLineGeo.setFromPoints(cutWorldPoints);
+    cutLineGeo.computeBoundingSphere();
+
+    projLineGeo.setFromPoints(projWorldPoints);
+    projLineGeo.computeBoundingSphere();
+
+    // Update filled projection ellipse mesh & refresh bounding sphere to avoid frustum culling
+    const posAttr = projMeshGeo.attributes.position;
+    posAttr.setXYZ(0, 0, 0, basePlaneZ + 0.01);
+    for (let i = 0; i <= SEGMENTS; i++) {
+      posAttr.setXYZ(i + 1, projWorldPoints[i].x, projWorldPoints[i].y, basePlaneZ + 0.01);
+    }
+    posAttr.needsUpdate = true;
+    projMeshGeo.computeBoundingSphere();
+
+    // Update projection dashed rays
+    const rayStep = Math.floor(SEGMENTS / RAY_COUNT);
+    for (let k = 0; k < RAY_COUNT; k++) {
+      const idx = k * rayStep;
+      rayGeometries[k].setFromPoints([cutWorldPoints[idx], projWorldPoints[idx]]);
+      rayGeometries[k].computeBoundingSphere();
+      rayGroup.children[k].computeLineDistances();
+    }
+  }
+
+  sliderPitch.addEventListener('input', updateGeometry);
+  sliderRoll.addEventListener('input', updateGeometry);
+  sliderRadius.addEventListener('input', updateGeometry);
+  sliderZOffset.addEventListener('input', updateGeometry);
+
+  updateGeometry();
+
+  function animate() {
+    requestAnimationFrame(animate);
+    // Fix: rotate cylinder smoothly around its own longitudinal axis (local Y -> world Z)
+    organMesh.rotation.y += 0.002;
+    organWireMesh.rotation.y += 0.002;
+    if (controls) controls.update();
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

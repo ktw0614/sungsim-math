@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>기하 융합 주제 탐구 시뮬레이터</title>
+    
+    <!-- 필수 라이브러리 및 환경 세팅 (CDN, 폰트, MathJax) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<!-- ====================================================================== -->
+<!-- 🚨 [학생 코딩 영역] 기존 코드를 지우지 말고, 아래 빈칸에 AI 코드를 그대로 붙여넣으세요! 🚨 -->
+<!-- ====================================================================== -->
+
+<style>
+  :root {
+    --bg-dark: #0b132b;
+    --card-bg: rgba(28, 37, 65, 0.55);
+    --card-border: rgba(255, 255, 255, 0.12);
+    --accent-cyan: #00f2fe;
+    --accent-teal: #4facfe;
+    --accent-amber: #ffb300;
+    --text-main: #f0f4f8;
+    --text-muted: #a0aec0;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  body, .simulator-container {
+    background: linear-gradient(135deg, #070b19 0%, #111a33 50%, #0b132b 100%);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Header */
+  .header-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 20px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
+  }
+
+  .header-title-group h1 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, #00f2fe, #4facfe);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .header-title-group p {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .badge-vets {
+    background: rgba(0, 242, 254, 0.12);
+    color: var(--accent-cyan);
+    border: 1px solid rgba(0, 242, 254, 0.3);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  /* Main Grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 20px;
+    flex: 1;
+  }
+
+  @media (max-width: 992px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* 3D Canvas Area */
+  .canvas-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+    min-height: 500px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
+  }
+
+  /* [수정] 리사이즈 시 캔버스가 컨테이너 크기를 고정·팽창시키지 않도록 절대 배치 */
+  #canvas-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 500px;
+    flex: 1;
+  }
+
+  #canvas-container canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+  }
+
+  .canvas-overlay {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 2;
+    pointer-events: none;
+    display: flex;
+    gap: 8px;
+  }
+
+  .overlay-tag {
+    background: rgba(11, 19, 43, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(8px);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  /* Right Control & Dashboard Panel */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .panel-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
+  }
+
+  .panel-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 10px;
+  }
+
+  .slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .slider-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .slider-label-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+  }
+
+  .slider-label-row span:first-child {
+    color: var(--text-muted);
+  }
+
+  .slider-value {
+    color: var(--accent-cyan);
+    font-weight: 700;
+    font-family: monospace;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 3px;
+    outline: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--accent-cyan);
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(0, 242, 254, 0.6);
+    transition: transform 0.1s ease;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+  }
+
+  /* Math Results Output Grid */
+  .results-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .res-card {
+    background: rgba(11, 19, 43, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .res-card.full-width {
+    grid-column: span 2;
+  }
+
+  .res-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .res-val {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--accent-cyan);
+    font-family: monospace;
+  }
+
+  .res-sub {
+    font-size: 0.7rem;
+    color: rgba(240, 244, 248, 0.5);
+  }
+
+  /* Bottom Footer: Principle Card */
+  .footer-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 20px 28px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
+  }
+
+  .footer-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--accent-teal);
+    margin-bottom: 10px;
+  }
+
+  .footer-content {
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .footer-item {
+    background: rgba(11, 19, 43, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 12px 16px;
+    border-radius: 10px;
+  }
+
+  .footer-item strong {
+    color: var(--text-main);
+  }
+</style>
+
+<div class="simulator-container">
+  <!-- Header -->
+  <header class="header-card">
+    <div class="header-title-group">
+      <h1>🩺 동물의 대동맥 및 관절 단면 타원 곡률 시뮬레이터</h1>
+      <p>수학(기하) 이차곡선 단원 타원 방정식 원리를 이용한 수의 영상의학 단면 기하 분석</p>
+    </div>
+    <div class="badge-vets">수의학과 × 고등 기하</div>
+  </header>
+
+  <!-- Main Content Grid -->
+  <div class="main-grid">
+    <!-- 3D Canvas -->
+    <div class="canvas-card">
+      <div class="canvas-overlay">
+        <div class="overlay-tag">3D Interactive Canvas</div>
+        <div class="overlay-tag">마우스 드래그: 회전 / 휠: 확대·축소</div>
+      </div>
+      <div id="canvas-container"></div>
+    </div>
+
+    <!-- Right Sidebar Controls & Output Dashboard -->
+    <div class="sidebar">
+      <!-- Input Controls -->
+      <div class="panel-card">
+        <div class="panel-title">🎛️ 기하학적 조작 변수 (Input)</div>
+        <div class="slider-group">
+          <div class="slider-item">
+            <div class="slider-label-row">
+              <span>장축 반지름 (a)</span>
+              <span class="slider-value" id="val-a">5.0 cm</span>
+            </div>
+            <input type="range" id="slider-a" min="1.0" max="10.0" step="0.1" value="5.0">
+          </div>
+
+          <div class="slider-item">
+            <div class="slider-label-row">
+              <span>단축 반지름 (b)</span>
+              <span class="slider-value" id="val-b">3.0 cm</span>
+            </div>
+            <input type="range" id="slider-b" min="0.5" max="10.0" step="0.1" value="3.0">
+          </div>
+
+          <div class="slider-item">
+            <div class="slider-label-row">
+              <span>단면 회전각 (θ)</span>
+              <span class="slider-value" id="val-theta">0°</span>
+            </div>
+            <input type="range" id="slider-theta" min="0" max="180" step="1" value="0">
+          </div>
+        </div>
+      </div>
+
+      <!-- Math Output Dashboard -->
+      <div class="panel-card">
+        <div class="panel-title">📊 순수 수학적 결괏값 (Output)</div>
+        <div class="results-grid">
+          <div class="res-card">
+            <span class="res-label">단면 넓이 (S = πab)</span>
+            <span class="res-val" id="out-area">47.12</span>
+            <span class="res-sub">cm²</span>
+          </div>
+
+          <div class="res-card">
+            <span class="res-label">초점 간 거리 (2c)</span>
+            <span class="res-val" id="out-focal-dist">8.00</span>
+            <span class="res-sub">cm</span>
+          </div>
+
+          <div class="res-card">
+            <span class="res-label">이심률 (e = c/a)</span>
+            <span class="res-val" id="out-ecc">0.800</span>
+            <span class="res-sub" id="out-ecc-desc">편평한 타원형</span>
+          </div>
+
+          <div class="res-card">
+            <span class="res-label">초점 좌표 (F, F')</span>
+            <span class="res-val" id="out-focal-pts">(±4.00, 0)</span>
+            <span class="res-sub">cm</span>
+          </div>
+
+          <div class="res-card full-width">
+            <span class="res-label">타원 표준 방정식</span>
+            <span class="res-val" id="out-eq" style="font-size: 0.95rem;">x²/25.00 + y²/9.00 = 1</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer Principle Explanation -->
+  <footer class="footer-card">
+    <div class="footer-title">📘 고등학교 기하 교과서 연결 수식 및 수의학적 기하 해석 원리</div>
+    <div class="footer-content">
+      <div class="footer-item">
+        <strong>1. 타원의 표준방정식과 축 변화</strong><br>
+        평면상의 타원 방정식 $\frac{x^2}{a^2} + \frac{y^2}{b^2} = 1$에서 장축 반지름 $a$와 단축 반지름 $b$의 비율 변화는 혈관(대동맥) 또는 관절 융기의 수직/사선 단면 형상 변형을 기하학적으로 표현합니다.
+      </div>
+      <div class="footer-item">
+        <strong>2. 초점 거리 및 이심률(Eccentricity)</strong><br>
+        초점 거리 $c = \sqrt{|a^2 - b^2|}$와 이심률 $e = \frac{c}{\max(a, b)}$는 단면의 원형도(Circularity)를 나타냅니다. $e \to 0$이면 정원(Circular) 단면에 가깝고, $e \to 1$로 높아질수록 편평한 형태를 이룹니다.
+      </div>
+      <div class="footer-item">
+        <strong>3. 관절 및 혈관 사선 투영 회전각($\theta$)</strong><br>
+        수의 CT/X-ray 관측 시 관측 평면이 회전각 $\theta$만큼 경사지면 공간좌표계에서 타원의 주축 벡터 방향이 회전 변환되어 3차원 투영 단면의 기하학적 곡률 변화를 산출할 수 있습니다.
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+  (function() {
+    // 1. Three.js Scene Setup
+    const container = document.getElementById('canvas-container');
+    if (!container) return;
+    const width = container.clientWidth || 600;
+    const height = container.clientHeight || 500;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x070b19);
+
+    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+    camera.position.set(0, 8, 18);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    // OrbitControls logic or custom fallback drag rotation
+    let controls;
+    const OrbitControlsClass = THREE.OrbitControls || window.OrbitControls;
+    if (OrbitControlsClass) {
+      controls = new OrbitControlsClass(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.05;
+    } else {
+      let isDragging = false;
+      let previousMousePosition = { x: 0, y: 0 };
+      renderer.domElement.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        previousMousePosition = { x: e.clientX, y: e.clientY };
+      });
+      renderer.domElement.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        const deltaMove = { x: e.clientX - previousMousePosition.x, y: e.clientY - previousMousePosition.y };
+        ellipseGroup.rotation.y += deltaMove.x * 0.01;
+        ellipseGroup.rotation.x += deltaMove.y * 0.01;
+        previousMousePosition = { x: e.clientX, y: e.clientY };
+      });
+      window.addEventListener('mouseup', () => { isDragging = false; });
+    }
+
+    // Lights
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+    scene.add(ambientLight);
+
+    const dirLight = new THREE.DirectionalLight(0x00f2fe, 1.2);
+    dirLight.position.set(10, 20, 15);
+    scene.add(dirLight);
+
+    const pointLight = new THREE.PointLight(0xffb300, 0.8, 50);
+    pointLight.position.set(-10, -10, -10);
+    scene.add(pointLight);
+
+    // Grid Helper
+    const gridHelper = new THREE.GridHelper(30, 30, 0x1c2541, 0x1c2541);
+    gridHelper.position.y = -4;
+    scene.add(gridHelper);
+
+    // Main Group for Rotations
+    const ellipseGroup = new THREE.Group();
+    scene.add(ellipseGroup);
+
+    // 2. Three.js Persistent Object Initialization (No recreate in loop rule)
+    // 2.1 Ellipse Line - [수정] 동적 선분 4개 절두체 컬링 방지
+    const numPoints = 120;
+    const ellipseGeo = new THREE.BufferGeometry();
+    const initialPoints = [];
+    for (let i = 0; i <= numPoints; i++) {
+      initialPoints.push(new THREE.Vector3(0, 0, 0));
+    }
+    ellipseGeo.setFromPoints(initialPoints);
+    const ellipseMat = new THREE.LineBasicMaterial({ color: 0x00f2fe, linewidth: 3 });
+    const ellipseLine = new THREE.Line(ellipseGeo, ellipseMat);
+    ellipseLine.frustumCulled = false;
+    ellipseGroup.add(ellipseLine);
+
+    // 2.2 Translucent 3D Vessel / Bone Joint Tube Mesh
+    const tubeGeo = new THREE.CylinderGeometry(1, 1, 6, 40, 1, true);
+    const tubeMat = new THREE.MeshStandardMaterial({
+      color: 0x4facfe,
+      transparent: true,
+      opacity: 0.25,
+      wireframe: true,
+      side: THREE.DoubleSide
+    });
+    const tubeMesh = new THREE.Mesh(tubeGeo, tubeMat);
+    tubeMesh.rotation.x = Math.PI / 2;
+    ellipseGroup.add(tubeMesh);
+
+    // 2.3 Major & Minor Axis Lines
+    const majorAxisGeo = new THREE.BufferGeometry();
+    majorAxisGeo.setFromPoints([new THREE.Vector3(-5, 0, 0), new THREE.Vector3(5, 0, 0)]);
+    const majorAxisMat = new THREE.LineDashedMaterial({ color: 0x4facfe, dashSize: 0.3, gapSize: 0.2 });
+    const majorAxisLine = new THREE.Line(majorAxisGeo, majorAxisMat);
+    majorAxisLine.frustumCulled = false;
+    majorAxisLine.computeLineDistances();
+    ellipseGroup.add(majorAxisLine);
+
+    const minorAxisGeo = new THREE.BufferGeometry();
+    minorAxisGeo.setFromPoints([new THREE.Vector3(0, -3, 0), new THREE.Vector3(0, 3, 0)]);
+    const minorAxisMat = new THREE.LineDashedMaterial({ color: 0x00f2fe, dashSize: 0.3, gapSize: 0.2 });
+    const minorAxisLine = new THREE.Line(minorAxisGeo, minorAxisMat);
+    minorAxisLine.frustumCulled = false;
+    minorAxisLine.computeLineDistances();
+    ellipseGroup.add(minorAxisLine);
+
+    // 2.4 Focal Spheres & Focal Line
+    const sphereGeo = new THREE.SphereGeometry(0.22, 16, 16);
+    const focalMat = new THREE.MeshStandardMaterial({
+      color: 0xffb300,
+      emissive: 0xffb300,
+      emissiveIntensity: 0.8
+    });
+    const focalMesh1 = new THREE.Mesh(sphereGeo, focalMat);
+    const focalMesh2 = new THREE.Mesh(sphereGeo, focalMat);
+    ellipseGroup.add(focalMesh1);
+    ellipseGroup.add(focalMesh2);
+
+    const focalLineGeo = new THREE.BufferGeometry();
+    focalLineGeo.setFromPoints([new THREE.Vector3(-4, 0, 0), new THREE.Vector3(4, 0, 0)]);
+    const focalLineMat = new THREE.LineBasicMaterial({ color: 0xffb300 });
+    const focalLine = new THREE.Line(focalLineGeo, focalLineMat);
+    focalLine.frustumCulled = false;
+    ellipseGroup.add(focalLine);
+
+    // 3. UI Controls and Math Update Logic
+    const sliderA = document.getElementById('slider-a');
+    const sliderB = document.getElementById('slider-b');
+    const sliderTheta = document.getElementById('slider-theta');
+
+    const valA = document.getElementById('val-a');
+    const valB = document.getElementById('val-b');
+    const valTheta = document.getElementById('val-theta');
+
+    const outArea = document.getElementById('out-area');
+    const outFocalDist = document.getElementById('out-focal-dist');
+    const outEcc = document.getElementById('out-ecc');
+    const outEccDesc = document.getElementById('out-ecc-desc');
+    const outFocalPts = document.getElementById('out-focal-pts');
+    const outEq = document.getElementById('out-eq');
+
+    /**
+     * 슬라이더 입력값에 따른 타원 단면, 3D 혈관 원통, 초점 및 대시보드 실시간 갱신
+     */
+    function updateGeometry() {
+      const a = parseFloat(sliderA.value);
+      const b = parseFloat(sliderB.value);
+      const thetaDeg = parseFloat(sliderTheta.value);
+      const thetaRad = (thetaDeg * Math.PI) / 180;
+
+      // Label Updates
+      valA.textContent = a.toFixed(1) + ' cm';
+      valB.textContent = b.toFixed(1) + ' cm';
+      valTheta.textContent = thetaDeg + '°';
+
+      // Mathematical Calculations
+      const isHorizontalMajor = (a >= b);
+      const maxAxis = Math.max(a, b);
+      const minAxis = Math.min(a, b);
+      const c = Math.sqrt(Math.max(0, maxAxis * maxAxis - minAxis * minAxis));
+      const area = Math.PI * a * b;
+      const focalDist = 2 * c;
+      const ecc = c / maxAxis;
+
+      // Dashboard Text Updates (Plain text only, NO MathJax calling in loop)
+      outArea.textContent = area.toFixed(2);
+      outFocalDist.textContent = focalDist.toFixed(2);
+      outEcc.textContent = ecc.toFixed(3);
+
+      if (ecc < 0.2) outEccDesc.textContent = '원에 가까운 단면';
+      else if (ecc < 0.7) outEccDesc.textContent = '완만한 타원형 단면';
+      else outEccDesc.textContent = '편평도가 높은 타원 단면';
+
+      if (isHorizontalMajor) {
+        outFocalPts.textContent = `(±${c.toFixed(2)}, 0)`;
+      } else {
+        outFocalPts.textContent = `(0, ±${c.toFixed(2)})`;
+      }
+      outEq.textContent = `x² / ${(a*a).toFixed(2)} + y² / ${(b*b).toFixed(2)} = 1`;
+
+      // Three.js Scene Updates (Object Reuse method)
+      // 1) Update Ellipse Line points
+      const pts = [];
+      for (let i = 0; i <= numPoints; i++) {
+        const t = (i / numPoints) * Math.PI * 2;
+        pts.push(new THREE.Vector3(a * Math.cos(t), b * Math.sin(t), 0));
+      }
+      ellipseLine.geometry.setFromPoints(pts);
+      ellipseLine.geometry.computeBoundingSphere();
+
+      // 2) Update Axis lines
+      majorAxisLine.geometry.setFromPoints([new THREE.Vector3(-a, 0, 0), new THREE.Vector3(a, 0, 0)]);
+      majorAxisLine.computeLineDistances();
+      majorAxisLine.geometry.computeBoundingSphere();
+
+      minorAxisLine.geometry.setFromPoints([new THREE.Vector3(0, -b, 0), new THREE.Vector3(0, b, 0)]);
+      minorAxisLine.computeLineDistances();
+      minorAxisLine.geometry.computeBoundingSphere();
+
+      // 3) Update Focal Spheres & Focal Line
+      if (isHorizontalMajor) {
+        focalMesh1.position.set(c, 0, 0);
+        focalMesh2.position.set(-c, 0, 0);
+        focalLine.geometry.setFromPoints([new THREE.Vector3(-c, 0, 0), new THREE.Vector3(c, 0, 0)]);
+      } else {
+        focalMesh1.position.set(0, c, 0);
+        focalMesh2.position.set(0, -c, 0);
+        focalLine.geometry.setFromPoints([new THREE.Vector3(0, -c, 0), new THREE.Vector3(0, c, 0)]);
+      }
+      focalLine.geometry.computeBoundingSphere();
+
+      // 4) Update 3D Translucent Tube scale & group rotation
+      // [수정] X축 90° 회전된 CylinderGeometry는 로컬 X, Z가 타원 단면(a, b)이고 로컬 Y가 길이축이므로 scale.set(a, 1, b)로 교정
+      tubeMesh.scale.set(a, 1, b);
+      ellipseGroup.rotation.z = thetaRad;
+    }
+
+    /**
+     * 캔버스 리사이즈 핸들러 (0px 방어 포함)
+     */
+    function handleResize() {
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (w <= 0 || h <= 0) return;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+
+    // Event Listeners for Sliders
+    sliderA.addEventListener('input', updateGeometry);
+    sliderB.addEventListener('input', updateGeometry);
+    sliderTheta.addEventListener('input', updateGeometry);
+
+    // Window & Container Resize Handler
+    window.addEventListener('resize', handleResize);
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(handleResize);
+      ro.observe(container);
+    }
+
+    // 4. Initial Trigger and Render Loop
+    updateGeometry();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (controls) controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  })();
+</script>
+
+</body>
+</html>

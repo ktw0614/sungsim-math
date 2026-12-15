@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>기하 융합 주제 탐구 시뮬레이터</title>
+    
+    <!-- 필수 라이브러리 및 환경 세팅 (CDN, 폰트, MathJax) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<!-- ====================================================================== -->
+<!-- 🚨 [학생 코딩 영역] 기존 코드를 지우지 말고, 아래 빈칸에 AI 코드를 그대로 붙여넣으세요! 🚨 -->
+<!-- ====================================================================== -->
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  body {
+    background: linear-gradient(135deg, #060b19 0%, #0a1428 50%, #081b33 100%);
+    color: #e2e8f0;
+    min-height: 100vh;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .header {
+    background: rgba(13, 25, 48, 0.75);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(0, 243, 255, 0.2);
+    border-radius: 16px;
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  }
+  .header-title h1 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, #00f3ff, #00ffe1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .badge {
+    background: rgba(0, 243, 255, 0.12);
+    color: #00f3ff;
+    border: 1px solid rgba(0, 243, 255, 0.3);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 390px;
+    gap: 20px;
+    flex: 1;
+    min-height: 520px;
+  }
+  @media (max-width: 1024px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .canvas-card {
+    background: rgba(13, 25, 48, 0.6);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(0, 243, 255, 0.15);
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 480px;
+  }
+  /* [수정] 리사이즈 시 캔버스가 컨테이너 크기를 고정·팽창시키지 않도록 절대 배치 */
+  #canvas-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 480px;
+    flex: 1;
+  }
+  #canvas-container canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+  }
+  .canvas-overlay {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 2;
+    background: rgba(6, 11, 25, 0.8);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 0.82rem;
+    color: #94a3b8;
+    pointer-events: none;
+    line-height: 1.5;
+  }
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .card {
+    background: rgba(13, 25, 48, 0.75);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(0, 243, 255, 0.15);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  }
+  .card-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #00f3ff;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid rgba(0, 243, 255, 0.12);
+    padding-bottom: 10px;
+  }
+  .control-group {
+    margin-bottom: 16px;
+  }
+  .control-group:last-child {
+    margin-bottom: 0;
+  }
+  .control-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: #cbd5e1;
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .control-label .val {
+    color: #00ffe1;
+    font-weight: 700;
+    font-family: monospace;
+  }
+  input[type="range"] {
+    width: 100%;
+    -webkit-appearance: none;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.15);
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #00f3ff;
+    cursor: pointer;
+    box-shadow: 0 0 10px #00f3ff;
+    transition: transform 0.1s ease;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+  }
+  .dash-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 0;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+    font-size: 0.85rem;
+  }
+  .dash-row:last-child {
+    border-bottom: none;
+  }
+  .dash-key {
+    color: #94a3b8;
+  }
+  .dash-val {
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: 700;
+    color: #ffb700;
+    text-align: right;
+  }
+  .dash-val.highlight {
+    color: #00f3ff;
+  }
+  .footer-card {
+    background: rgba(13, 25, 48, 0.75);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(0, 243, 255, 0.15);
+    border-radius: 16px;
+    padding: 20px 24px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  }
+  .footer-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #00ffe1;
+    margin-bottom: 12px;
+  }
+  .formula-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: #cbd5e1;
+  }
+  .formula-item {
+    background: rgba(6, 11, 25, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 12px 16px;
+  }
+  .formula-item strong {
+    color: #00f3ff;
+  }
+</style>
+
+<!-- [수정] 본문 내 중복 <body> / </body> 태그 제거 -->
+<header class="header">
+  <div class="header-title">
+    <h1>🚈 철도 곡선 선로 궤도 설계 &amp; 접선 기하학 분석 시뮬레이터</h1>
+  </div>
+  <span class="badge">철도기관사 × 고교 기하 세특</span>
+</header>
+
+<div class="main-grid">
+  <div class="canvas-card">
+    <div id="canvas-container"></div>
+    <div class="canvas-overlay">
+      <div>💡 <b>마우스 조작:</b> 좌클릭 드래그(회전), 휠(확대/축소), 우클릭 드래그(이동)</div>
+      <div>🔴 <b>범례:</b> <span style="color:#00f3ff">타원 선로 궤도</span> | <span style="color:#ffb700">진행 방향 접선</span> | <span style="color:#ff3366">초점 F₁, F₂</span> | <span style="color:#00ffe1">열차 위치 P</span></div>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <div class="card">
+      <div class="card-title">🎛️ 기하학적 파라미터 조작</div>
+      
+      <div class="control-group">
+        <div class="control-label">
+          <span>타원 장축 반지름 (a)</span>
+          <span class="val" id="val-a">10.0</span>
+        </div>
+        <input type="range" id="slider-a" min="5" max="15" step="0.5" value="10">
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">
+          <span>타원 단축 반지름 (b)</span>
+          <span class="val" id="val-b">6.0</span>
+        </div>
+        <input type="range" id="slider-b" min="3" max="12" step="0.5" value="6">
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">
+          <span>열차 위치 매개변수 각도 (θ)</span>
+          <span class="val" id="val-theta">45°</span>
+        </div>
+        <input type="range" id="slider-theta" min="0" max="360" step="1" value="45">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 기하학적 수치 산출 대시보드</div>
+
+      <div class="dash-row">
+        <span class="dash-key">열차 좌표 P(x₁, y₁)</span>
+        <span class="dash-val highlight" id="out-p">(7.07, 4.24)</span>
+      </div>
+
+      <div class="dash-row">
+        <span class="dash-key">접선의 기울기 (m)</span>
+        <span class="dash-val" id="out-slope">-0.360</span>
+      </div>
+
+      <div class="dash-row">
+        <span class="dash-key">접선의 방정식</span>
+        <span class="dash-val highlight" id="out-tangent-eq">y = -0.36x + 6.00</span>
+      </div>
+
+      <div class="dash-row">
+        <span class="dash-key">초점 F₁, F₂ 좌표</span>
+        <span class="dash-val" id="out-foci">(±8.00, 0.00)</span>
+      </div>
+
+      <div class="dash-row">
+        <span class="dash-key">초점 거리 (c)</span>
+        <span class="dash-val" id="out-focal-dist">8.00</span>
+      </div>
+
+      <div class="dash-row">
+        <span class="dash-key">초점 거리의 합 (PF₁ + PF₂)</span>
+        <span class="dash-val highlight" id="out-focal-sum">20.00 (= 2a)</span>
+      </div>
+
+      <div class="dash-row">
+        <span class="dash-key">접선과 x축 사잇각 (φ)</span>
+        <span class="dash-val" id="out-angle">19.80°</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer-card">
+  <div class="footer-title">📐 고등학교 기하 교과서 연계 기하학적 원리 해체</div>
+  <div class="formula-grid">
+    <div class="formula-item">
+      <strong>1. 타원의 표준형 및 궤도 방정식</strong><br>
+      타원 궤도 상의 점 $P(x_1, y_1)$은 매개변수 $\theta$에 대해 $x_1 = a\cos\theta, y_1 = b\sin\theta$로 표현되며, $\frac{x^2}{a^2} + \frac{y^2}{b^2} = 1$을 성립합니다.
+    </div>
+    <div class="formula-item">
+      <strong>2. 타원 위의 점에서의 접선의 방정식</strong><br>
+      타원 위의 점 $P(x_1, y_1)$에서의 진행 방향 접선 방정식은 $\frac{x_1 x}{a^2} + \frac{y_1 y}{b^2} = 1$이며, 기울기는 $m = -\frac{b^2 x_1}{a^2 y_1}$입니다.
+    </div>
+    <div class="formula-item">
+      <strong>3. 초점의 정의 및 초점 거리의 합 보존성</strong><br>
+      초점 $c = \sqrt{|a^2 - b^2|}$에 대해, 선로 위 열차 위치 $P$에서 두 초점까지의 거리의 합은 $PF_1 + PF_2 = 2a$ (또는 $2b$)로 일정하게 유지됩니다.
+    </div>
+  </div>
+</footer>
+
+<script>
+  let scene, camera, renderer, controls;
+  let trackLine, trainMesh, focus1Mesh, focus2Mesh, linePF1, linePF2, tangentLine;
+  let isInitialized = false;
+
+  /**
+   * Three.js 씬, 카메라, 렌더러 및 OrbitControls 초기화
+   */
+  function init() {
+    if (isInitialized) return;
+    const container = document.getElementById('canvas-container');
+    if (!container) return;
+    isInitialized = true;
+
+    const width = container.clientWidth || 600;
+    const height = container.clientHeight || 480;
+
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x060b19);
+    scene.fog = new THREE.FogExp2(0x060b19, 0.015);
+
+    camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+    camera.position.set(0, -28, 22);
+    camera.up.set(0, 0, 1);
+
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(width, height);
+    container.appendChild(renderer.domElement);
+
+    const OrbitCtrl = THREE.OrbitControls || window.OrbitControls;
+    if (OrbitCtrl) {
+      controls = new OrbitCtrl(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.05;
+      controls.maxPolarAngle = Math.PI / 2 + 0.1;
+    }
+
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+    scene.add(ambientLight);
+
+    const dirLight = new THREE.DirectionalLight(0x00f3ff, 0.8);
+    dirLight.position.set(10, 15, 25);
+    scene.add(dirLight);
+
+    const grid = new THREE.GridHelper(40, 40, 0x00f3ff, 0x1e293b);
+    grid.rotation.x = Math.PI / 2;
+    scene.add(grid);
+
+    initObjects();
+
+    ['slider-a', 'slider-b', 'slider-theta'].forEach(id => {
+      const elem = document.getElementById(id);
+      if (elem) elem.addEventListener('input', updateGeometry);
+    });
+
+    window.addEventListener('resize', onWindowResize);
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(onWindowResize);
+      ro.observe(container);
+    }
+
+    updateGeometry();
+    animate();
+  }
+
+  /**
+   * 타원 선로, 열차, 초점, 초점 연결선 및 접선 객체 생성
+   */
+  function initObjects() {
+    // [수정] 동적 선분 4개에 frustumCulled = false 적용으로 시점 회전 시 사라짐 방지
+    const trackGeo = new THREE.BufferGeometry();
+    const trackMat = new THREE.LineBasicMaterial({ color: 0x00f3ff, linewidth: 3 });
+    trackLine = new THREE.LineLoop(trackGeo, trackMat);
+    trackLine.frustumCulled = false;
+    scene.add(trackLine);
+
+    const trainGeo = new THREE.BoxGeometry(1.4, 0.7, 0.5);
+    const trainMat = new THREE.MeshPhongMaterial({ color: 0x00ffe1, emissive: 0x00444d, shininess: 80 });
+    trainMesh = new THREE.Mesh(trainGeo, trainMat);
+    scene.add(trainMesh);
+
+    const focusGeo = new THREE.SphereGeometry(0.4, 16, 16);
+    const focusMat = new THREE.MeshBasicMaterial({ color: 0xff3366 });
+    focus1Mesh = new THREE.Mesh(focusGeo, focusMat);
+    focus2Mesh = new THREE.Mesh(focusGeo, focusMat);
+    scene.add(focus1Mesh);
+    scene.add(focus2Mesh);
+
+    const pfMat = new THREE.LineBasicMaterial({ color: 0xff3366, transparent: true, opacity: 0.7 });
+    linePF1 = new THREE.Line(new THREE.BufferGeometry(), pfMat);
+    linePF2 = new THREE.Line(new THREE.BufferGeometry(), pfMat);
+    linePF1.frustumCulled = false;
+    linePF2.frustumCulled = false;
+    scene.add(linePF1);
+    scene.add(linePF2);
+
+    const tanMat = new THREE.LineBasicMaterial({ color: 0xffb700, linewidth: 2 });
+    tangentLine = new THREE.Line(new THREE.BufferGeometry(), tanMat);
+    tangentLine.frustumCulled = false;
+    scene.add(tangentLine);
+  }
+
+  /**
+   * 슬라이더 입력값에 따른 타원 궤도, 열차 위치·접선 방향 및 대시보드 갱신
+   */
+  function updateGeometry() {
+    const a = parseFloat(document.getElementById('slider-a').value);
+    const b = parseFloat(document.getElementById('slider-b').value);
+    const thetaDeg = parseFloat(document.getElementById('slider-theta').value);
+
+    document.getElementById('val-a').textContent = a.toFixed(1);
+    document.getElementById('val-b').textContent = b.toFixed(1);
+    document.getElementById('val-theta').textContent = thetaDeg + '°';
+
+    const rad = thetaDeg * Math.PI / 180;
+
+    const points = [];
+    const N = 128;
+    for (let i = 0; i < N; i++) {
+      const t = (i / N) * Math.PI * 2;
+      points.push(new THREE.Vector3(a * Math.cos(t), b * Math.sin(t), 0));
+    }
+    trackLine.geometry.setFromPoints(points);
+    trackLine.geometry.computeBoundingSphere();
+
+    const x1 = a * Math.cos(rad);
+    const y1 = b * Math.sin(rad);
+    trainMesh.position.set(x1, y1, 0.25);
+
+    const dx = -a * Math.sin(rad);
+    const dy = b * Math.cos(rad);
+    trainMesh.rotation.z = Math.atan2(dy, dx);
+
+    const isHorizontal = a >= b;
+    const c = Math.sqrt(Math.abs(a * a - b * b));
+    let F1, F2;
+    if (isHorizontal) {
+      F1 = new THREE.Vector3(c, 0, 0);
+      F2 = new THREE.Vector3(-c, 0, 0);
+    } else {
+      F1 = new THREE.Vector3(0, c, 0);
+      F2 = new THREE.Vector3(0, -c, 0);
+    }
+    focus1Mesh.position.copy(F1);
+    focus2Mesh.position.copy(F2);
+
+    const P = new THREE.Vector3(x1, y1, 0);
+    linePF1.geometry.setFromPoints([P, F1]);
+    linePF1.geometry.computeBoundingSphere();
+    linePF2.geometry.setFromPoints([P, F2]);
+    linePF2.geometry.computeBoundingSphere();
+
+    const len = Math.sqrt(dx * dx + dy * dy) || 1;
+    const ux = dx / len;
+    const uy = dy / len;
+    const tanLength = 15;
+    const pStart = new THREE.Vector3(x1 - ux * tanLength, y1 - uy * tanLength, 0);
+    const pEnd = new THREE.Vector3(x1 + ux * tanLength, y1 + uy * tanLength, 0);
+    tangentLine.geometry.setFromPoints([pStart, pEnd]);
+    tangentLine.geometry.computeBoundingSphere();
+
+    const d1 = P.distanceTo(F1);
+    const d2 = P.distanceTo(F2);
+    const sumFocal = d1 + d2;
+
+    document.getElementById('out-p').textContent = `(${x1.toFixed(2)}, ${y1.toFixed(2)})`;
+
+    let slopeStr = '';
+    let eqStr = '';
+    let angleDeg = 0;
+
+    if (Math.abs(y1) < 1e-4) {
+      slopeStr = '수직 (∞)';
+      eqStr = `x = ${x1.toFixed(2)}`;
+      angleDeg = 90;
+    } else {
+      const m = -(b * b * x1) / (a * a * y1);
+      const k = (b * b) / y1;
+      slopeStr = m.toFixed(3);
+      const kSign = k >= 0 ? '+' : '-';
+      eqStr = `y = ${m.toFixed(2)}x ${kSign} ${Math.abs(k).toFixed(2)}`;
+      angleDeg = Math.abs(Math.atan(m)) * (180 / Math.PI);
+    }
+
+    document.getElementById('out-slope').textContent = slopeStr;
+    document.getElementById('out-tangent-eq').textContent = eqStr;
+    if (isHorizontal) {
+      document.getElementById('out-foci').textContent = `(±${c.toFixed(2)}, 0.00)`;
+    } else {
+      document.getElementById('out-foci').textContent = `(0.00, ±${c.toFixed(2)})`;
+    }
+    document.getElementById('out-focal-dist').textContent = c.toFixed(2);
+    const maxSemi = Math.max(a, b);
+    document.getElementById('out-focal-sum').textContent = `${sumFocal.toFixed(2)} (= ${(2 * maxSemi).toFixed(1)})`;
+    document.getElementById('out-angle').textContent = `${angleDeg.toFixed(2)}°`;
+  }
+
+  /**
+   * 캔버스 리사이즈 핸들러 (0px 방어 포함)
+   */
+  function onWindowResize() {
+    const container = document.getElementById('canvas-container');
+    if (!container || !renderer || !camera) return;
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    if (width <= 0 || height <= 0) return;
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height);
+  }
+
+  function animate() {
+    requestAnimationFrame(animate);
+    if (controls) controls.update();
+    renderer.render(scene, camera);
+  }
+
+  // [수정] 임의 지연 setTimeout 대신 문서 로드 상태에 따른 안전한 단일 초기화
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+</script>
+
+</body>
+</html>

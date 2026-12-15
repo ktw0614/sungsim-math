@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>기하 융합 주제 탐구 시뮬레이터</title>
+    
+    <!-- 필수 라이브러리 및 환경 세팅 (CDN, 폰트, MathJax) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<!-- ====================================================================== -->
+<!-- 🚨 [학생 코딩 영역] 기존 코드를 지우지 말고, 아래 빈칸에 AI 코드를 그대로 붙여넣으세요! 🚨 -->
+<!-- ====================================================================== -->
+
+<style>
+/* Glassmorphism Dark Navy Theme */
+:root {
+  --bg-gradient: linear-gradient(135deg, #070b12 0%, #0f172a 50%, #1e293b 100%);
+  --panel-bg: rgba(15, 23, 42, 0.75);
+  --border-color: rgba(56, 189, 248, 0.2);
+  --cyan-accent: #00f2fe;
+  --teal-accent: #10b981;
+  --amber-accent: #fbbf24;
+  --text-main: #f8fafc;
+  --text-sub: #94a3b8;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+body {
+  background: var(--bg-gradient);
+  color: var(--text-main);
+  min-height: 100vh;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.glass-panel {
+  background: var(--panel-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+}
+
+header.app-header {
+  padding: 20px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.header-title-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.header-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  box-shadow: 0 0 15px rgba(0, 242, 254, 0.4);
+}
+
+h1.app-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.badge-group {
+  display: flex;
+  gap: 8px;
+}
+
+.badge {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.badge-cyan {
+  background: rgba(0, 242, 254, 0.15);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+}
+
+.badge-teal {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+  border: 1px solid rgba(52, 211, 153, 0.4);
+}
+
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 20px;
+  min-height: 560px;
+}
+
+@media (max-width: 1024px) {
+  .main-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.canvas-wrapper {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* [수정] 리사이즈 시 캔버스가 컨테이너 크기를 고정·팽창시키지 않도록 절대 배치 */
+#canvas-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 500px;
+  flex: 1;
+  border-radius: 16px;
+  cursor: grab;
+}
+
+#canvas-container canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+#canvas-container:active {
+  cursor: grabbing;
+}
+
+.canvas-legend {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  padding: 6px 12px;
+  background: rgba(15, 23, 42, 0.85);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.dot-needle { background: #00f2fe; box-shadow: 0 0 8px #00f2fe; }
+.dot-vein { background: #10b981; box-shadow: 0 0 8px #10b981; }
+.dot-skin { background: rgba(148, 163, 184, 0.6); }
+
+.canvas-hint {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  z-index: 2;
+  font-size: 0.78rem;
+  color: var(--text-sub);
+  background: rgba(15, 23, 42, 0.85);
+  padding: 6px 12px;
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+}
+
+.section-subtitle {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.section-subtitle::before {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 14px;
+  background: #38bdf8;
+  border-radius: 2px;
+}
+
+.controls-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.control-card {
+  background: rgba(30, 41, 59, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.control-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.82rem;
+  margin-bottom: 6px;
+  color: #cbd5e1;
+}
+
+.control-val {
+  font-family: monospace;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+input[type="range"] {
+  width: 100%;
+  height: 6px;
+  background: #334155;
+  border-radius: 3px;
+  outline: none;
+  -webkit-appearance: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #00f2fe;
+  cursor: pointer;
+  box-shadow: 0 0 10px #00f2fe;
+  transition: transform 0.1s;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.stat-box {
+  background: rgba(30, 41, 59, 0.6);
+  border: 1px solid rgba(56, 189, 248, 0.15);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-box.full-width {
+  grid-column: span 2;
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  color: var(--text-sub);
+}
+
+.stat-val {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-main);
+  font-family: monospace;
+}
+
+.highlight-cyan { color: #38bdf8; }
+.highlight-green { color: #34d399; }
+.highlight-amber { color: #fbbf24; }
+
+.status-badge {
+  padding: 10px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.status-safe {
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+  border: 1px solid rgba(52, 211, 153, 0.4);
+}
+
+.status-warning {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fbbf24;
+  border: 1px solid rgba(251, 191, 36, 0.4);
+}
+
+.status-danger {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+  border: 1px solid rgba(248, 113, 113, 0.4);
+}
+
+footer.math-footer {
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.math-cards-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: #cbd5e1;
+}
+
+.math-card {
+  background: rgba(30, 41, 59, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.math-card-title {
+  font-weight: 700;
+  color: #38bdf8;
+  margin-bottom: 8px;
+}
+</style>
+
+<header class="glass-panel app-header">
+  <div class="header-title-group">
+    <div class="header-icon">💉</div>
+    <div>
+      <h1 class="app-title">정맥 주사(IV) 공간 위치벡터 & 사잇각(내적) 시뮬레이터</h1>
+    </div>
+  </div>
+  <div class="badge-group">
+    <span class="badge badge-cyan">간호학과 · 임상 실무 기하</span>
+    <span class="badge badge-teal">2022 개정 수학 교과</span>
+  </div>
+</header>
+
+<main class="main-grid">
+  <section class="glass-panel canvas-wrapper">
+    <div id="canvas-container"></div>
+    <div class="canvas-legend">
+      <div class="legend-item"><span class="legend-dot dot-needle"></span>주사 바늘 위치벡터 u = (x₁, y₁, z₁)</div>
+      <div class="legend-item"><span class="legend-dot dot-vein"></span>혈관 주행 방향벡터 v = (v_x, v_y, 0)</div>
+      <div class="legend-item"><span class="legend-dot dot-skin"></span>피부 표면 기준 평면 (z = 0)</div>
+    </div>
+    <div class="canvas-hint">💡 마우스 좌클릭 드래그: 3D 회전 | 스크롤: 확대/축소</div>
+  </section>
+
+  <aside class="glass-panel sidebar">
+    <div class="section-subtitle">조작 변수 (Input Parameters)</div>
+    <div class="controls-group">
+      <div class="control-card">
+        <div class="control-label-row">
+          <span>바늘 높이 좌표 z₁ (mm)</span>
+          <span id="val-z1" class="control-val">3.0</span>
+        </div>
+        <input type="range" id="input-z1" min="0.5" max="6.0" step="0.1" value="3.0">
+      </div>
+
+      <div class="control-card">
+        <div class="control-label-row">
+          <span>바늘 X 좌표 x₁</span>
+          <span id="val-x1" class="control-val">0.0</span>
+        </div>
+        <input type="range" id="input-x1" min="-4.0" max="4.0" step="0.1" value="0.0">
+      </div>
+
+      <div class="control-card">
+        <div class="control-label-row">
+          <span>바늘 Y 좌표 y₁</span>
+          <span id="val-y1" class="control-val">-4.0</span>
+        </div>
+        <input type="range" id="input-y1" min="-6.0" max="-1.0" step="0.1" value="-4.0">
+      </div>
+
+      <div class="control-card">
+        <div class="control-label-row">
+          <span>혈관 방향 X 성분 v_x</span>
+          <span id="val-vx" class="control-val">0.0</span>
+        </div>
+        <input type="range" id="input-vx" min="-3.0" max="3.0" step="0.1" value="0.0">
+      </div>
+
+      <div class="control-card">
+        <div class="control-label-row">
+          <span>혈관 방향 Y 성분 v_y</span>
+          <span id="val-vy" class="control-val">4.0</span>
+        </div>
+        <input type="range" id="input-vy" min="1.0" max="6.0" step="0.1" value="4.0">
+      </div>
+    </div>
+
+    <div class="section-subtitle">수학 계산 대시보드 (Output)</div>
+    <div class="dashboard-grid">
+      <div class="stat-box">
+        <span class="stat-label">바늘 벡터 u</span>
+        <span id="disp-u" class="stat-val highlight-cyan">(0.0, -4.0, 3.0)</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">혈관 벡터 v</span>
+        <span id="disp-v" class="stat-val highlight-green">(0.0, 4.0, 0.0)</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">벡터 크기 |u|</span>
+        <span id="disp-mag-u" class="stat-val">5.00</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">벡터 크기 |v|</span>
+        <span id="disp-mag-v" class="stat-val">4.00</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">벡터 내적 u·v</span>
+        <span id="disp-dot" class="stat-val highlight-amber">-16.00</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">코사인 cos θ</span>
+        <span id="disp-cos" class="stat-val">-0.800</span>
+      </div>
+      <div class="stat-box full-width">
+        <span class="stat-label">진입 사잇각 θ</span>
+        <span id="disp-angle" class="stat-val highlight-cyan" style="font-size: 1.3rem;">36.9°</span>
+      </div>
+    </div>
+
+    <div id="status-badge" class="status-badge status-warning">
+      ⚠ 각도 초과 (혈관 관통 위험)
+    </div>
+  </aside>
+</main>
+
+<footer class="glass-panel math-footer">
+  <div class="section-subtitle">고교 기하 교과서 수식 원리 (MathJax 수식 적용)</div>
+  <div class="math-cards-container">
+    <div class="math-card">
+      <div class="math-card-title">1. 3차원 공간 위치벡터 정의</div>
+      <p>주사 바늘 진입점 $A(x_1, y_1, z_1)$과 혈관 진입 목표 원점 $O(0, 0, 0)$을 연결하는 주사 바늘 위치벡터 $\vec{u} = (x_1, y_1, z_1)$ 및 혈관 주행 벡터 $\vec{v} = (v_x, v_y, z_2)$를 설정합니다.</p>
+    </div>
+    <div class="math-card">
+      <div class="math-card-title">2. 공간벡터의 내적 공식</div>
+      <p>두 위치벡터의 내적 성분 공식: $$\vec{u} \cdot \vec{v} = x_1 v_x + y_1 v_y + z_1 z_2 = |\vec{u}||\vec{v}|\cos\theta$$</p>
+    </div>
+    <div class="math-card">
+      <div class="math-card-title">3. 진입 사잇각 $\theta$ 도출</div>
+      <p>두 공간벡터가 이루는 사잇각 코사인 값: $$\cos\theta = \frac{x_1 v_x + y_1 v_y + z_1 z_2}{\sqrt{x_1^2 + y_1^2 + z_1^2}\sqrt{v_x^2 + v_y^2 + z_2^2}}$$ 임상 간호 실무상 최적의 정맥 진입 사잇각은 $15^\circ \sim 30^\circ$입니다.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function() {
+  const inputZ1 = document.getElementById('input-z1');
+  const inputX1 = document.getElementById('input-x1');
+  const inputY1 = document.getElementById('input-y1');
+  const inputVx = document.getElementById('input-vx');
+  const inputVy = document.getElementById('input-vy');
+
+  const valZ1 = document.getElementById('val-z1');
+  const valX1 = document.getElementById('val-x1');
+  const valY1 = document.getElementById('val-y1');
+  const valVx = document.getElementById('val-vx');
+  const valVy = document.getElementById('val-vy');
+
+  const dispU = document.getElementById('disp-u');
+  const dispV = document.getElementById('disp-v');
+  const dispMagU = document.getElementById('disp-mag-u');
+  const dispMagV = document.getElementById('disp-mag-v');
+  const dispDot = document.getElementById('disp-dot');
+  const dispCos = document.getElementById('disp-cos');
+  const dispAngle = document.getElementById('disp-angle');
+  const statusBadge = document.getElementById('status-badge');
+
+  const container = document.getElementById('canvas-container');
+
+  let scene, camera, renderer;
+  let needleArrow, veinArrow;
+  let needleSphere, veinSphere, originSphere;
+  let needleCylinder, veinCylinder;
+  let arcLine;
+  let isInitialized = false;
+
+  /**
+   * Three.js 씬, 카메라, 렌더러 및 기본 평면 초기화
+   */
+  function initThree() {
+    if (isInitialized || !container) return;
+    isInitialized = true;
+
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0a0f1d);
+
+    const width = container.clientWidth || 600;
+    const height = container.clientHeight || 500;
+
+    camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+    camera.position.set(10, 9, 13);
+    camera.lookAt(0, 0, 0);
+
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+    scene.add(ambientLight);
+
+    const dirLight1 = new THREE.DirectionalLight(0x00f2fe, 0.8);
+    dirLight1.position.set(10, 20, 10);
+    scene.add(dirLight1);
+
+    const dirLight2 = new THREE.DirectionalLight(0x10b981, 0.5);
+    dirLight2.position.set(-10, -10, -10);
+    scene.add(dirLight2);
+
+    const gridHelper = new THREE.GridHelper(16, 16, 0x38bdf8, 0x1e293b);
+    gridHelper.position.y = 0;
+    scene.add(gridHelper);
+
+    const skinGeo = new THREE.PlaneGeometry(16, 16);
+    const skinMat = new THREE.MeshStandardMaterial({
+      color: 0x1e293b,
+      transparent: true,
+      opacity: 0.35,
+      side: THREE.DoubleSide
+    });
+    const skinMesh = new THREE.Mesh(skinGeo, skinMat);
+    skinMesh.rotation.x = -Math.PI / 2;
+    scene.add(skinMesh);
+
+    initObjects();
+    setupControls();
+    updateSimulation();
+
+    window.addEventListener('resize', onWindowResize);
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(onWindowResize);
+      ro.observe(container);
+    }
+    animate();
+  }
+
+  /**
+   * 바늘·혈관 벡터 화살표, 원기둥 모델 및 진입각 원호 생성
+   */
+  function initObjects() {
+    const sphereGeo = new THREE.SphereGeometry(0.2, 16, 16);
+    const originMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const needleMat = new THREE.MeshBasicMaterial({ color: 0x00f2fe });
+    const veinMat = new THREE.MeshBasicMaterial({ color: 0x10b981 });
+
+    originSphere = new THREE.Mesh(sphereGeo, originMat);
+    needleSphere = new THREE.Mesh(sphereGeo, needleMat);
+    veinSphere = new THREE.Mesh(sphereGeo, veinMat);
+
+    scene.add(originSphere);
+    scene.add(needleSphere);
+    scene.add(veinSphere);
+
+    needleArrow = new THREE.ArrowHelper(new THREE.Vector3(0,0,1), new THREE.Vector3(0,0,0), 1, 0x00f2fe, 0.5, 0.25);
+    veinArrow = new THREE.ArrowHelper(new THREE.Vector3(0,1,0), new THREE.Vector3(0,0,0), 1, 0x10b981, 0.5, 0.25);
+    scene.add(needleArrow);
+    scene.add(veinArrow);
+
+    const needleCylGeo = new THREE.CylinderGeometry(0.06, 0.06, 1, 16);
+    const needleCylMat = new THREE.MeshStandardMaterial({ color: 0x00f2fe, metalness: 0.8, roughness: 0.2 });
+    needleCylinder = new THREE.Mesh(needleCylGeo, needleCylMat);
+    scene.add(needleCylinder);
+
+    const veinCylGeo = new THREE.CylinderGeometry(0.25, 0.25, 1, 16);
+    const veinCylMat = new THREE.MeshStandardMaterial({ color: 0x10b981, transparent: true, opacity: 0.5 });
+    veinCylinder = new THREE.Mesh(veinCylGeo, veinCylMat);
+    scene.add(veinCylinder);
+
+    // [수정] 동적 각도 호 절두체 컬링 방지
+    const arcGeo = new THREE.BufferGeometry();
+    const arcPoints = [];
+    for(let i=0; i<=20; i++) arcPoints.push(new THREE.Vector3(0,0,0));
+    arcGeo.setFromPoints(arcPoints);
+
+    const arcMat = new THREE.LineBasicMaterial({ color: 0xfbbf24, linewidth: 3 });
+    arcLine = new THREE.Line(arcGeo, arcMat);
+    arcLine.frustumCulled = false;
+    scene.add(arcLine);
+  }
+
+  function setupControls() {
+    let isDragging = false;
+    let prevMouse = { x: 0, y: 0 };
+    let spherical = { radius: 20, theta: Math.PI / 4, phi: Math.PI / 3 };
+
+    function updateCam() {
+      camera.position.x = spherical.radius * Math.sin(spherical.phi) * Math.sin(spherical.theta);
+      camera.position.y = spherical.radius * Math.cos(spherical.phi);
+      camera.position.z = spherical.radius * Math.sin(spherical.phi) * Math.cos(spherical.theta);
+      camera.lookAt(0, 0, 0);
+    }
+
+    container.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      prevMouse = { x: e.clientX, y: e.clientY };
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - prevMouse.x;
+      const dy = e.clientY - prevMouse.y;
+
+      spherical.theta -= dx * 0.008;
+      spherical.phi = Math.max(0.1, Math.min(Math.PI - 0.1, spherical.phi - dy * 0.008));
+
+      updateCam();
+      prevMouse = { x: e.clientX, y: e.clientY };
+    });
+
+    window.addEventListener('mouseup', () => { isDragging = false; });
+
+    // [수정] 휠 확대/축소 시 페이지 동시 스크롤 방지
+    container.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      spherical.radius = Math.max(8, Math.min(40, spherical.radius + e.deltaY * 0.02));
+      updateCam();
+    }, { passive: false });
+
+    updateCam();
+  }
+
+  /**
+   * 슬라이더 입력값에 따른 바늘·혈관 벡터, 실제 진입각 및 3D 호 갱신
+   */
+  function updateSimulation() {
+    const z1 = parseFloat(inputZ1.value);
+    const x1 = parseFloat(inputX1.value);
+    const y1 = parseFloat(inputY1.value);
+    const vx = parseFloat(inputVx.value);
+    const vy = parseFloat(inputVy.value);
+    const vz = 0.0;
+
+    valZ1.textContent = z1.toFixed(1);
+    valX1.textContent = x1.toFixed(1);
+    valY1.textContent = y1.toFixed(1);
+    valVx.textContent = vx.toFixed(1);
+    valVy.textContent = vy.toFixed(1);
+
+    const u = new THREE.Vector3(x1, z1, y1);
+    const v = new THREE.Vector3(vx, vz, vy);
+
+    const magU = Math.max(0.001, u.length());
+    const magV = Math.max(0.001, v.length());
+
+    const dirU = u.clone().normalize();
+    const dirV = v.clone().normalize();
+
+    const dot = u.dot(v);
+    let cosTheta = dot / (magU * magV);
+    cosTheta = Math.max(-1.0, Math.min(1.0, cosTheta));
+
+    // [수정] 바늘 진입 방향벡터(-u)와 혈관 주행 벡터(v) 사이의 실제 진입각(예: 초기값 36.9°)이 계산되도록 보각 오류 교정
+    const entryCos = Math.max(-1.0, Math.min(1.0, -cosTheta));
+    const angleRad = Math.acos(entryCos);
+    const angleDeg = angleRad * (180 / Math.PI);
+
+    needleSphere.position.copy(u);
+    veinSphere.position.copy(v);
+
+    needleArrow.setDirection(dirU);
+    needleArrow.setLength(magU, 0.4, 0.2);
+    veinArrow.setDirection(dirV);
+    veinArrow.setLength(magV, 0.4, 0.2);
+
+    needleCylinder.position.copy(u).multiplyScalar(0.5);
+    needleCylinder.scale.set(1, magU, 1);
+    needleCylinder.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dirU);
+
+    veinCylinder.position.copy(v).multiplyScalar(0.5);
+    veinCylinder.scale.set(1, magV, 1);
+    veinCylinder.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dirV);
+
+    // [수정] 3D 각도 호도 실제 진입각(바늘 벡터 dirU와 피부면 혈관 연장선 -dirV 사이)을 정확히 표시하도록 교정
+    const arcRadius = Math.min(magU, magV) * 0.45;
+    const negDirV = dirV.clone().negate();
+    if (angleRad < 0.005) {
+      arcLine.visible = false;
+    } else {
+      arcLine.visible = true;
+      const rotAxis = new THREE.Vector3().crossVectors(negDirV, dirU);
+      if (rotAxis.lengthSq() < 1e-6) {
+        const refAxis = Math.abs(negDirV.x) < 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+        rotAxis.crossVectors(negDirV, refAxis);
+      }
+      rotAxis.normalize();
+
+      const arcPoints = [];
+      for (let i = 0; i <= 24; i++) {
+        const t = i / 24;
+        const pt = negDirV.clone().applyAxisAngle(rotAxis, angleRad * t).multiplyScalar(arcRadius);
+        arcPoints.push(pt);
+      }
+      arcLine.geometry.setFromPoints(arcPoints);
+      arcLine.geometry.computeBoundingSphere();
+    }
+
+    dispU.textContent = `(${x1.toFixed(1)}, ${y1.toFixed(1)}, ${z1.toFixed(1)})`;
+    dispV.textContent = `(${vx.toFixed(1)}, ${vy.toFixed(1)}, ${vz.toFixed(1)})`;
+    dispMagU.textContent = magU.toFixed(2);
+    dispMagV.textContent = magV.toFixed(2);
+    dispDot.textContent = dot.toFixed(2);
+    dispCos.textContent = cosTheta.toFixed(3);
+    dispAngle.textContent = `${angleDeg.toFixed(1)}°`;
+
+    if (angleDeg >= 15.0 && angleDeg <= 30.0) {
+      statusBadge.className = 'status-badge status-safe';
+      statusBadge.textContent = '✓ 권장 안전 진입 각도 (15° ~ 30°)';
+    } else if (angleDeg < 15.0) {
+      statusBadge.className = 'status-badge status-warning';
+      statusBadge.textContent = '⚠ 각도 미달 (깊이 부족 / 표피 이탈 위험)';
+    } else {
+      statusBadge.className = 'status-badge status-danger';
+      statusBadge.textContent = '🚨 각도 초과 (혈관 관통 / 조직 손상 위험)';
+    }
+  }
+
+  function onWindowResize() {
+    if (!container || !renderer || !camera) return;
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    // [수정] 0px 리사이즈 방어 조건 추가
+    if (width <= 0 || height <= 0) return;
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height);
+  }
+
+  function animate() {
+    requestAnimationFrame(animate);
+    renderer.render(scene, camera);
+  }
+
+  [inputZ1, inputX1, inputY1, inputVx, inputVy].forEach(input => {
+    input.addEventListener('input', updateSimulation);
+  });
+
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', initThree);
+  } else {
+    initThree();
+  }
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>기하 융합 주제 탐구 시뮬레이터</title>
+    
+    <!-- 필수 라이브러리 및 환경 세팅 (CDN, 폰트, MathJax) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<!-- ====================================================================== -->
+<!-- 🚨 [학생 코딩 영역] 기존 코드를 지우지 말고, 아래 빈칸에 AI 코드를 그대로 붙여넣으세요! 🚨 -->
+<!-- ====================================================================== -->
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+body {
+  background: linear-gradient(135deg, #070a14 0%, #0d1326 50%, #151d36 100%);
+  color: #e2e8f0;
+  min-height: 100vh;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.header {
+  background: rgba(18, 26, 47, 0.65);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(0, 243, 255, 0.2);
+  border-radius: 16px;
+  padding: 18px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+.header-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  background: linear-gradient(90deg, #00f3ff, #00ffe1);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.badge {
+  background: rgba(0, 243, 255, 0.1);
+  border: 1px solid rgba(0, 243, 255, 0.4);
+  color: #00f3ff;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 20px;
+  flex: 1;
+}
+@media (max-width: 1024px) {
+  .main-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.canvas-container {
+  background: rgba(18, 26, 47, 0.65);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(0, 243, 255, 0.15);
+  border-radius: 16px;
+  position: relative;
+  min-height: 540px;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+/* [수정] 리사이즈 시 캔버스가 컨테이너 크기를 고정·팽창시키지 않도록 절대 배치 */
+#three-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#three-canvas canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+.canvas-legend {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 2;
+  background: rgba(10, 14, 26, 0.8);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.legend-color {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.card {
+  background: rgba(18, 26, 47, 0.65);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(0, 243, 255, 0.18);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+.card-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #00f3ff;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid rgba(0, 243, 255, 0.15);
+  padding-bottom: 8px;
+}
+.control-group {
+  margin-bottom: 16px;
+}
+.control-group:last-child {
+  margin-bottom: 0;
+}
+.control-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: #94a3b8;
+  margin-bottom: 6px;
+}
+.control-label span.val {
+  color: #00ffe1;
+  font-weight: 600;
+  font-family: monospace;
+}
+input[type=range] {
+  width: 100%;
+  accent-color: #00f3ff;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  height: 6px;
+  outline: none;
+  cursor: pointer;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.metric-box {
+  background: rgba(10, 14, 26, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.metric-box.full {
+  grid-column: span 2;
+}
+.metric-box.highlight {
+  border-color: rgba(255, 183, 0, 0.4);
+  background: rgba(255, 183, 0, 0.06);
+}
+.metric-label {
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+.metric-value {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #00f3ff;
+  font-family: 'Courier New', Courier, monospace;
+}
+.metric-value.amber {
+  color: #ffb700;
+}
+.metric-value.teal {
+  color: #00ffe1;
+}
+
+.footer {
+  background: rgba(18, 26, 47, 0.65);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(0, 243, 255, 0.18);
+  border-radius: 16px;
+  padding: 20px 24px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+.footer-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #00ffe1;
+  margin-bottom: 14px;
+}
+.math-content {
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: #cbd5e1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+.math-card {
+  background: rgba(10, 14, 26, 0.5);
+  border-left: 3px solid #00f3ff;
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+}
+</style>
+
+<div class="header">
+  <div class="header-title">
+    <span>📡 자율주행 라이다(LiDAR) 도로 경사면 감지 및 이면각/법선벡터 시뮬레이터</span>
+  </div>
+  <div class="badge">고교 기하: 공간벡터 · 평면의 방정식 · 이면각 · 내적</div>
+</div>
+
+<div class="main-grid">
+  <div class="canvas-container" id="canvas-container">
+    <div id="three-canvas"></div>
+    <div class="canvas-legend">
+      <div class="legend-item">
+        <div class="legend-color" style="background: #00f3ff;"></div>
+        <span>기준 지면 법선벡터 $\vec{n}_1 = (0, 0, 1)$</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color" style="background: #ffb700;"></div>
+        <span>감지 도로 평면 법선벡터 $\vec{n}_2 = (a, b, c)$</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color" style="background: rgba(0, 255, 225, 0.4);"></div>
+        <span>라이다 스캔 경사 평면 $\pi_2$</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color" style="background: #ff4757;"></div>
+        <span>라이다 레이저 탐지 점군 (Point Cloud $A, B, C$)</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <div class="card">
+      <div class="card-title">🎛️ 기하학적 파라미터 조작</div>
+      <div class="control-group">
+        <div class="control-label">
+          <span>도로 피치 각도 (Pitch $\alpha$)</span>
+          <span class="val" id="pitch-val">15.0°</span>
+        </div>
+        <input type="range" id="pitch-slider" min="-30" max="45" step="0.5" value="15">
+      </div>
+      <div class="control-group">
+        <div class="control-label">
+          <span>도로 롤 각도 (Roll $\beta$)</span>
+          <span class="val" id="roll-val">0.0°</span>
+        </div>
+        <input type="range" id="roll-slider" min="-30" max="30" step="0.5" value="0">
+      </div>
+      <div class="control-group">
+        <div class="control-label">
+          <span>경사 시작 높이 Offset ($z_0$)</span>
+          <span class="val" id="z0-val">1.0 m</span>
+        </div>
+        <input type="range" id="z0-slider" min="-1" max="4" step="0.1" value="1.0">
+      </div>
+      <div class="control-group">
+        <div class="control-label">
+          <span>라이다 감지 거리 ($R$)</span>
+          <span class="val" id="radius-val">6.0 m</span>
+        </div>
+        <input type="range" id="radius-slider" min="3" max="10" step="0.5" value="6.0">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 기하 수치 대시보드</div>
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="metric-label">기준 법선 $\vec{n}_1$</div>
+          <div class="metric-value teal" id="n1-disp">(0.00, 0.00, 1.00)</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">감지 법선 $\vec{n}_2$</div>
+          <div class="metric-value amber" id="n2-disp">(0.00, -0.26, 0.97)</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">벡터 내적 $\vec{n}_1 \cdot \vec{n}_2$</div>
+          <div class="metric-value" id="dot-disp">0.9659</div>
+        </div>
+        <div class="metric-box highlight">
+          <div class="metric-label">이면각 $\theta$ (경사각)</div>
+          <div class="metric-value amber" id="theta-disp">15.00°</div>
+        </div>
+        <div class="metric-box full">
+          <div class="metric-label">감지된 평면의 방정식</div>
+          <div class="metric-value teal" id="plane-eq-disp">0.00x - 0.26y + 0.97z - 2.55 = 0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <div class="footer-title">📐 고등학교 기하 교과서 원리 해석 [공간벡터 &amp; 이면각 &amp; 평면의 방정식]</div>
+  <div class="math-content">
+    <div class="math-card">
+      <strong>1. 세 점으로 정의되는 평면의 법선벡터 ($\vec{n}$)</strong><br>
+      라이다 레이저가 탐지한 공간상의 세 점 $A, B, C$의 위치벡터를 이용해 평면 위의 두 방향벡터 $\vec{AB}, \vec{AC}$를 구합니다. 두 벡터에 모두 수직인 법선벡터 $\vec{n} = (a, b, c)$를 산출하여 평면의 방정식 $a(x-x_0) + b(y-y_0) + c(z-z_0) = 0$을 정의합니다.
+    </div>
+    <div class="math-card">
+      <strong>2. 벡터의 내적과 두 평면의 이면각 ($\theta$)</strong><br>
+      기준 지면 평면 $\pi_1$의 법선벡터 $\vec{n}_1 = (0,0,1)$과 경사 도로 평면 $\pi_2$의 법선벡터 $\vec{n}_2 = (a,b,c)$ 사이의 내적 공식 $\vec{n}_1 \cdot \vec{n}_2 = |\vec{n}_1||\vec{n}_2|\cos\theta$로부터 두 평면이 이루는 이면각 $\cos\theta = \frac{|\vec{n}_1 \cdot \vec{n}_2|}{|\vec{n}_1||\vec{n}_2|}$를 계산하여 도로의 경사도를 인지합니다.
+    </div>
+  </div>
+</div>
+
+<script>
+// UI Elements
+const pitchSlider = document.getElementById('pitch-slider');
+const rollSlider = document.getElementById('roll-slider');
+const z0Slider = document.getElementById('z0-slider');
+const radiusSlider = document.getElementById('radius-slider');
+
+const pitchVal = document.getElementById('pitch-val');
+const rollVal = document.getElementById('roll-val');
+const z0Val = document.getElementById('z0-val');
+const radiusVal = document.getElementById('radius-val');
+
+const n1Disp = document.getElementById('n1-disp');
+const n2Disp = document.getElementById('n2-disp');
+const dotDisp = document.getElementById('dot-disp');
+const thetaDisp = document.getElementById('theta-disp');
+const planeEqDisp = document.getElementById('plane-eq-disp');
+
+const canvasContainer = document.getElementById('canvas-container');
+const threeCanvas = document.getElementById('three-canvas');
+
+// Three.js Scene setup
+let scene, camera, renderer, controls;
+let groundGrid, arrowGroundNormal, arrowSlopeNormal;
+let slopeMesh, slopeWireframe;
+let meshPointA, meshPointB, meshPointC;
+let rayALine, rayBLine, rayCLine, triangleLine, projLine;
+let vehicleGroup, sensorHub;
+let isInitialized = false;
+
+// Persistent Math Vectors for reuse (Memory optimization)
+const sensorOrigin = new THREE.Vector3(0, 0, 1.2);
+const n1Vector = new THREE.Vector3(0, 0, 1);
+const n2Vector = new THREE.Vector3(0, 0, 1);
+const slopeCenter = new THREE.Vector3();
+
+const localA = new THREE.Vector3(-2.5, -2.5, 0);
+const localB = new THREE.Vector3(2.5, -2.5, 0);
+const localC = new THREE.Vector3(0, 2.5, 0);
+
+const worldA = new THREE.Vector3();
+const worldB = new THREE.Vector3();
+const worldC = new THREE.Vector3();
+
+/**
+ * Three.js 씬, Z-up 카메라, 렌더러 및 OrbitControls 초기화
+ */
+function initThree() {
+  if (isInitialized || !canvasContainer || !threeCanvas) return;
+  isInitialized = true;
+
+  THREE.Object3D.DefaultUp.set(0, 0, 1);
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x070a14);
+
+  const width = canvasContainer.clientWidth || 600;
+  const height = canvasContainer.clientHeight || 540;
+  camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+  camera.up.set(0, 0, 1);
+  camera.position.set(12, -16, 10);
+  camera.lookAt(0, 3, 2);
+
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(width, height);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  threeCanvas.appendChild(renderer.domElement);
+
+  const OrbitControlsClass = THREE.OrbitControls || window.OrbitControls;
+  if (OrbitControlsClass) {
+    controls = new OrbitControlsClass(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.target.set(0, 3, 1.5);
+    controls.update();
+  }
+
+  // Lighting
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+  scene.add(ambientLight);
+
+  const dirLight1 = new THREE.DirectionalLight(0x00f3ff, 0.8);
+  dirLight1.position.set(10, -10, 15);
+  scene.add(dirLight1);
+
+  const dirLight2 = new THREE.DirectionalLight(0xffb700, 0.4);
+  dirLight2.position.set(-10, 10, 10);
+  scene.add(dirLight2);
+
+  initObjects();
+  updateGeometry();
+
+  window.addEventListener('resize', handleResize);
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(handleResize);
+    ro.observe(canvasContainer);
+  }
+
+  animate();
+}
+
+/**
+ * 지면 격자, 차량·라이다 센서, 경사 평면, 점군, 레이저 광선 및 법선 화살표 생성
+ */
+function initObjects() {
+  // Ground Grid (xy plane)
+  groundGrid = new THREE.GridHelper(24, 24, 0x00f3ff, 0x1e293b);
+  groundGrid.rotation.x = Math.PI / 2;
+  scene.add(groundGrid);
+
+  // Ground Normal Arrow (n1)
+  arrowGroundNormal = new THREE.ArrowHelper(n1Vector, new THREE.Vector3(0, 0, 0), 3.5, 0x00f3ff, 0.4, 0.2);
+  scene.add(arrowGroundNormal);
+
+  // Vehicle Body & LiDAR Sensor Hub
+  vehicleGroup = new THREE.Group();
+  const carGeo = new THREE.BoxGeometry(1.8, 3.2, 0.8);
+  const carMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3, metalness: 0.8 });
+  const carMesh = new THREE.Mesh(carGeo, carMat);
+  carMesh.position.set(0, 0, 0.4);
+  vehicleGroup.add(carMesh);
+
+  const carWireGeo = new THREE.WireframeGeometry(carGeo);
+  const carWireMat = new THREE.LineBasicMaterial({ color: 0x00f3ff, transparent: true, opacity: 0.4 });
+  const carWire = new THREE.LineSegments(carWireGeo, carWireMat);
+  carWire.position.set(0, 0, 0.4);
+  vehicleGroup.add(carWire);
+
+  const sensorGeo = new THREE.CylinderGeometry(0.25, 0.25, 0.4, 16);
+  const sensorMat = new THREE.MeshStandardMaterial({ color: 0x00f3ff, metalness: 0.9, roughness: 0.1 });
+  sensorHub = new THREE.Mesh(sensorGeo, sensorMat);
+  sensorHub.rotation.x = Math.PI / 2;
+  sensorHub.position.copy(sensorOrigin);
+  vehicleGroup.add(sensorHub);
+
+  scene.add(vehicleGroup);
+
+  // Slope Plane Mesh (pi_2)
+  const planeGeo = new THREE.PlaneGeometry(10, 10);
+  const planeMat = new THREE.MeshStandardMaterial({
+    color: 0x00ffe1,
+    transparent: true,
+    opacity: 0.35,
+    side: THREE.DoubleSide,
+    roughness: 0.2,
+    depthWrite: false
+  });
+  slopeMesh = new THREE.Mesh(planeGeo, planeMat);
+  scene.add(slopeMesh);
+
+  const planeWireGeo = new THREE.WireframeGeometry(planeGeo);
+  const planeWireMat = new THREE.LineBasicMaterial({ color: 0x00f3ff, transparent: true, opacity: 0.6 });
+  slopeWireframe = new THREE.LineSegments(planeWireGeo, planeWireMat);
+  slopeMesh.add(slopeWireframe);
+
+  // Slope Normal Arrow (n2)
+  arrowSlopeNormal = new THREE.ArrowHelper(n2Vector, new THREE.Vector3(), 3.5, 0xffb700, 0.4, 0.2);
+  scene.add(arrowSlopeNormal);
+
+  // Point Cloud Markers A, B, C
+  const sphereGeo = new THREE.SphereGeometry(0.2, 16, 16);
+  const sphereMat = new THREE.MeshBasicMaterial({ color: 0xff4757 });
+  meshPointA = new THREE.Mesh(sphereGeo, sphereMat);
+  meshPointB = new THREE.Mesh(sphereGeo, sphereMat);
+  meshPointC = new THREE.Mesh(sphereGeo, sphereMat);
+  scene.add(meshPointA);
+  scene.add(meshPointB);
+  scene.add(meshPointC);
+
+  // [수정] 동적 선분 5개(레이저 3개, 탐지 삼각형, 수선) 절두체 컬링 방지
+  const rayMat = new THREE.LineBasicMaterial({ color: 0x00f3ff, transparent: true, opacity: 0.75, linewidth: 2 });
+  rayALine = new THREE.Line(new THREE.BufferGeometry(), rayMat);
+  rayBLine = new THREE.Line(new THREE.BufferGeometry(), rayMat);
+  rayCLine = new THREE.Line(new THREE.BufferGeometry(), rayMat);
+
+  const triMat = new THREE.LineBasicMaterial({ color: 0xffb700, linewidth: 2 });
+  triangleLine = new THREE.Line(new THREE.BufferGeometry(), triMat);
+
+  const projMat = new THREE.LineDashedMaterial({ color: 0x94a3b8, dashSize: 0.3, gapSize: 0.2 });
+  projLine = new THREE.Line(new THREE.BufferGeometry(), projMat);
+
+  [rayALine, rayBLine, rayCLine, triangleLine, projLine].forEach(l => {
+    l.frustumCulled = false;
+    scene.add(l);
+  });
+}
+
+/**
+ * 슬라이더 입력값에 따른 경사 도로 평면, 법선벡터, 탐지 삼각형 및 대시보드 갱신
+ */
+function updateGeometry() {
+  const pitchDeg = parseFloat(pitchSlider.value);
+  const rollDeg = parseFloat(rollSlider.value);
+  const z0 = parseFloat(z0Slider.value);
+  const R = parseFloat(radiusSlider.value);
+
+  // UI Text updates
+  pitchVal.textContent = pitchDeg.toFixed(1) + "°";
+  rollVal.textContent = rollDeg.toFixed(1) + "°";
+  z0Val.textContent = z0.toFixed(1) + " m";
+  radiusVal.textContent = R.toFixed(1) + " m";
+
+  const pitch = pitchDeg * Math.PI / 180;
+  const roll = rollDeg * Math.PI / 180;
+
+  // Slope center position
+  const z_c = z0 + R * Math.tan(pitch);
+  slopeCenter.set(0, R, z_c);
+
+  // Normal vector n2: R_x(pitch) * R_y(roll) * (0,0,1)^T
+  let nx = Math.sin(roll);
+  let ny = -Math.sin(pitch) * Math.cos(roll);
+  let nz = Math.cos(pitch) * Math.cos(roll);
+
+  const len = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+  nx /= len; ny /= len; nz /= len;
+  n2Vector.set(nx, ny, nz);
+
+  // Vector dot product & dihedral angle
+  const dot = n1Vector.dot(n2Vector);
+  const cosTheta = Math.abs(dot);
+  const thetaRad = Math.acos(Math.min(1.0, Math.max(-1.0, cosTheta)));
+  const thetaDeg = thetaRad * 180 / Math.PI;
+
+  // Plane equation d parameter: ax + by + cz + d = 0
+  const d = -(nx * slopeCenter.x + ny * slopeCenter.y + nz * slopeCenter.z);
+
+  // Update Dashboard Displays
+  n1Disp.textContent = "(0.00, 0.00, 1.00)";
+  n2Disp.textContent = `(${nx >= 0 ? ' ' : ''}${nx.toFixed(2)}, ${ny >= 0 ? ' ' : ''}${ny.toFixed(2)}, ${nz.toFixed(2)})`;
+  dotDisp.textContent = dot.toFixed(4);
+  thetaDisp.textContent = thetaDeg.toFixed(2) + "°";
+
+  const nyStr = ny >= 0 ? `+ ${ny.toFixed(2)}y` : `- ${Math.abs(ny).toFixed(2)}y`;
+  const nzStr = nz >= 0 ? `+ ${nz.toFixed(2)}z` : `- ${Math.abs(nz).toFixed(2)}z`;
+  const dStr = d >= 0 ? `+ ${d.toFixed(2)}` : `- ${Math.abs(d).toFixed(2)}`;
+  planeEqDisp.textContent = `${nx.toFixed(2)}x ${nyStr} ${nzStr} ${dStr} = 0`;
+
+  // Update Three.js Objects
+  // [수정] 법선벡터 n2 = R_x(pitch) * R_y(roll) * (0,0,1)^T 와 정확히 일치하도록 회전 축·부호 교정
+  slopeMesh.position.copy(slopeCenter);
+  slopeMesh.rotation.set(pitch, roll, 0, 'XYZ');
+  slopeMesh.updateMatrixWorld(true);
+
+  arrowSlopeNormal.position.copy(slopeCenter);
+  arrowSlopeNormal.setDirection(n2Vector);
+
+  // Transform sampled points A, B, C to world coordinates
+  worldA.copy(localA).applyMatrix4(slopeMesh.matrixWorld);
+  worldB.copy(localB).applyMatrix4(slopeMesh.matrixWorld);
+  worldC.copy(localC).applyMatrix4(slopeMesh.matrixWorld);
+
+  meshPointA.position.copy(worldA);
+  meshPointB.position.copy(worldB);
+  meshPointC.position.copy(worldC);
+
+  // Update Line geometries safely with setFromPoints + computeBoundingSphere()
+  rayALine.geometry.setFromPoints([sensorOrigin, worldA]);
+  rayALine.geometry.computeBoundingSphere();
+
+  rayBLine.geometry.setFromPoints([sensorOrigin, worldB]);
+  rayBLine.geometry.computeBoundingSphere();
+
+  rayCLine.geometry.setFromPoints([sensorOrigin, worldC]);
+  rayCLine.geometry.computeBoundingSphere();
+
+  triangleLine.geometry.setFromPoints([worldA, worldB, worldC, worldA]);
+  triangleLine.geometry.computeBoundingSphere();
+
+  const projGround = new THREE.Vector3(slopeCenter.x, slopeCenter.y, 0);
+  projLine.geometry.setFromPoints([slopeCenter, projGround]);
+  projLine.computeLineDistances();
+  projLine.geometry.computeBoundingSphere();
+}
+
+/**
+ * 캔버스 리사이즈 핸들러 (0px 방어 포함)
+ */
+function handleResize() {
+  if (!canvasContainer || !renderer || !camera) return;
+  const width = canvasContainer.clientWidth;
+  const height = canvasContainer.clientHeight;
+  if (width <= 0 || height <= 0) return;
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+  renderer.setSize(width, height);
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  if (controls) controls.update();
+  renderer.render(scene, camera);
+}
+
+// Event Listeners
+pitchSlider.addEventListener('input', updateGeometry);
+rollSlider.addEventListener('input', updateGeometry);
+z0Slider.addEventListener('input', updateGeometry);
+radiusSlider.addEventListener('input', updateGeometry);
+
+// [수정] 문서 로드 상태에 따른 안전한 단일 초기화
+if (document.readyState === 'loading') {
+  window.addEventListener('DOMContentLoaded', initThree);
+} else {
+  initThree();
+}
+</script>
+
+</body>
+</html>

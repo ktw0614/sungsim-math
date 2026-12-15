@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>기하 융합 주제 탐구 시뮬레이터</title>
+    
+    <!-- 필수 라이브러리 및 환경 세팅 (CDN, 폰트, MathJax) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<!-- ====================================================================== -->
+<!-- 🚨 [학생 코딩 영역] 기존 코드를 지우지 말고, 아래 빈칸에 AI 코드를 그대로 붙여넣으세요! 🚨 -->
+<!-- ====================================================================== -->
+
+<style>
+  @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+  }
+
+  body {
+    background: radial-gradient(circle at 50% 10%, #111827 0%, #0a0f1d 60%, #030712 100%);
+    color: #e2e8f0;
+    min-height: 100vh;
+    padding: 24px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .app-container {
+    width: 100%;
+    max-width: 1400px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Glassmorphism Card Style */
+  .glass-card {
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    box-shadow: 0 12px 32px 0 rgba(0, 0, 0, 0.45);
+    padding: 24px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 20px;
+  }
+
+  .header-title-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .header-title {
+    font-size: 1.6rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+  }
+
+  .header-subtitle {
+    font-size: 0.95rem;
+    color: #94a3b8;
+    font-weight: 400;
+  }
+
+  .badge-container {
+    display: flex;
+    gap: 10px;
+  }
+
+  .badge {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .badge-cyan {
+    background: rgba(0, 242, 254, 0.12);
+    color: #00f2fe;
+    border: 1px solid rgba(0, 242, 254, 0.3);
+  }
+
+  .badge-teal {
+    background: rgba(20, 184, 166, 0.12);
+    color: #14b8a6;
+    border: 1px solid rgba(20, 184, 166, 0.3);
+  }
+
+  /* Main Grid Layout */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 1024px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* 3D Canvas Box */
+  .canvas-card {
+    position: relative;
+    height: 600px;
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* [수정] 리사이즈 시 캔버스가 컨테이너 크기를 고정·팽창시키지 않도록 절대 배치 */
+  #canvas-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  #canvas-container canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+  }
+
+  .canvas-legend {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    z-index: 2;
+    background: rgba(10, 15, 29, 0.75);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.82rem;
+    pointer-events: none;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .legend-color {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+  }
+
+  /* Control Panel & Dashboard */
+  .right-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .section-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #f8fafc;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title::before {
+    content: '';
+    display: inline-block;
+    width: 4px;
+    height: 16px;
+    background: #00f2fe;
+    border-radius: 2px;
+  }
+
+  /* Control Sliders */
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .slider-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.88rem;
+    color: #cbd5e1;
+  }
+
+  .slider-value {
+    font-weight: 700;
+    color: #00f2fe;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: #1e293b;
+    outline: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #00f2fe;
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(0, 242, 254, 0.6);
+    transition: transform 0.1s ease;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+  }
+
+  /* Dashboard Cards */
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .dash-card {
+    background: rgba(30, 41, 59, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .dash-card-full {
+    grid-column: span 2;
+  }
+
+  .dash-label {
+    font-size: 0.78rem;
+    color: #94a3b8;
+    font-weight: 500;
+  }
+
+  .dash-value {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #f1f5f9;
+    letter-spacing: -0.3px;
+  }
+
+  .highlight-cyan { color: #00f2fe; }
+  .highlight-teal { color: #2dd4bf; }
+  .highlight-amber { color: #fbbf24; }
+
+  /* Footer Explanation Box */
+  .footer-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border-left: 4px solid #14b8a6;
+  }
+
+  .footer-content {
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: #cbd5e1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .math-principle {
+    background: rgba(15, 23, 42, 0.8);
+    border-radius: 10px;
+    padding: 12px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+</style>
+
+<!-- [수정] 본문 내 중복 <body> / </body> 태그 제거 -->
+<div class="app-container">
+  <!-- Header -->
+  <header class="glass-card header">
+    <div class="header-title-box">
+      <h1 class="header-title">태양광 패널 수광 효율 &amp; 공간 정사영(Orthogonal Projection) 시뮬레이터</h1>
+      <p class="header-subtitle">공간도형의 이면각($\theta$)과 정사영 공식($S' = S \cos\theta$)을 활용한 전기공학 유효 수광 면적 도출</p>
+    </div>
+    <div class="badge-container">
+      <span class="badge badge-cyan">고교 기하 교과 연계</span>
+      <span class="badge badge-teal">전기공학 융합 세특</span>
+    </div>
+  </header>
+
+  <!-- Main Content Grid -->
+  <main class="main-grid">
+    <!-- Left: 3D Visualization Canvas -->
+    <section class="glass-card canvas-card">
+      <div id="canvas-container"></div>
+      <div class="canvas-legend">
+        <div class="legend-item">
+          <div class="legend-color" style="background: #00f2fe;"></div>
+          <span>패널 법선벡터 ($\vec{n}_{panel}$)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color" style="background: #fbbf24;"></div>
+          <span>광원 위치벡터 ($\vec{L}$)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color" style="background: #14b8a6;"></div>
+          <span>광원 직교 정사영 면적 ($S'$)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color" style="background: #38bdf8;"></div>
+          <span>광선 정사영 투영선 (Projection Lines)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: Control Sliders & Dashboard -->
+    <section class="right-panel">
+      <!-- Input Sliders -->
+      <article class="glass-card">
+        <h2 class="section-title">기하학적 조작 변수 (Input)</h2>
+        <div class="control-group">
+          <!-- Panel Width -->
+          <div class="slider-item">
+            <div class="slider-header">
+              <span>패널 가로 길이 ($W$)</span>
+              <span class="slider-value" id="val-w">4.0 m</span>
+            </div>
+            <input type="range" id="slider-w" min="1.0" max="8.0" step="0.1" value="4.0">
+          </div>
+
+          <!-- Panel Height -->
+          <div class="slider-item">
+            <div class="slider-header">
+              <span>패널 세로 길이 ($H$)</span>
+              <span class="slider-value" id="val-h">3.0 m</span>
+            </div>
+            <input type="range" id="slider-h" min="1.0" max="8.0" step="0.1" value="3.0">
+          </div>
+
+          <!-- Panel Tilt (Alpha) -->
+          <div class="slider-item">
+            <div class="slider-header">
+              <span>패널 공간 경사각 (Pitch $\alpha$)</span>
+              <span class="slider-value" id="val-alpha">30°</span>
+            </div>
+            <input type="range" id="slider-alpha" min="0" max="90" step="1" value="30">
+          </div>
+
+          <!-- Panel Azimuth (Beta) -->
+          <div class="slider-item">
+            <div class="slider-header">
+              <span>패널 공간 방위각 (Yaw $\beta$)</span>
+              <span class="slider-value" id="val-beta">0°</span>
+            </div>
+            <input type="range" id="slider-beta" min="-180" max="180" step="1" value="0">
+          </div>
+
+          <!-- Sun Elevation (Gamma) -->
+          <div class="slider-item">
+            <div class="slider-header">
+              <span>태양 광원 고도각 ($\gamma$)</span>
+              <span class="slider-value" id="val-gamma">60°</span>
+            </div>
+            <input type="range" id="slider-gamma" min="10" max="90" step="1" value="60">
+          </div>
+
+          <!-- Sun Azimuth (Phi) -->
+          <div class="slider-item">
+            <div class="slider-header">
+              <span>태양 광원 방위각 ($\phi$)</span>
+              <span class="slider-value" id="val-phi">45°</span>
+            </div>
+            <input type="range" id="slider-phi" min="-180" max="180" step="1" value="45">
+          </div>
+        </div>
+      </article>
+
+      <!-- Output Math Dashboard -->
+      <article class="glass-card">
+        <h2 class="section-title">수학적 계산 결과 대시보드 (Output)</h2>
+        <div class="dashboard-grid">
+          <div class="dash-card">
+            <span class="dash-label">원래 패널 넓이 ($S$)</span>
+            <span class="dash-value" id="out-s">12.00 m²</span>
+          </div>
+          <div class="dash-card">
+            <span class="dash-label">이면각 ($\theta$)</span>
+            <span class="dash-value highlight-amber" id="out-theta">0.0°</span>
+          </div>
+          <div class="dash-card">
+            <span class="dash-label">벡터 내적 ($\vec{n} \cdot \vec{L}$)</span>
+            <span class="dash-value highlight-cyan" id="out-dot">0.0000</span>
+          </div>
+          <div class="dash-card">
+            <span class="dash-label">정사영 넓이 ($S'$)</span>
+            <span class="dash-value highlight-teal" id="out-sprime">0.00 m²</span>
+          </div>
+          <div class="dash-card dash-card-full">
+            <span class="dash-label">수광 효율 ($\eta = \frac{S'}{S} = \cos\theta$)</span>
+            <span class="dash-value highlight-cyan" id="out-eff">0.0 %</span>
+          </div>
+          <div class="dash-card dash-card-full">
+            <span class="dash-label">패널 법선 단위벡터 ($\vec{n}_{panel}$)</span>
+            <span class="dash-value" style="font-size: 0.95rem;" id="out-normal">(0.00, 1.00, 0.00)</span>
+          </div>
+          <div class="dash-card dash-card-full">
+            <span class="dash-label">광원 단위벡터 ($\vec{L}$)</span>
+            <span class="dash-value" style="font-size: 0.95rem;" id="out-light">(0.00, 1.00, 0.00)</span>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Footer: High School Geometry Textbook Theory -->
+  <footer class="glass-card footer-card">
+    <h2 class="section-title">고등학교 기하 교과서 원리 해체 및 세특 수학적 탐구 노트</h2>
+    <div class="footer-content">
+      <div class="math-principle">
+        <strong>1. 공간 평면의 법선벡터와 두 평면이 이루는 이면각 ($\theta$)</strong><br>
+        3차원 공간좌표계에서 태양광 셀 패널 평면의 법선벡터를 $\vec{n}_{panel}$, 입사하는 광원의 단위 위치벡터를 $\vec{L}$이라 할 때, 두 평면이 이루는 이면각 $\theta$의 코사인값은 두 벡터의 내적 성질에 의해 아래와 같이 도출됩니다.<br>
+        $$\cos\theta = \frac{|\vec{n}_{panel} \cdot \vec{L}|}{|\vec{n}_{panel}||\vec{L}|} = \vec{n}_{panel} \cdot \vec{L} = n_x L_x + n_y L_y + n_z L_z$$
+      </div>
+      <div class="math-principle">
+        <strong>2. 정사영 공식 ($S' = S \cos\theta$)을 통한 유효 수광 면적 분석</strong><br>
+        넓이가 $S = W \times H$인 태양광 패널 단면이 입사 광선의 직교 평면상에 투영될 때, 정사영 단면의 넓이 $S'$는 정사영 정리에 의해 $S' = S \cos\theta$로 결정됩니다. 따라서 물리적 전자기파 수식 없이 오직 순수 기하학적 정사영 비율 $\frac{S'}{S} = \cos\theta$만으로 전기공학 센서 및 패널의 실시간 수광 효율을 완벽히 모델링할 수 있습니다.
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+  (function () {
+    // DOM Elements
+    const canvasContainer = document.getElementById('canvas-container');
+    const sliderW = document.getElementById('slider-w');
+    const sliderH = document.getElementById('slider-h');
+    const sliderAlpha = document.getElementById('slider-alpha');
+    const sliderBeta = document.getElementById('slider-beta');
+    const sliderGamma = document.getElementById('slider-gamma');
+    const sliderPhi = document.getElementById('slider-phi');
+
+    const valW = document.getElementById('val-w');
+    const valH = document.getElementById('val-h');
+    const valAlpha = document.getElementById('val-alpha');
+    const valBeta = document.getElementById('val-beta');
+    const valGamma = document.getElementById('val-gamma');
+    const valPhi = document.getElementById('val-phi');
+
+    const outS = document.getElementById('out-s');
+    const outNormal = document.getElementById('out-normal');
+    const outLight = document.getElementById('out-light');
+    const outDot = document.getElementById('out-dot');
+    const outTheta = document.getElementById('out-theta');
+    const outSPrime = document.getElementById('out-sprime');
+    const outEff = document.getElementById('out-eff');
+
+    // Three.js Scene Variables
+    let scene, camera, renderer, controls;
+    let panelGroup, panelMesh, panelEdge;
+    let normalArrow, lightArrow;
+    let sunSphere, lightRayLines = [];
+    let projectedMesh, cornerLines = [];
+    let projPlaneMesh;
+    let isInitialized = false;
+
+    /**
+     * Three.js 씬, 카메라, 렌더러 및 OrbitControls 초기화
+     */
+    function init() {
+      if (isInitialized || !canvasContainer) return;
+      isInitialized = true;
+
+      const width = canvasContainer.clientWidth || 600;
+      const height = canvasContainer.clientHeight || 600;
+
+      // 1. Scene Setup
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0a0f1d);
+
+      // 2. Camera Setup
+      camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+      camera.position.set(14, 12, 16);
+      camera.lookAt(0, 0, 0);
+
+      // 3. Renderer Setup
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      canvasContainer.appendChild(renderer.domElement);
+
+      // [수정] <head>에 로드된 OrbitControls 연결로 3D 회전·확대 조작 활성화
+      const OrbitControlsClass = THREE.OrbitControls || window.OrbitControls;
+      if (OrbitControlsClass) {
+        controls = new OrbitControlsClass(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+      }
+
+      // 4. Lighting
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+      scene.add(ambientLight);
+
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+      dirLight.position.set(10, 20, 10);
+      scene.add(dirLight);
+
+      // 5. Grid Helper
+      const gridHelper = new THREE.GridHelper(24, 24, 0x14b8a6, 0x1e293b);
+      gridHelper.position.y = -5;
+      scene.add(gridHelper);
+
+      // Initialize 3D Objects & Render Loop
+      initObjects();
+      updateSimulation();
+      animate();
+
+      window.addEventListener('resize', onWindowResize);
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(onWindowResize);
+        ro.observe(canvasContainer);
+      }
+    }
+
+    /**
+     * 태양광 패널, 법선·광원 화살표, 직교 정사영 평면, 정사영 도형 및 투영선 생성
+     */
+    function initObjects() {
+      // --- A. Panel Group ---
+      panelGroup = new THREE.Group();
+      scene.add(panelGroup);
+
+      // Panel Mesh
+      const panelGeo = new THREE.PlaneGeometry(1, 1, 4, 4);
+      const panelMat = new THREE.MeshStandardMaterial({
+        color: 0x00d2ff,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.85,
+        roughness: 0.2,
+        metalness: 0.7
+      });
+      panelMesh = new THREE.Mesh(panelGeo, panelMat);
+      panelMesh.rotation.x = -Math.PI / 2; // Lie flat initially on XZ plane
+      panelGroup.add(panelMesh);
+
+      // Panel Edge Line
+      const edgeGeo = new THREE.EdgesGeometry(panelGeo);
+      const edgeMat = new THREE.LineBasicMaterial({ color: 0x00f2fe, linewidth: 2 });
+      panelEdge = new THREE.LineSegments(edgeGeo, edgeMat);
+      panelMesh.add(panelEdge);
+
+      // [수정] normalArrow를 panelGroup 대신 scene에 직접 배치하여 월드 법선 nVec 이중 회전 오류 해결
+      normalArrow = new THREE.ArrowHelper(
+        new THREE.Vector3(0, 1, 0),
+        new THREE.Vector3(0, 0, 0),
+        3,
+        0x00f2fe,
+        0.6,
+        0.3
+      );
+      scene.add(normalArrow);
+
+      // --- B. Sun & Light Rays ---
+      const sunGeo = new THREE.SphereGeometry(0.6, 32, 32);
+      const sunMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+      sunSphere = new THREE.Mesh(sunGeo, sunMat);
+      scene.add(sunSphere);
+
+      // Light Vector Arrow (Yellow)
+      lightArrow = new THREE.ArrowHelper(
+        new THREE.Vector3(0, 1, 0),
+        new THREE.Vector3(0, 0, 0),
+        3,
+        0xfbbf24,
+        0.6,
+        0.3
+      );
+      scene.add(lightArrow);
+
+      // 5 Light Ray Lines - [수정] 동적 광선·투영선 절두체 컬링 방지
+      const rayMat = new THREE.LineDashedMaterial({
+        color: 0xfbbf24,
+        dashSize: 0.3,
+        gapSize: 0.2,
+        transparent: true,
+        opacity: 0.6
+      });
+      for (let i = 0; i < 5; i++) {
+        const rayGeo = new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(0, 0, 0),
+          new THREE.Vector3(0, 0, 0)
+        ]);
+        const rayLine = new THREE.Line(rayGeo, rayMat);
+        rayLine.frustumCulled = false;
+        scene.add(rayLine);
+        lightRayLines.push(rayLine);
+      }
+
+      // --- C. Projection Plane Mesh ---
+      const planeGeo = new THREE.PlaneGeometry(16, 16);
+      const planeMat = new THREE.MeshStandardMaterial({
+        color: 0x0f172a,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.35,
+        depthWrite: false
+      });
+      projPlaneMesh = new THREE.Mesh(planeGeo, planeMat);
+      scene.add(projPlaneMesh);
+
+      // Grid on Projection Plane
+      const planeGrid = new THREE.GridHelper(16, 8, 0x0d9488, 0x1e293b);
+      planeGrid.rotation.x = Math.PI / 2;
+      projPlaneMesh.add(planeGrid);
+
+      // --- D. Projected Polygon Mesh (Teal) ---
+      // [수정] 누락되어 SyntaxError(실행 불능)를 유발하던 사각형 인덱스 배열 복구
+      const projGeo = new THREE.BufferGeometry();
+      const indices = [0, 1, 2, 0, 2, 3];
+      const positions = new Float32Array(4 * 3);
+      projGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      projGeo.setIndex(indices);
+
+      const projMat = new THREE.MeshBasicMaterial({
+        color: 0x14b8a6,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.65,
+        depthWrite: false
+      });
+      projectedMesh = new THREE.Mesh(projGeo, projMat);
+      projectedMesh.frustumCulled = false;
+      scene.add(projectedMesh);
+
+      // Projected Outline
+      const projLineGeo = new THREE.BufferGeometry();
+      const projLineMat = new THREE.LineBasicMaterial({ color: 0x2dd4bf, linewidth: 2 });
+      const projOutline = new THREE.LineLoop(projLineGeo, projLineMat);
+      projOutline.frustumCulled = false;
+      projectedMesh.add(projOutline);
+      projectedMesh.userData.outline = projOutline;
+
+      // 4 Corner Projection Lines (Dashed Dotted)
+      const cornerLineMat = new THREE.LineDashedMaterial({
+        color: 0x38bdf8,
+        dashSize: 0.25,
+        gapSize: 0.2,
+        transparent: true,
+        opacity: 0.75
+      });
+      for (let i = 0; i < 4; i++) {
+        const cGeo = new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(0, 0, 0),
+          new THREE.Vector3(0, 0, 0)
+        ]);
+        const cLine = new THREE.Line(cGeo, cornerLineMat);
+        cLine.frustumCulled = false;
+        scene.add(cLine);
+        cornerLines.push(cLine);
+      }
+    }
+
+    /**
+     * 슬라이더 입력값에 따른 패널 회전, 법선·광원 내적, 정사영 면적 및 3D 투영 도형 갱신
+     */
+    function updateSimulation() {
+      // Read Sliders
+      const W = parseFloat(sliderW.value);
+      const H = parseFloat(sliderH.value);
+      const alphaDeg = parseFloat(sliderAlpha.value);
+      const betaDeg = parseFloat(sliderBeta.value);
+      const gammaDeg = parseFloat(sliderGamma.value);
+      const phiDeg = parseFloat(sliderPhi.value);
+
+      // Update Slider Label Texts
+      valW.textContent = W.toFixed(1) + ' m';
+      valH.textContent = H.toFixed(1) + ' m';
+      valAlpha.textContent = alphaDeg + '°';
+      valBeta.textContent = betaDeg + '°';
+      valGamma.textContent = gammaDeg + '°';
+      valPhi.textContent = phiDeg + '°';
+
+      // 1. Update Panel Mesh Scale & Rotation
+      panelMesh.scale.set(W, H, 1);
+
+      const alphaRad = alphaDeg * Math.PI / 180;
+      const betaRad = betaDeg * Math.PI / 180;
+
+      panelGroup.rotation.set(alphaRad, betaRad, 0, 'XYZ');
+
+      // Calculate Panel Normal Vector nVec
+      const nVec = new THREE.Vector3(0, 1, 0);
+      nVec.applyEuler(panelGroup.rotation).normalize();
+
+      normalArrow.setDirection(nVec);
+      normalArrow.setLength(3, 0.5, 0.3);
+
+      // 2. Light Vector L (Sun Position)
+      const gammaRad = gammaDeg * Math.PI / 180;
+      const phiRad = phiDeg * Math.PI / 180;
+
+      const lVec = new THREE.Vector3(
+        Math.cos(gammaRad) * Math.sin(phiRad),
+        Math.sin(gammaRad),
+        Math.cos(gammaRad) * Math.cos(phiRad)
+      ).normalize();
+
+      const sunDistance = 12;
+      const sunPos = lVec.clone().multiplyScalar(sunDistance);
+      sunSphere.position.copy(sunPos);
+
+      lightArrow.setDirection(lVec);
+      lightArrow.setLength(3, 0.5, 0.3);
+
+      // 3. Mathematical Calculations
+      const S = W * H;
+      const dot = nVec.dot(lVec);
+      const effectiveDot = Math.max(0, dot);
+      const thetaRad = Math.acos(Math.min(1, Math.max(-1, dot)));
+      const thetaDeg = thetaRad * 180 / Math.PI;
+
+      const SPrime = S * effectiveDot;
+      const effRatio = effectiveDot * 100;
+
+      // Update Math Dashboard UI (Plain Text Update to avoid MathJax freeze)
+      outS.textContent = S.toFixed(2) + ' m²';
+      outNormal.textContent = `(${nVec.x.toFixed(2)}, ${nVec.y.toFixed(2)}, ${nVec.z.toFixed(2)})`;
+      outLight.textContent = `(${lVec.x.toFixed(2)}, ${lVec.y.toFixed(2)}, ${lVec.z.toFixed(2)})`;
+      outDot.textContent = dot.toFixed(4);
+      outTheta.textContent = thetaDeg.toFixed(1) + '°';
+      outSPrime.textContent = SPrime.toFixed(2) + ' m²';
+      outEff.textContent = effRatio.toFixed(1) + ' %';
+
+      // 4. Update Projection Plane
+      const planeDistance = -4;
+      const planeCenter = lVec.clone().multiplyScalar(planeDistance);
+      projPlaneMesh.position.copy(planeCenter);
+      projPlaneMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), lVec);
+
+      // 4 Corner Vertices of Panel in World Coordinates
+      // [수정] 이미 XZ 평면에 정의된 localCorners에서 불필요한 X축 -90° 이중 회전 제거
+      const localCorners = [
+        new THREE.Vector3(-W / 2, 0, -H / 2),
+        new THREE.Vector3(W / 2, 0, -H / 2),
+        new THREE.Vector3(W / 2, 0, H / 2),
+        new THREE.Vector3(-W / 2, 0, H / 2)
+      ];
+
+      const worldCorners = localCorners.map(pt => {
+        return pt.clone().applyEuler(panelGroup.rotation);
+      });
+
+      // Calculate Orthogonal Projected Corners Q_i on Projection Plane (+0.03 법선 오프셋으로 깜박임 방지)
+      const projectedCorners = worldCorners.map(P => {
+        const diff = P.clone().sub(planeCenter);
+        const t = diff.dot(lVec);
+        return P.clone().sub(lVec.clone().multiplyScalar(t - 0.03));
+      });
+
+      // Update Projected Polygon Geometry using setXYZ (Safe Method + computeBoundingSphere)
+      const posAttr = projectedMesh.geometry.attributes.position;
+      for (let i = 0; i < 4; i++) {
+        posAttr.setXYZ(i, projectedCorners[i].x, projectedCorners[i].y, projectedCorners[i].z);
+      }
+      posAttr.needsUpdate = true;
+      projectedMesh.geometry.computeVertexNormals();
+      projectedMesh.geometry.computeBoundingSphere();
+
+      // [수정] 누락된 배열 인덱스 [0] 복구로 TypeError 해결
+      projectedMesh.userData.outline.geometry.setFromPoints(projectedCorners);
+      projectedMesh.userData.outline.geometry.computeBoundingSphere();
+
+      // Update 4 Corner Projection Lines using setFromPoints (Safe Method)
+      for (let i = 0; i < 4; i++) {
+        cornerLines[i].geometry.setFromPoints([worldCorners[i], projectedCorners[i]]);
+        cornerLines[i].computeLineDistances();
+        cornerLines[i].geometry.computeBoundingSphere();
+      }
+
+      // [수정] 누락된 배열 인덱스 worldCorners[0]~[3] 복구로 TypeError 크래시 해결
+      const rayOffsets = [
+        new THREE.Vector3(0, 0, 0),
+        worldCorners[0],
+        worldCorners[1],
+        worldCorners[2],
+        worldCorners[3]
+      ];
+      for (let i = 0; i < 5; i++) {
+        const startPt = sunPos.clone().add(rayOffsets[i].clone().multiplyScalar(0.2));
+        const endPt = rayOffsets[i];
+        lightRayLines[i].geometry.setFromPoints([startPt, endPt]);
+        lightRayLines[i].computeLineDistances();
+        lightRayLines[i].geometry.computeBoundingSphere();
+      }
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (controls) controls.update();
+      renderer.render(scene, camera);
+    }
+
+    /**
+     * 캔버스 리사이즈 핸들러 (0px 방어 포함)
+     */
+    function onWindowResize() {
+      if (!canvasContainer || !renderer || !camera) return;
+      const width = canvasContainer.clientWidth;
+      const height = canvasContainer.clientHeight;
+      if (width <= 0 || height <= 0) return;
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height);
+    }
+
+    // Event Listeners for Real-time Interaction
+    const inputs = [sliderW, sliderH, sliderAlpha, sliderBeta, sliderGamma, sliderPhi];
+    inputs.forEach(input => {
+      input.addEventListener('input', updateSimulation);
+    });
+
+    // [수정] 문서 로드 상태에 따른 안전한 단일 초기화
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  })();
+</script>
+
+</body>
+</html>

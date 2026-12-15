@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>기하 융합 주제 탐구 시뮬레이터</title>
+    
+    <!-- 필수 라이브러리 및 환경 세팅 (CDN, 폰트, MathJax) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<!-- ====================================================================== -->
+<!-- 🚨 [학생 코딩 영역] 기존 코드를 지우지 말고, 아래 빈칸에 AI 코드를 그대로 붙여넣으세요! 🚨 -->
+<!-- ====================================================================== -->
+<style>
+  :root {
+    --bg-dark: #0a0f1d;
+    --card-bg: rgba(17, 24, 39, 0.7);
+    --card-border: rgba(255, 255, 255, 0.08);
+    --cyan-neon: #00f2fe;
+    --teal-neon: #4facfe;
+    --amber-neon: #fbbf24;
+    --purple-neon: #c084fc;
+    --red-neon: #f43f5e;
+    --text-main: #f3f4f6;
+    --text-sub: #9ca3af;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--bg-dark);
+    background-image: 
+      radial-gradient(at 10% 10%, rgba(0, 242, 254, 0.08) 0px, transparent 50%),
+      radial-gradient(at 90% 90%, rgba(192, 132, 252, 0.08) 0px, transparent 50%);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    padding: 24px;
+    line-height: 1.5;
+  }
+
+  .app-container {
+    max-width: 1440px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Header Glass Card */
+  .header-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 20px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  }
+
+  .header-title-group h1 {
+    font-size: 1.45rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--cyan-neon), var(--teal-neon));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.02em;
+  }
+
+  .header-title-group p {
+    font-size: 0.875rem;
+    color: var(--text-sub);
+    margin-top: 4px;
+  }
+
+  .badge-container {
+    display: flex;
+    gap: 10px;
+  }
+
+  .badge {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+
+  .badge-cyan {
+    background: rgba(0, 242, 254, 0.12);
+    color: var(--cyan-neon);
+    border: 1px solid rgba(0, 242, 254, 0.3);
+  }
+
+  .badge-amber {
+    background: rgba(251, 191, 36, 0.12);
+    color: var(--amber-neon);
+    border: 1px solid rgba(251, 191, 36, 0.3);
+  }
+
+  /* Main Grid Layout */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 440px;
+    gap: 20px;
+  }
+
+  @media (max-width: 1024px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* 3D Canvas Area */
+  .canvas-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    position: relative;
+    min-height: 540px;
+    overflow: hidden;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  }
+
+  #three-canvas-container {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  /* [수정] 리사이즈 시 캔버스가 컨테이너 크기를 고정·팽창시키지 않도록 절대 배치 */
+  #three-canvas-container canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+  }
+
+  .canvas-overlay-info {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 2;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(10, 15, 29, 0.75);
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--card-border);
+    font-size: 0.8rem;
+  }
+
+  .dot-indicator {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  /* Control Panel & Dashboard */
+  .control-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  }
+
+  .section-header {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--card-border);
+    padding-bottom: 8px;
+  }
+
+  .slider-section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .vector-group-title {
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .title-u { color: var(--cyan-neon); }
+  .title-v { color: var(--amber-neon); }
+
+  .slider-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .slider-label-flex {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--text-sub);
+  }
+
+  .slider-label-flex span.val-num {
+    font-weight: 600;
+    color: var(--text-main);
+    font-family: monospace;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.1);
+    outline: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 0.1s ease;
+  }
+
+  .slider-u::-webkit-slider-thumb {
+    background: var(--cyan-neon);
+    box-shadow: 0 0 10px var(--cyan-neon);
+  }
+
+  .slider-v::-webkit-slider-thumb {
+    background: var(--amber-neon);
+    box-shadow: 0 0 10px var(--amber-neon);
+  }
+
+  /* Dashboard Grid */
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .dash-item {
+    background: rgba(10, 15, 29, 0.6);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .dash-item-full {
+    grid-column: span 2;
+  }
+
+  .dash-label {
+    font-size: 0.75rem;
+    color: var(--text-sub);
+  }
+
+  .dash-val {
+    font-size: 1.15rem;
+    font-weight: 700;
+    font-family: monospace;
+    color: var(--text-main);
+  }
+
+  .dash-val-highlight {
+    color: var(--purple-neon);
+    font-size: 1.35rem;
+  }
+
+  .status-box {
+    background: rgba(192, 132, 252, 0.08);
+    border: 1px solid rgba(192, 132, 252, 0.25);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--purple-neon);
+    line-height: 1.4;
+  }
+
+  /* Footer Explanation Card */
+  .footer-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  }
+
+  .math-principle-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-top: 6px;
+  }
+
+  .math-card {
+    background: rgba(10, 15, 29, 0.5);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 0.85rem;
+  }
+
+  .math-card h4 {
+    font-size: 0.85rem;
+    color: var(--cyan-neon);
+    margin-bottom: 6px;
+  }
+
+  .math-card p {
+    color: var(--text-sub);
+    font-size: 0.8rem;
+  }
+</style>
+
+<div class="app-container">
+  <!-- Header -->
+  <header class="header-card">
+    <div class="header-title-group">
+      <h1>관절 가동 범위(ROM) & 정맥 주사 관입 각도의 공간벡터 내적 시뮬레이터</h1>
+      <p>3D 공간좌표 상의 두 벡터 성분을 이용한 내적 및 사잇각(도형적 이면각/관입각) 실시간 산출</p>
+    </div>
+    <div class="badge-container">
+      <span class="badge badge-cyan">간호학 × 공간벡터</span>
+      <span class="badge badge-amber">고교 기하 교과 연계</span>
+    </div>
+  </header>
+
+  <!-- Main Content Grid -->
+  <div class="main-grid">
+    <!-- Left 3D Canvas -->
+    <div class="canvas-card">
+      <div id="three-canvas-container"></div>
+      <div class="canvas-overlay-info">
+        <div class="legend-item">
+          <div class="dot-indicator" style="background: var(--cyan-neon);"></div>
+          <span>기준 벡터 $\vec{u}$ (혈관 축 / 관절 기준선)</span>
+        </div>
+        <div class="legend-item">
+          <div class="dot-indicator" style="background: var(--amber-neon);"></div>
+          <span>측정 벡터 $\vec{v}$ (주사 바늘 / 관절 가동선)</span>
+        </div>
+        <div class="legend-item">
+          <div class="dot-indicator" style="background: var(--purple-neon);"></div>
+          <span>사잇각 $\theta$ (공간 내적 각도)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Control Panel & Math Dashboard -->
+    <div class="control-card">
+      <div class="section-header">
+        <span>📐 3D 공간벡터 성분 조작 (Input)</span>
+      </div>
+
+      <!-- Vector U Controls -->
+      <div class="slider-section">
+        <div class="vector-group-title title-u">기준 벡터 $\vec{u} = (u_x, u_y, u_z)$</div>
+        <div class="slider-row">
+          <div class="slider-label-flex"><span>성분 $u_x$</span><span class="val-num" id="val-ux">4.0</span></div>
+          <input type="range" class="slider-input slider-u" id="ux" min="-5" max="5" step="0.1" value="4.0">
+        </div>
+        <div class="slider-row">
+          <div class="slider-label-flex"><span>성분 $u_y$</span><span class="val-num" id="val-uy">0.0</span></div>
+          <input type="range" class="slider-input slider-u" id="uy" min="-5" max="5" step="0.1" value="0.0">
+        </div>
+        <div class="slider-row">
+          <div class="slider-label-flex"><span>성분 $u_z$</span><span class="val-num" id="val-uz">0.0</span></div>
+          <input type="range" class="slider-input slider-u" id="uz" min="-5" max="5" step="0.1" value="0.0">
+        </div>
+      </div>
+
+      <!-- Vector V Controls -->
+      <div class="slider-section">
+        <div class="vector-group-title title-v">측정 벡터 $\vec{v} = (v_x, v_y, v_z)$</div>
+        <div class="slider-row">
+          <div class="slider-label-flex"><span>성분 $v_x$</span><span class="val-num" id="val-vx">3.5</span></div>
+          <input type="range" class="slider-input slider-v" id="vx" min="-5" max="5" step="0.1" value="3.5">
+        </div>
+        <div class="slider-row">
+          <div class="slider-label-flex"><span>성분 $v_y$</span><span class="val-num" id="val-vy">1.8</span></div>
+          <input type="range" class="slider-input slider-v" id="vy" min="-5" max="5" step="0.1" value="1.8">
+        </div>
+        <div class="slider-row">
+          <div class="slider-label-flex"><span>성분 $v_z$</span><span class="val-num" id="val-vz">1.2</span></div>
+          <input type="range" class="slider-input slider-v" id="vz" min="-5" max="5" step="0.1" value="1.2">
+        </div>
+      </div>
+
+      <div class="section-header">
+        <span>📊 수학적 계산 대시보드 (Output)</span>
+      </div>
+
+      <!-- Dashboard Grid -->
+      <div class="dashboard-grid">
+        <div class="dash-item">
+          <span class="dash-label">기준 벡터 크기 $|\vec{u}|$</span>
+          <span class="dash-val" id="out-len-u">4.00</span>
+        </div>
+        <div class="dash-item">
+          <span class="dash-label">측정 벡터 크기 $|\vec{v}|$</span>
+          <span class="dash-val" id="out-len-v">4.12</span>
+        </div>
+        <div class="dash-item">
+          <span class="dash-label">벡터 내적 $\vec{u} \cdot \vec{v}$</span>
+          <span class="dash-val" id="out-dot">14.00</span>
+        </div>
+        <div class="dash-item">
+          <span class="dash-label">코사인 값 $\cos\theta$</span>
+          <span class="dash-val" id="out-cos">0.8498</span>
+        </div>
+        <div class="dash-item dash-item-full">
+          <span class="dash-label">두 공간벡터가 이루는 사잇각 $\theta$</span>
+          <span class="dash-val dash-val-highlight" id="out-angle">31.8°</span>
+        </div>
+      </div>
+
+      <!-- Clinical Angle Status -->
+      <div class="status-box" id="out-status">
+        🎯 실시간 기하학적 각도 산출 완료
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer Principle Section -->
+  <footer class="footer-card">
+    <div class="section-header">
+      <span>📘 고등학교 기하 교과서 원리 해출 (공간벡터와 내적)</span>
+    </div>
+    <div class="math-principle-grid">
+      <div class="math-card">
+        <h4>1. 공간벡터의 내적 성분 정의</h4>
+        <p>좌표공간에서 두 벡터 $\vec{u} = (u_x, u_y, u_z)$, $\vec{v} = (v_x, v_y, v_z)$ 의 내적은 각 성분의 곱의 합으로 정의됩니다:<br>
+        $$\vec{u} \cdot \vec{v} = u_x v_x + u_y v_y + u_z v_z$$</p>
+      </div>
+      <div class="math-card">
+        <h4>2. 두 공간벡터가 이루는 각의 크기</h4>
+        <p>두 벡터의 크기가 각각 $|\vec{u}| = \sqrt{u_x^2 + u_y^2 + u_z^2}$, $|\vec{v}| = \sqrt{v_x^2 + v_y^2 + v_z^2}$ 일 때 사잇각 $\theta$는 다음과 같습니다:<br>
+        $$\cos\theta = \frac{\vec{u} \cdot \vec{v}}{|\vec{u}||\vec{v}|} \quad (0 \le \theta \le \pi)$$</p>
+      </div>
+      <div class="math-card">
+        <h4>3. 임상 간호학적 융합 해석</h4>
+        <p>혈관 축선 방향벡터 $\vec{u}$와 주사 바늘 진행 방향벡터 $\vec{v}$가 이루는 공간 사잇각 $\theta$를 내적으로 기하학적 정밀 추정함으로써, 정맥 주사 시 최적 관입 각도범위를 정량 평가합니다.</p>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+  let scene, camera, renderer, controls;
+  let arrowU, arrowV, arcLine, vesselTube;
+  let tipU, tipV, originPoint;
+  let isInitialized = false;
+
+  /**
+   * Three.js 씬, 카메라, 렌더러 및 컨트롤 초기화
+   */
+  function initThree() {
+    if (isInitialized) return;
+    isInitialized = true;
+
+    const container = document.getElementById('three-canvas-container');
+    if (!container) return;
+    const width = container.clientWidth || 600;
+    const height = container.clientHeight || 540;
+
+    // 1. Scene setup
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0a0f1d);
+
+    // 2. Camera setup
+    camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+    camera.position.set(8, 7, 11);
+
+    // 3. Renderer setup
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    // 4. OrbitControls initialization
+    const OrbitControlsClass = THREE.OrbitControls || window.OrbitControls;
+    if (OrbitControlsClass) {
+      controls = new OrbitControlsClass(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.05;
+    }
+
+    // 5. Lighting
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+    scene.add(ambientLight);
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+    dirLight.position.set(10, 20, 15);
+    scene.add(dirLight);
+
+    // 6. Grid & Spatial Helper
+    const gridHelper = new THREE.GridHelper(16, 16, 0x3b82f6, 0x1e293b);
+    gridHelper.position.y = -0.01;
+    scene.add(gridHelper);
+
+    const axesHelper = new THREE.AxesHelper(2);
+    scene.add(axesHelper);
+
+    // 7. Reusable Three.js Objects Initialization
+    arrowU = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 0), 1, 0x00f2fe, 0.4, 0.2);
+    scene.add(arrowU);
+
+    arrowV = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 0), 1, 0xfbbf24, 0.4, 0.2);
+    scene.add(arrowV);
+
+    // Vascular translucent tube along Vector U direction
+    const vesselGeo = new THREE.CylinderGeometry(0.35, 0.35, 14, 32, 1, true);
+    const vesselMat = new THREE.MeshStandardMaterial({
+      color: 0xef4444,
+      transparent: true,
+      opacity: 0.3,
+      side: THREE.DoubleSide
+    });
+    vesselTube = new THREE.Mesh(vesselGeo, vesselMat);
+    scene.add(vesselTube);
+
+    // Point Indicators
+    const sphereGeo = new THREE.SphereGeometry(0.12, 16, 16);
+    tipU = new THREE.Mesh(sphereGeo, new THREE.MeshBasicMaterial({ color: 0x00f2fe }));
+    tipV = new THREE.Mesh(sphereGeo, new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+    originPoint = new THREE.Mesh(sphereGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }));
+
+    scene.add(tipU);
+    scene.add(tipV);
+    scene.add(originPoint);
+
+    // Arc Line for Angle theta - [수정] 동적 각도 호 절두체 컬링 방지
+    const arcGeo = new THREE.BufferGeometry();
+    const arcMat = new THREE.LineBasicMaterial({ color: 0xc084fc, linewidth: 3 });
+    arcLine = new THREE.Line(arcGeo, arcMat);
+    arcLine.frustumCulled = false;
+    scene.add(arcLine);
+
+    // Event Listeners
+    window.addEventListener('resize', onWindowResize);
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(onWindowResize);
+      ro.observe(container);
+    }
+
+    const inputs = document.querySelectorAll('.slider-input');
+    inputs.forEach(input => {
+      input.addEventListener('input', updateSimulation);
+    });
+
+    updateSimulation();
+    animate();
+  }
+
+  /**
+   * 슬라이더 입력값에 따른 두 벡터, 혈관 튜브, 사잇각 원호 및 대시보드 갱신
+   */
+  function updateSimulation() {
+    const ux = parseFloat(document.getElementById('ux').value);
+    const uy = parseFloat(document.getElementById('uy').value);
+    const uz = parseFloat(document.getElementById('uz').value);
+
+    const vx = parseFloat(document.getElementById('vx').value);
+    const vy = parseFloat(document.getElementById('vy').value);
+    const vz = parseFloat(document.getElementById('vz').value);
+
+    document.getElementById('val-ux').innerText = ux.toFixed(1);
+    document.getElementById('val-uy').innerText = uy.toFixed(1);
+    document.getElementById('val-uz').innerText = uz.toFixed(1);
+    document.getElementById('val-vx').innerText = vx.toFixed(1);
+    document.getElementById('val-vy').innerText = vy.toFixed(1);
+    document.getElementById('val-vz').innerText = vz.toFixed(1);
+
+    const vecU = new THREE.Vector3(ux, uy, uz);
+    const vecV = new THREE.Vector3(vx, vy, vz);
+
+    const lenU = vecU.length();
+    const lenV = vecV.length();
+    const dotProduct = vecU.dot(vecV);
+
+    let cosTheta = 1.0;
+    let angleRad = 0.0;
+    let angleDeg = 0.0;
+
+    if (lenU > 0.0001 && lenV > 0.0001) {
+      cosTheta = dotProduct / (lenU * lenV);
+      cosTheta = Math.max(-1.0, Math.min(1.0, cosTheta));
+      angleRad = Math.acos(cosTheta);
+      angleDeg = (angleRad * 180.0) / Math.PI;
+    }
+
+    document.getElementById('out-len-u').innerText = lenU.toFixed(2);
+    document.getElementById('out-len-v').innerText = lenV.toFixed(2);
+    document.getElementById('out-dot').innerText = dotProduct.toFixed(2);
+    document.getElementById('out-cos').innerText = cosTheta.toFixed(4);
+    document.getElementById('out-angle').innerText = angleDeg.toFixed(1) + '°';
+
+    const statusBox = document.getElementById('out-status');
+    if (lenU < 0.0001 || lenV < 0.0001) {
+      statusBox.innerText = "⚠️ 벡터의 크기가 0입니다. 성분 값을 조작하여 공간벡터를 형성하세요.";
+    } else if (angleDeg >= 15.0 && angleDeg <= 30.0) {
+      statusBox.innerText = "🎯 [정맥 주사 IV 표준 적정 관입 각도] 사잇각 15°~30° 범위 충족 (안전 관입)";
+    } else if (angleDeg < 15.0) {
+      statusBox.innerText = "⚠️ [저각도 진입] 혈관 평행에 가까워 피하 침투 부족 위험 (사잇각 < 15°)";
+    } else if (angleDeg > 30.0 && angleDeg <= 45.0) {
+      statusBox.innerText = "⚠️ [고각도 진입] 근육/피하 주사 영역 각도 (정맥 관통 주의, 사잇각 30°~45°)";
+    } else {
+      statusBox.innerText = "🚨 [위험 관입 각도] 혈관 후벽 관통 및 관절 수직 손상 고위험 (사잇각 > 45°)";
+    }
+
+    if (lenU > 0.0001) {
+      const dirU = vecU.clone().normalize();
+      arrowU.setDirection(dirU);
+      arrowU.setLength(lenU, Math.min(0.4, lenU * 0.3), Math.min(0.2, lenU * 0.15));
+      tipU.position.copy(vecU);
+
+      const defaultDir = new THREE.Vector3(0, 1, 0);
+      const quat = new THREE.Quaternion().setFromUnitVectors(defaultDir, dirU);
+      vesselTube.quaternion.copy(quat);
+      vesselTube.position.set(0, 0, 0);
+    }
+
+    if (lenV > 0.0001) {
+      const dirV = vecV.clone().normalize();
+      arrowV.setDirection(dirV);
+      arrowV.setLength(lenV, Math.min(0.4, lenV * 0.3), Math.min(0.2, lenV * 0.15));
+      tipV.position.copy(vecV);
+    }
+
+    // [수정] 180° 정반대 벡터에서도 원점으로 꺾이지 않는 회전축 기반 원호(applyAxisAngle) 적용
+    if (lenU > 0.0001 && lenV > 0.0001 && angleRad > 0.005) {
+      arcLine.visible = true;
+      const dirU = vecU.clone().normalize();
+      const dirV = vecV.clone().normalize();
+      const radius = Math.min(lenU, lenV) * 0.35;
+      const segments = 32;
+
+      const rotAxis = new THREE.Vector3().crossVectors(dirU, dirV);
+      if (rotAxis.lengthSq() < 1e-6) {
+        const refAxis = Math.abs(dirU.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+        rotAxis.crossVectors(dirU, refAxis);
+      }
+      rotAxis.normalize();
+
+      const arcPoints = [];
+      for (let i = 0; i <= segments; i++) {
+        const t = i / segments;
+        const p = dirU.clone().applyAxisAngle(rotAxis, angleRad * t).multiplyScalar(radius);
+        arcPoints.push(p);
+      }
+      arcLine.geometry.setFromPoints(arcPoints);
+      arcLine.geometry.computeBoundingSphere();
+    } else {
+      arcLine.visible = false;
+    }
+  }
+
+  function onWindowResize() {
+    const container = document.getElementById('three-canvas-container');
+    if (!container || !renderer || !camera) return;
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    // [수정] 0px 리사이즈 방어 조건 추가
+    if (width <= 0 || height <= 0) return;
+
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height);
+  }
+
+  function animate() {
+    requestAnimationFrame(animate);
+    if (controls) controls.update();
+    renderer.render(scene, camera);
+  }
+
+  // [수정] 문서 로드 상태에 따른 안전한 단일 초기화
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', initThree);
+  } else {
+    initThree();
+  }
+</script>
+
+</body>
+</html>

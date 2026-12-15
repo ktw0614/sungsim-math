@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>기하 융합 주제 탐구 시뮬레이터</title>
+    
+    <!-- 필수 라이브러리 및 환경 세팅 (CDN, 폰트, MathJax) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<!-- ====================================================================== -->
+<!-- 🚨 [학생 코딩 영역] 기존 코드를 지우지 말고, 아래 빈칸에 AI 코드를 그대로 붙여넣으세요! 🚨 -->
+<!-- ====================================================================== -->
+
+<style>
+:root {
+  --bg-gradient: linear-gradient(135deg, #0b1329 0%, #101d42 50%, #080d1a 100%);
+  --panel-bg: rgba(16, 29, 66, 0.55);
+  --panel-border: rgba(0, 242, 254, 0.22);
+  --text-main: #f0f4f8;
+  --text-muted: #94a3b8;
+  --accent-cyan: #00f2fe;
+  --accent-teal: #00f2c3;
+  --accent-amber: #ffb703;
+  --accent-purple: #b5179e;
+  --danger-red: #ff4d6d;
+  --success-green: #2ec4b6;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  background: var(--bg-gradient);
+  color: var(--text-main);
+  min-height: 100vh;
+  padding: 20px;
+  overflow-x: hidden;
+}
+
+.simulator-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.glass-panel {
+  background: var(--panel-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  padding: 20px;
+}
+
+/* Header */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.header-title-box h1 {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.badge {
+  background: linear-gradient(90deg, #00f2fe, #00f2c3);
+  color: #080d1a;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 20px;
+  letter-spacing: 0.5px;
+}
+
+.header-desc {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* Main Layout Grid */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 420px;
+  gap: 20px;
+}
+
+@media (max-width: 1024px) {
+  .main-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 3D Canvas Panel */
+.canvas-card {
+  display: flex;
+  flex-direction: column;
+  height: 580px;
+  position: relative;
+}
+
+.card-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-subtext {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+#canvas-container {
+  width: 100%;
+  flex: 1;
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+  background: rgba(4, 8, 18, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+#canvas-container canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+.legend-box {
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  background: rgba(0, 0, 0, 0.25);
+  padding: 10px 14px;
+  border-radius: 8px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.dot.teal { background: var(--accent-teal); box-shadow: 0 0 8px var(--accent-teal); }
+.dot.cyan { background: var(--accent-cyan); box-shadow: 0 0 8px var(--accent-cyan); }
+.dot.amber { background: var(--accent-amber); box-shadow: 0 0 8px var(--accent-amber); }
+.dot.purple { background: var(--accent-purple); box-shadow: 0 0 8px var(--accent-purple); }
+
+/* Controls & Dashboard Panel */
+.controls-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.section-h3 {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--accent-cyan);
+  border-bottom: 1px solid rgba(0, 242, 254, 0.15);
+  padding-bottom: 8px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.control-group {
+  margin-bottom: 14px;
+}
+
+.control-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.86rem;
+  margin-bottom: 6px;
+}
+
+.val-badge {
+  background: rgba(0, 242, 254, 0.15);
+  color: var(--accent-cyan);
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-family: monospace;
+  font-weight: 700;
+}
+
+input[type="range"] {
+  width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.15);
+  outline: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  cursor: pointer;
+  box-shadow: 0 0 10px var(--accent-cyan);
+  transition: transform 0.1s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+/* Dashboard Grid */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.dash-card {
+  background: rgba(4, 12, 30, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dash-card.full-width {
+  grid-column: span 2;
+}
+
+.dash-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.dash-val {
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-family: 'Courier New', monospace;
+  color: #ffffff;
+}
+
+.dash-card.highlight-cyan .dash-val { color: var(--accent-cyan); }
+.dash-card.highlight-amber .dash-val { color: var(--accent-amber); }
+
+.status-badge-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 2px;
+}
+
+.status-tag {
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.status-safe {
+  background: rgba(46, 196, 182, 0.2);
+  color: var(--success-green);
+  border: 1px solid var(--success-green);
+}
+
+.status-warning {
+  background: rgba(255, 183, 3, 0.2);
+  color: var(--accent-amber);
+  border: 1px solid var(--accent-amber);
+}
+
+.status-danger {
+  background: rgba(255, 77, 109, 0.2);
+  color: var(--danger-red);
+  border: 1px solid var(--danger-red);
+}
+
+/* Footer Section */
+.footer-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.formula-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+@media (max-width: 900px) {
+  .formula-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.formula-box {
+  background: rgba(4, 12, 30, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.formula-box h4 {
+  font-size: 0.88rem;
+  color: var(--accent-teal);
+  margin-bottom: 6px;
+}
+
+.formula-box p {
+  font-size: 0.81rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+  margin-bottom: 8px;
+}
+
+.math-eq {
+  font-size: 0.85rem;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 8px;
+  border-radius: 6px;
+  text-align: center;
+  overflow-x: auto;
+}
+</style>
+
+<div class="simulator-container">
+  <!-- Header -->
+  <header class="header glass-panel">
+    <div class="header-title-box">
+      <h1>인공 고관절 관절 가동 범위(ROM) 3D 공간벡터 시뮬레이터</h1>
+      <span class="badge">보건의료 × 기하 융합 탐구</span>
+    </div>
+    <p class="header-desc">골반 비구 평면 법선벡터와 대퇴골 가동축 벡터 사이의 공간벡터 내적, 사잇각, 정사영 길이를 통한 기하학적 관절 탈구 위험도 실시간 분석</p>
+  </header>
+
+  <!-- Main Grid -->
+  <main class="main-grid">
+    <!-- Left: 3D Viewport -->
+    <div class="canvas-card glass-panel">
+      <div class="card-title">
+        <span>📐 3D 관절 공간벡터 뷰어</span>
+        <span class="card-subtext">마우스 드래그: 3차원 회전 | 휠: 확대/축소</span>
+      </div>
+      <div id="canvas-container"></div>
+      <div class="legend-box">
+        <span class="legend-item"><span class="dot teal"></span>골반 비구 평면</span>
+        <span class="legend-item"><span class="dot cyan"></span>법선벡터 n&#x200B;⃗</span>
+        <span class="legend-item"><span class="dot amber"></span>대퇴골 축 벡터 v&#x200B;⃗</span>
+        <span class="legend-item"><span class="dot purple"></span>비구 평면 정사영 v'&#x200B;⃗</span>
+      </div>
+    </div>
+
+    <!-- Right: Sliders & Dashboard -->
+    <div class="controls-card glass-panel">
+      <!-- Input Sliders -->
+      <div class="control-section">
+        <h3 class="section-h3">🎛️ 기하학적 조작 변수 (Input)</h3>
+        
+        <div class="control-group">
+          <div class="control-header">
+            <span>대퇴골 회전/굴곡각 (&alpha;)</span>
+            <span class="val-badge" id="val-alpha">45°</span>
+          </div>
+          <input type="range" id="slider-alpha" min="0" max="90" value="45" step="1">
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>대퇴골 외반/외전각 (&beta;)</span>
+            <span class="val-badge" id="val-beta">30°</span>
+          </div>
+          <input type="range" id="slider-beta" min="0" max="60" value="30" step="1">
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>골반 비구 평면 경사각 (&gamma;)</span>
+            <span class="val-badge" id="val-gamma">40°</span>
+          </div>
+          <input type="range" id="slider-gamma" min="10" max="60" value="40" step="1">
+        </div>
+      </div>
+
+      <!-- Math Dashboard -->
+      <div class="dashboard-section">
+        <h3 class="section-h3">📊 수학적 연산 대시보드 (Output)</h3>
+        
+        <div class="dashboard-grid">
+          <div class="dash-card">
+            <span class="dash-label">단위 법선벡터 n&#x200B;⃗</span>
+            <span class="dash-val" id="out-normal">(0.64, 0.00, 0.77)</span>
+          </div>
+          <div class="dash-card">
+            <span class="dash-label">대퇴골 벡터 v&#x200B;⃗</span>
+            <span class="dash-val" id="out-femur">(1.77, 1.77, 4.33)</span>
+          </div>
+          <div class="dash-card highlight-cyan">
+            <span class="dash-label">벡터 내적값 (n&#x200B;⃗ · v&#x200B;⃗)</span>
+            <span class="dash-val" id="out-dot">4.48</span>
+          </div>
+          <div class="dash-card highlight-amber">
+            <span class="dash-label">두 벡터 사잇각 (&theta;)</span>
+            <span class="dash-val" id="out-angle">26.3°</span>
+          </div>
+          <div class="dash-card full-width">
+            <span class="dash-label">비구 평면상 정사영 길이 (|v'&#x200B;⃗|)</span>
+            <span class="dash-val" id="out-proj">2.22</span>
+          </div>
+          <div class="dash-card full-width">
+            <div class="status-badge-container">
+              <span class="dash-label">관절 가동 범위(ROM) 상태</span>
+              <span class="status-tag status-safe" id="out-status">안전 (Safe ROM)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer Math Principles -->
+  <footer class="footer-card glass-panel">
+    <h3 class="section-h3">📘 고등학교 기하 교과서 수식 원리 (Math Principles)</h3>
+    <div class="formula-grid">
+      <div class="formula-box">
+        <h4>1. 공간벡터의 내적 (Vector Inner Product)</h4>
+        <p>비구 평면의 단위 법선벡터 $\vec{n} = (n_x, n_y, n_z)$와 대퇴골 가동축 벡터 $\vec{v} = (v_x, v_y, v_z)$의 성분표현 내적 수식:</p>
+        <div class="math-eq">$$\vec{n} \cdot \vec{v} = n_x v_x + n_y v_y + n_z v_z = |\vec{n}||\vec{v}|\cos\theta$$</div>
+      </div>
+      <div class="formula-box">
+        <h4>2. 두 공간벡터가 이루는 각 ($\theta$)</h4>
+        <p>내적의 정의로부터 두 벡터가 이루는 사잇각 $\theta$를 계산하며, 비구 평면과 대퇴골 축의 교각은 $90^\circ - \theta$입니다:</p>
+        <div class="math-eq">$$\cos\theta = \frac{\vec{n} \cdot \vec{v}}{|\vec{n}||\vec{v}|} \implies \theta = \arccos\left(\frac{\vec{n} \cdot \vec{v}}{|\vec{n}||\vec{v}|}\right)$$</div>
+      </div>
+      <div class="formula-box">
+        <h4>3. 정사영의 길이 (Orthogonal Projection)</h4>
+        <p>대퇴골 축 벡터 $\vec{v}$를 골반 비구 평면 위로 정사영시킨 벡터 $\vec{v}'$의 길이는 피타고라스 정리와 삼각비를 통해 도출됩니다:</p>
+        <!-- [수정] LaTeX 문법 오타(\vec{vec{n} \cdot \vec{v}})를 표준 수식(\vec{n} \cdot \vec{v})으로 교정 -->
+        <div class="math-eq">$$|\vec{v}'| = |\vec{v}| \sin\theta = \sqrt{|\vec{v}|^2 - (\vec{n} \cdot \vec{v})^2}$$</div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function() {
+  const container = document.getElementById('canvas-container');
+  const sliderAlpha = document.getElementById('slider-alpha');
+  const sliderBeta = document.getElementById('slider-beta');
+  const sliderGamma = document.getElementById('slider-gamma');
+
+  const valAlpha = document.getElementById('val-alpha');
+  const valBeta = document.getElementById('val-beta');
+  const valGamma = document.getElementById('val-gamma');
+
+  const outNormal = document.getElementById('out-normal');
+  const outFemur = document.getElementById('out-femur');
+  const outDot = document.getElementById('out-dot');
+  const outAngle = document.getElementById('out-angle');
+  const outProj = document.getElementById('out-proj');
+  const outStatus = document.getElementById('out-status');
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x040812);
+
+  // [수정] 컨테이너 초기 크기 안전 기본값 적용
+  const initW = container.clientWidth || 600;
+  const initH = container.clientHeight || 480;
+  const camera = new THREE.PerspectiveCamera(45, initW / initH, 0.1, 1000);
+  camera.position.set(9, 7, 11);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setSize(initW, initH);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  container.appendChild(renderer.domElement);
+
+  let controls;
+  if (typeof THREE.OrbitControls !== 'undefined') {
+    controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+  }
+
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+  scene.add(ambientLight);
+
+  const dirLight = new THREE.DirectionalLight(0x00f2fe, 1.2);
+  dirLight.position.set(10, 15, 10);
+  scene.add(dirLight);
+
+  const dirLight2 = new THREE.DirectionalLight(0xffb703, 0.5);
+  dirLight2.position.set(-10, -10, -10);
+  scene.add(dirLight2);
+
+  const gridHelper = new THREE.GridHelper(16, 16, 0x00f2fe, 0x1a2b4c);
+  gridHelper.position.y = -0.01;
+  scene.add(gridHelper);
+
+  const axesHelper = new THREE.AxesHelper(3);
+  scene.add(axesHelper);
+
+  // Joint Origin
+  const originGeo = new THREE.SphereGeometry(0.2, 16, 16);
+  const originMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2, metalness: 0.8 });
+  const originMesh = new THREE.Mesh(originGeo, originMat);
+  scene.add(originMesh);
+
+  // Pelvic Acetabular Plane Group
+  const planeGroup = new THREE.Group();
+  scene.add(planeGroup);
+
+  const planeGeo = new THREE.CircleGeometry(3.5, 32);
+  const planeMat = new THREE.MeshStandardMaterial({
+    color: 0x00f2c3,
+    side: THREE.DoubleSide,
+    transparent: true,
+    opacity: 0.3,
+    roughness: 0.4
+  });
+  const planeMesh = new THREE.Mesh(planeGeo, planeMat);
+  planeGroup.add(planeMesh);
+
+  const borderGeo = new THREE.BufferGeometry().setFromPoints(
+    new THREE.Path().absarc(0, 0, 3.5, 0, Math.PI * 2, true).getPoints(64)
+  );
+  const borderMat = new THREE.LineBasicMaterial({ color: 0x00f2c3, linewidth: 2 });
+  const borderLine = new THREE.LineLoop(borderGeo, borderMat);
+  planeGroup.add(borderLine);
+
+  // Arrows
+  const normalArrow = new THREE.ArrowHelper(
+    new THREE.Vector3(0, 0, 1),
+    new THREE.Vector3(0, 0, 0),
+    2.8,
+    0x00f2fe,
+    0.5,
+    0.3
+  );
+  scene.add(normalArrow);
+
+  const femurArrow = new THREE.ArrowHelper(
+    new THREE.Vector3(1, 0, 0),
+    new THREE.Vector3(0, 0, 0),
+    5.0,
+    0xffb703,
+    0.6,
+    0.35
+  );
+  scene.add(femurArrow);
+
+  const projArrow = new THREE.ArrowHelper(
+    new THREE.Vector3(1, 0, 0),
+    new THREE.Vector3(0, 0, 0),
+    3.0,
+    0xb5179e,
+    0.4,
+    0.25
+  );
+  scene.add(projArrow);
+
+  // Projection Line (Dashed) - [수정] 동적 선분 절두체 컬링 방지
+  const projLineGeo = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(0, 0, 0),
+    new THREE.Vector3(0, 0, 0)
+  ]);
+  const projLineMat = new THREE.LineDashedMaterial({
+    color: 0xffffff,
+    dashSize: 0.2,
+    gapSize: 0.1,
+    opacity: 0.7,
+    transparent: true
+  });
+  const projLine = new THREE.Line(projLineGeo, projLineMat);
+  projLine.frustumCulled = false;
+  scene.add(projLine);
+
+  function updateGeometry() {
+    const alphaDeg = parseFloat(sliderAlpha.value);
+    const betaDeg = parseFloat(sliderBeta.value);
+    const gammaDeg = parseFloat(sliderGamma.value);
+
+    valAlpha.textContent = alphaDeg + '°';
+    valBeta.textContent = betaDeg + '°';
+    valGamma.textContent = gammaDeg + '°';
+
+    const alpha = (alphaDeg * Math.PI) / 180;
+    const beta = (betaDeg * Math.PI) / 180;
+    const gamma = (gammaDeg * Math.PI) / 180;
+
+    planeGroup.rotation.set(0, gamma, 0);
+
+    const vecN = new THREE.Vector3(Math.sin(gamma), 0, Math.cos(gamma)).normalize();
+    normalArrow.setDirection(vecN);
+    normalArrow.setLength(2.8, 0.5, 0.3);
+
+    const L = 5.0;
+    const vx = L * Math.sin(beta) * Math.cos(alpha);
+    const vy = L * Math.sin(beta) * Math.sin(alpha);
+    const vz = L * Math.cos(beta);
+    const vecV = new THREE.Vector3(vx, vy, vz);
+
+    femurArrow.setDirection(vecV.clone().normalize());
+    femurArrow.setLength(L, 0.6, 0.35);
+
+    const dotVal = vecN.dot(vecV);
+
+    let cosTheta = dotVal / (vecN.length() * vecV.length());
+    cosTheta = Math.max(-1, Math.min(1, cosTheta));
+    const thetaRad = Math.acos(cosTheta);
+    const thetaDeg = (thetaRad * 180) / Math.PI;
+
+    const vecNComponent = vecN.clone().multiplyScalar(dotVal);
+    const vecVProj = vecV.clone().sub(vecNComponent);
+    const projLen = vecVProj.length();
+
+    if (projLen > 0.001) {
+      projArrow.visible = true;
+      projArrow.setDirection(vecVProj.clone().normalize());
+      projArrow.setLength(projLen, 0.4, 0.25);
+    } else {
+      projArrow.visible = false;
+    }
+
+    projLine.geometry.setFromPoints([vecV, vecVProj]);
+    projLine.computeLineDistances();
+    projLine.geometry.computeBoundingSphere();
+
+    outNormal.textContent = `(${vecN.x.toFixed(2)}, ${vecN.y.toFixed(2)}, ${vecN.z.toFixed(2)})`;
+    outFemur.textContent = `(${vecV.x.toFixed(2)}, ${vecV.y.toFixed(2)}, ${vecV.z.toFixed(2)})`;
+    outDot.textContent = dotVal.toFixed(2);
+    outAngle.textContent = `${thetaDeg.toFixed(1)}°`;
+    outProj.textContent = projLen.toFixed(2);
+
+    if (thetaDeg >= 35 && thetaDeg <= 75) {
+      outStatus.textContent = '안전 (Safe ROM)';
+      outStatus.className = 'status-tag status-safe';
+    } else if (thetaDeg < 35) {
+      outStatus.textContent = '경고 (비구 충돌 위험)';
+      outStatus.className = 'status-tag status-warning';
+    } else {
+      outStatus.textContent = '위험 (관절 탈구 위험)';
+      outStatus.className = 'status-tag status-danger';
+    }
+  }
+
+  function handleResize() {
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    if (width <= 0 || height <= 0) return;
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height);
+  }
+
+  sliderAlpha.addEventListener('input', updateGeometry);
+  sliderBeta.addEventListener('input', updateGeometry);
+  sliderGamma.addEventListener('input', updateGeometry);
+
+  window.addEventListener('resize', handleResize);
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(handleResize);
+    ro.observe(container);
+  }
+
+  updateGeometry();
+
+  function animate() {
+    requestAnimationFrame(animate);
+    if (controls) controls.update();
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+
+</body>
+</html>

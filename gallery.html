@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>학생 3D 기하 시뮬레이터 갤러리 ✨ | 기하 수학 실험실</title>
+    <title>학생 3D 기하 시뮬레이터 전체 갤러리 (77작품) ✨ | 기하 수학 실험실</title>
     <script src="https://cdn.tailwindcss.com"></script>
 
     <!-- MathJax for LaTeX Rendering -->
@@ -21,9 +21,11 @@
     <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
 
     <style>
+        html {
+            scroll-behavior: smooth;
+        }
         body {
             font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
-            /* 기존 기하 수학 실험실과 통일된 파스텔 모눈종이 배경 */
             background-color: #fff5f8;
             background-image: radial-gradient(#fbcfe8 1px, transparent 1px);
             background-size: 20px 20px;
@@ -78,32 +80,17 @@
 
         /* 유리 질감 카드 */
         .glass-card {
-            background: rgba(255, 255, 255, 0.78);
+            background: rgba(255, 255, 255, 0.8);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.9);
-            transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255, 255, 255, 0.92);
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
         }
-        .glass-card:hover {
+        .sim-link:hover {
             transform: translateY(-6px);
             box-shadow: 0 20px 28px -8px rgba(244, 114, 182, 0.18), 0 8px 12px -6px rgba(99, 102, 241, 0.12);
-            background: rgba(255, 255, 255, 0.96);
+            background: rgba(255, 255, 255, 0.97);
             border-color: #fbcfe8;
-        }
-
-        /* 대표 발표작 강조 카드 */
-        .spotlight-card {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.94) 0%, rgba(236, 254, 255, 0.88) 55%, rgba(238, 242, 255, 0.92) 100%);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 2px solid #a5f3fc;
-            box-shadow: 0 14px 32px -10px rgba(14, 165, 233, 0.18);
-            transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .spotlight-card:hover {
-            transform: translateY(-4px);
-            border-color: #38bdf8;
-            box-shadow: 0 22px 36px -10px rgba(14, 165, 233, 0.26);
         }
 
         /* 형광펜 텍스트 강조 */
@@ -139,6 +126,20 @@
             color: #ffffff;
         }
 
+        /* 학반 필터 버튼 */
+        .class-btn {
+            transition: all 0.18s ease;
+        }
+        .class-btn.active {
+            background: #1e293b;
+            color: #ffffff;
+            border-color: #1e293b;
+            box-shadow: 0 4px 12px -2px rgba(30, 41, 59, 0.35);
+        }
+        .class-btn.active .cls-count {
+            color: #f9a8d4;
+        }
+
         .num-font {
             font-family: 'Outfit', 'Pretendard', sans-serif;
         }
@@ -159,75 +160,43 @@
                     <span>←</span>
                     <span>기하 수학 실험실 메인으로</span>
                 </a>
-                <div class="inline-flex items-center gap-2 bg-white/85 text-slate-600 text-xs font-bold px-4 py-2 rounded-full shadow-sm border border-indigo-100">
-                    <span>🧭 체험 완료</span>
-                    <span id="visitedCounter" class="num-font text-pink-600 font-extrabold text-sm">0 / 14</span>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="btnRandomOpen" class="inline-flex items-center gap-1.5 bg-gradient-to-r from-pink-500 to-indigo-500 hover:from-pink-600 hover:to-indigo-600 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full shadow-md transition-all cursor-pointer">
+                        <span>🎲</span>
+                        <span>랜덤 시뮬레이터 열어보기</span>
+                    </button>
+                    <div class="inline-flex items-center gap-2 bg-white/85 text-slate-600 text-xs font-bold px-4 py-2 rounded-full shadow-sm border border-indigo-100">
+                        <span>🧭 체험 완료</span>
+                        <span id="visitedCounter" class="num-font text-pink-600 font-extrabold text-sm">0 / 77</span>
+                    </div>
                 </div>
             </div>
 
             <div class="max-w-3xl mx-auto text-center">
                 <div class="inline-block bg-white text-pink-500 text-xs font-bold px-4 py-1.5 rounded-full mb-4 shadow-sm border border-pink-100">
-                    ✨ 2026 기하 AI 활용 코딩 프로젝트 · 수업 나눔 갤러리
+                    ✨ 2026 기하 AI 활용 코딩 프로젝트 · 전 학반 통합 전시
                 </div>
                 <h1 class="text-3xl md:text-5xl font-black text-slate-700 mb-4 tracking-tight leading-tight">
-                    우리 반 <span class="highlight text-pink-500">3D 기하 시뮬레이터</span> 갤러리
+                    학생 <span class="highlight text-pink-500">3D 기하 시뮬레이터</span> 갤러리
                 </h1>
                 <p class="text-base md:text-lg text-slate-500 font-medium leading-relaxed break-keep">
-                    관심 분야와 고등학교 기하 수식을 융합해 바이브 코딩으로 제작한 3D 웹 시뮬레이터 14종입니다.<br class="hidden md:inline">
-                    카드를 눌러 3D 도형을 회전시키고, 슬라이더를 조작하며 교과서 공식의 변화를 확인해 보세요!
+                    2학년 1~10반 학생들이 관심 분야와 고등학교 기하 수식을 융합해 제작한 3D 웹 시뮬레이터 <strong>77종</strong>입니다.<br class="hidden md:inline">
+                    반별·단원별 필터로 원하는 작품을 찾고, 3D 도형과 슬라이더를 직접 조작해 보세요!
                 </p>
             </div>
         </div>
     </header>
 
-    <main class="w-full max-w-7xl px-4 py-10 flex flex-col gap-10 relative z-10">
+    <main class="w-full max-w-7xl px-4 py-10 flex flex-col gap-7 relative z-10">
 
-        <!-- 대표 사례 발표작 Spotlight (21009) -->
-        <section aria-label="대표 발표작">
-            <div class="flex items-center gap-2 mb-3 ml-1">
-                <span class="text-xl">🎤</span>
-                <h2 class="text-lg font-black text-slate-700 tracking-tight">오늘의 대표 사례 시연작</h2>
-                <span class="bg-sky-100 text-sky-700 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border border-sky-200">LIVE DEMO</span>
-            </div>
-
-            <a href="21009.html" target="_blank" rel="noopener noreferrer" data-file="21009.html" class="sim-link block spotlight-card rounded-3xl p-6 md:p-7 group">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
-                    <div class="flex items-start gap-4">
-                        <div class="w-16 h-16 shrink-0 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-3xl shadow-sm border border-sky-200 group-hover:bg-sky-500 group-hover:text-white transition-colors duration-300">
-                            🔬
-                        </div>
-                        <div>
-                            <div class="flex flex-wrap items-center gap-2 mb-2">
-                                <span class="num-font text-xs font-extrabold bg-slate-800 text-white px-2.5 py-0.5 rounded-full">21009</span>
-                                <span class="text-xs font-bold text-sky-700 bg-sky-100 border border-sky-200 px-2.5 py-0.5 rounded-full">반도체공학 × 기하</span>
-                                <span class="text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full">공간좌표 · 구 · 정사영</span>
-                            </div>
-                            <h3 class="text-xl md:text-2xl font-black text-slate-800 group-hover:text-sky-600 transition-colors mb-1.5">
-                                반도체 방열 에폭시(EMC) 구형 충전재 3D 시뮬레이터
-                            </h3>
-                            <p class="text-slate-600 text-sm leading-relaxed font-medium break-keep">
-                                구형 충전재의 중심 좌표와 반지름, 기판 이면각을 조작하며 수선의 발 최단거리($d = |z_0|$), 접촉 단면 원 넓이($\pi(R^2-z_0^2)$), 정사영 넓이($S' = \pi R^2 \cos\theta$)를 3D로 검증합니다.
-                            </p>
-                        </div>
-                    </div>
-                    <div class="shrink-0 flex md:flex-col items-center md:items-end justify-between gap-2">
-                        <span class="inline-flex items-center gap-1.5 bg-sky-500 group-hover:bg-sky-600 text-white text-sm font-bold px-5 py-2.5 rounded-2xl shadow-md transition-colors">
-                            <span>시뮬레이터 실행</span>
-                            <span>↗</span>
-                        </span>
-                    </div>
-                </div>
-            </a>
-        </section>
-
-        <!-- 단원별 필터 및 실시간 검색 바 -->
-        <section class="glass-card rounded-3xl p-5 md:p-6">
+        <!-- 필터 및 실시간 검색 바 (단원 + 반별 교차 필터링) -->
+        <section class="glass-card rounded-3xl p-5 md:p-6 flex flex-col gap-4">
+            <!-- 1줄: 기하 단원별 필터 + 검색창 -->
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <!-- 단원별 필터 버튼 (복수 단원 융합 작품은 해당 필터 모두에 표시) -->
                 <div class="flex flex-wrap items-center gap-2" id="filterBar" role="tablist" aria-label="기하 단원 필터">
                     <button type="button" class="filter-btn active inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold bg-white/90 text-slate-600 border border-pink-100 cursor-pointer" data-filter="all">
                         <span>✨ 전체</span>
-                        <span class="count-pill num-font text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600" id="cnt-all">14</span>
+                        <span class="count-pill num-font text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600" id="cnt-all">77</span>
                     </button>
                     <button type="button" class="filter-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold bg-white/90 text-slate-600 border border-pink-100 hover:border-pink-300 cursor-pointer" data-filter="conic">
                         <span>🪐 이차곡선</span>
@@ -248,7 +217,7 @@
                 </div>
 
                 <!-- 실시간 검색 -->
-                <div class="relative w-full lg:w-72">
+                <div class="relative w-full lg:w-72 shrink-0">
                     <input
                         type="search"
                         id="searchInput"
@@ -259,14 +228,28 @@
                 </div>
             </div>
 
-            <!-- 조작 안내 팁 -->
-            <div class="mt-4 pt-3.5 border-t border-pink-100/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 font-medium">
-                <div>💡 <strong class="text-slate-700">탐구 팁:</strong> 관심 있는 시뮬레이터 2~3개를 열어 <strong class="text-pink-600">슬라이더 조작값</strong>과 <strong class="text-indigo-600">대시보드 수식 결과</strong>가 일치하는지 확인해 보세요.</div>
-                <div class="text-slate-400">모든 시뮬레이터는 새 탭으로 열립니다 ↗</div>
+            <!-- 2줄: 반별(1~10반) 빠른 필터 칩 -->
+            <div class="pt-3.5 border-t border-pink-100/80 flex flex-wrap items-center gap-1.5" id="classBar" aria-label="학반 필터">
+                <span class="text-xs font-extrabold text-slate-500 mr-1.5">🏫 학반별 보기:</span>
+                <button type="button" class="class-btn active px-3 py-1 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 cursor-pointer" data-class="all">
+                    전체
+                </button>
+                <!-- 1~10반 버튼은 JS에서 인원수와 함께 자동 생성 -->
+            </div>
+
+            <!-- 3줄: 표시 건수 + 정렬 토글 -->
+            <div class="pt-3 border-t border-pink-100/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 font-medium">
+                <div id="resultSummary">
+                    전체 <strong class="text-slate-700 num-font">77</strong>작품 중 <strong class="text-pink-600 num-font" id="visibleCount">77</strong>개 표시 중 · 모든 시뮬레이터는 새 탭으로 열립니다 ↗
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" id="btnSortId" class="px-3 py-1 rounded-full bg-slate-800 text-white font-bold cursor-pointer transition">학번순</button>
+                    <button type="button" id="btnSortShuffle" class="px-3 py-1 rounded-full bg-white hover:bg-pink-50 text-slate-600 border border-pink-200 font-bold cursor-pointer transition">🔀 랜덤 섞기</button>
+                </div>
             </div>
         </section>
 
-        <!-- 학생 시뮬레이터 14종 카드 그리드 -->
+        <!-- 학생 시뮬레이터 전체 카드 그리드 (최초 1회 생성 후 CSS 토글로 고속 필터링) -->
         <section aria-label="학생 시뮬레이터 목록">
             <div id="galleryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
 
@@ -274,11 +257,20 @@
             <div id="emptyState" class="hidden glass-card rounded-3xl p-12 text-center">
                 <div class="text-4xl mb-3">🔎</div>
                 <p class="text-slate-700 font-bold text-lg mb-1">조건에 맞는 시뮬레이터가 없습니다</p>
-                <p class="text-slate-400 text-sm">다른 단원 버튼을 누르거나 검색어를 지워보세요.</p>
+                <p class="text-slate-400 text-sm mb-4">다른 반이나 단원 버튼을 누르거나 검색어를 지워보세요.</p>
+                <button type="button" id="btnResetFilters" class="px-4 py-2 rounded-full bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold cursor-pointer transition">
+                    필터 전체 초기화
+                </button>
             </div>
         </section>
 
     </main>
+
+    <!-- 맨 위로 플로팅 버튼 -->
+    <button type="button" id="btnScrollTop" aria-label="맨 위로 이동"
+            class="fixed bottom-6 right-6 z-40 w-12 h-12 rounded-full bg-slate-800/90 hover:bg-pink-500 text-white shadow-lg flex items-center justify-center text-lg font-bold opacity-0 pointer-events-none transition-all duration-200 cursor-pointer">
+        ↑
+    </button>
 
     <footer class="w-full text-slate-400 py-10 text-center mt-auto">
         <p class="mb-2 font-bold text-slate-400 text-sm">Made with 🤍 for Geometry Class</p>
@@ -287,187 +279,1008 @@
 
     <script>
     (function () {
-        const STORAGE_KEY = 'geo_gallery_visited_v2';
+        'use strict';
+
+        const STORAGE_KEY = 'geo_gallery_visited_v3';
 
         // =====================================================================
-        // 학생 14명 전체 3D 기하 시뮬레이터 정적 메타데이터 (규격 완전 통일)
+        // 전체 학생 3D 기하 시뮬레이터 메타데이터 (77종 · 루트 폴더 학번.html)
         // =====================================================================
         const PROJECTS = [
-            {
-                id: '20107',
-                file: '20107.html',
-                icon: '🚗',
-                unit: 'conic',
-                extraUnits: ['projection'],
-                unitLabel: '이차곡선 · 정사영',
-                major: '전기전자 · 자율주행 × 기하',
-                title: '자율주행 LiDAR 센서 타원 음영 & 정사영 시뮬레이터',
-                desc: 'LiDAR 빔의 설치 높이와 경사각 $\\theta$, 빔 반지름 $r$에 따라 지면에 투영되는 타원 영역의 넓이와 두 초점 좌표를 분석합니다.',
-                formula: '$S\' = \\frac{\\pi r^2}{\\cos\\theta},\\; c = r\\tan\\theta$',
-                theme: 'sky'
-            },
-            {
-                id: '20125',
-                file: '20125.html',
-                icon: '🛰️',
-                unit: 'vector',
-                extraUnits: ['projection'],
-                unitLabel: '공간벡터 · 정사영',
-                major: '천문학 × 기하',
-                title: '인공위성 태양광 패널 정사영 및 방향벡터 내적 분석기',
-                desc: '태양광 패널의 법선벡터 $\\vec{n}$과 태양광 방향벡터 $\\vec{u}$의 내적으로 사잇각 $\\theta$와 유효 수광 정사영 넓이 $S\'$를 계산합니다.',
-                formula: '$\\cos\\theta = \\frac{|\\vec{n}\\cdot\\vec{u}|}{|\\vec{n}||\\vec{u}|},\\; S\' = S\\cos\\theta$',
-                theme: 'cyan'
-            },
-            {
-                id: '20223',
-                file: '20223.html',
-                icon: '🔭',
-                unit: 'conic',
-                unitLabel: '이차곡선',
-                major: '화학공학과 × 기하',
-                title: '타원 입자/파동 집속 기하학 시뮬레이터',
-                desc: '타원 광학 챔버의 장·단반경과 반사점 위치를 조절하며 두 초점 거리의 합 $2a$와 입사각·반사각 일치($\\theta_1=\\theta_2$)를 검증합니다.',
-                formula: '$\\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1,\\; \\theta_1 = \\theta_2$',
-                theme: 'indigo'
-            },
-            {
-                id: '20314',
-                file: '20314.html',
-                icon: '📐',
-                unit: 'vector',
-                extraUnits: ['projection'],
-                unitLabel: '공간벡터 · 정사영',
-                major: '전자공학 × 기하',
-                title: '법선벡터 내적 기반 이면각 & 정사영 수리 모델링',
-                desc: '기준평면 $\\alpha$와 경사평면 $\\beta$의 법선벡터 내적으로 이면각 $\\theta$를 구하고, 원본 넓이 $S$의 정사영 넓이 변화를 시각화합니다.',
-                formula: '$\\cos\\theta = \\frac{|\\vec{n}_1\\cdot\\vec{n}_2|}{|\\vec{n}_1||\\vec{n}_2|},\\; S\' = S\\cos\\theta$',
-                theme: 'purple'
-            },
-            {
-                id: '20324',
-                file: '20324.html',
-                icon: '💡',
-                unit: 'projection',
-                unitLabel: '공간도형 · 정사영',
-                major: '간호학 × 기하',
-                title: '수술용 무영등 평면 투영 및 정사영 면적 분석기',
-                desc: '원형 무영등의 반지름 $R$, 높이 $h$, 이면각 $\\theta$ 변화에 따라 수술 평면에 투영되는 타원 축 길이와 정사영 넓이를 분석합니다.',
-                formula: '$S\' = \\pi R^2 \\cos\\theta$',
-                theme: 'emerald'
-            },
-            {
-                id: '20416',
-                file: '20416.html',
-                icon: '🧬',
-                unit: 'sphere',
-                extraUnits: ['projection'],
-                unitLabel: '공간좌표 · 구 · 정사영',
-                major: '약학 × 기하',
-                title: '수용체-결합제 입체 결합 구역 및 정사영 분석 시뮬레이터',
-                desc: '두 구의 반지름과 중심 거리, 결합축 기울기에 따라 형성되는 교선 원의 결합 단면적 $S$와 $xy$평면 정사영 넓이를 탐구합니다.',
-                formula: '$r_{\\text{int}} = \\sqrt{R^2 - d_1^2},\\; S\' = S\\cos\\theta$',
-                theme: 'amber'
-            },
-            {
-                id: '20605',
-                file: '20605.html',
-                icon: '🩺',
-                unit: 'sphere',
-                unitLabel: '공간좌표 · 구',
-                major: '보건·간호학과 × 기하',
-                title: '인체 구형 장기(종양) 3D 타겟팅 및 공간거리 시뮬레이터',
-                desc: '종양 구의 중심 좌표와 반지름, 외부 타겟점의 공간좌표를 조절하며 중심 거리 $d$와 표면 최단 거리 $|d-R|$를 계산합니다.',
-                formula: '$(x-a)^2 + (y-b)^2 + (z-c)^2 = R^2$',
-                theme: 'rose'
-            },
-            {
-                id: '20620',
-                file: '20620.html',
-                icon: '🧪',
-                unit: 'projection',
-                unitLabel: '공간도형 · 정사영',
-                major: '화학공학 × 기하',
-                title: '밀폐 반응 용기 단면 분석 타원체와 정사영 넓이 시뮬레이터',
-                desc: '회전타원체의 수평·높이 반지름과 절단 평면 경사각 $\\theta$에 따른 3D 절단 단면 넓이 $S$와 바닥 정사영 넓이 $S\'$를 비교합니다.',
-                formula: '$S\' = S\\cos\\theta$',
-                theme: 'sky'
-            },
-            {
-                id: '20704',
-                file: '20704.html',
-                icon: '💎',
-                unit: 'sphere',
-                unitLabel: '공간좌표 · 구',
-                major: '신소재공학 × 기하',
-                title: '결정 격자 구조 3D 공간좌표 분석기',
-                desc: '단순·체심·면심입방(SC·BCC·FCC) 격자에서 최단 인접 원자 거리 $d$, 구의 방정식, 공간 충진 비율(APF)을 탐구합니다.',
-                formula: '$d_{\\text{BCC}} = \\frac{\\sqrt{3}}{2}L,\\; d_{\\text{FCC}} = \\frac{\\sqrt{2}}{2}L$',
-                theme: 'indigo'
-            },
-            {
-                id: '20715',
-                file: '20715.html',
-                icon: '💊',
-                unit: 'vector',
-                unitLabel: '공간벡터',
-                major: '신약개발 × 공간벡터',
-                title: '공간벡터 내적 기반 약물-수용체 정합 3D 시뮬레이터',
-                desc: '수용체 결합면 법선벡터 $\\vec{u}$와 약물 접근 방향벡터 $\\vec{v}$의 내적과 사잇각 $\\theta$를 통해 입체 결합 적합도를 평가합니다.',
-                formula: '$\\cos\\theta = \\frac{\\vec{u}\\cdot\\vec{v}}{|\\vec{u}||\\vec{v}|}$',
-                theme: 'amber'
-            },
-            {
-                id: '20809',
-                file: '20809.html',
-                icon: '🏥',
-                unit: 'conic',
-                unitLabel: '이차곡선',
-                major: '간호학 × 기하',
-                title: '체외 충격파 쇄석기(ESWL) 타원 반사 기하 시뮬레이터',
-                desc: '타원 반사경의 한 초점에서 발사된 충격파가 다른 초점으로 집속되는 원리와 거리 합 $\\overline{F\'P}+\\overline{PF}=2a$를 확인합니다.',
-                formula: '$\\overline{F\'P} + \\overline{PF} = 2a$',
-                theme: 'pink'
-            },
-            {
-                id: '20822',
-                file: '20822.html',
-                icon: '🛡️',
-                unit: 'vector',
-                unitLabel: '공간벡터',
-                major: 'AI 보안 × 기하',
-                title: '3D 안면 생체 보안: 법선벡터 & 코사인 유사도 시뮬레이터',
-                desc: '등록 기준면과 스캔 안면의 두 법선벡터 내적으로 코사인 유사도와 사잇각 $\\theta$를 계산해 생체 인증 승인 여부를 판별합니다.',
-                formula: '$\\cos\\theta = \\frac{\\vec{n}_{\\text{ref}}\\cdot\\vec{n}_{\\text{user}}}{|\\vec{n}_{\\text{ref}}||\\vec{n}_{\\text{user}}|}$',
-                theme: 'emerald'
-            },
-            {
-                id: '21009',
-                file: '21009.html',
-                icon: '🔬',
-                unit: 'sphere',
-                extraUnits: ['projection'],
-                unitLabel: '공간좌표 · 구 · 정사영',
-                major: '반도체공학 × 기하',
-                title: '반도체 방열 에폭시(EMC) 구형 충전재 3D 시뮬레이터',
-                desc: '구형 충전재와 기판($z=0$) 사이의 수선의 발, 접촉 단면 원 넓이, 기판 이면각 $\\theta$에 따른 정사영 넓이를 실시간 분석합니다.',
-                formula: '$S_{\\text{cross}} = \\pi(R^2-z_0^2),\\; S\' = \\pi R^2\\cos\\theta$',
-                theme: 'cyan',
-                featured: true
-            },
-            {
-                id: '21016',
-                file: '21016.html',
-                icon: '🎂',
-                unit: 'projection',
-                unitLabel: '공간도형 · 정사영',
-                major: '파티시엘 × 기하',
-                title: '다층 케이크 & 쇼케이스 정사영 단면 분석 시뮬레이터',
-                desc: '케이크 반지름, 높이, 조명 투영 이면각 $\\theta$ 변화에 따라 바닥에 투영되는 정사영 넓이 $S\' = S\\cos\\theta$와 비율을 시각화합니다.',
-                formula: '$S\' = \\pi r^2 \\cos\\theta$',
-                theme: 'purple'
-            }
-        ];
+    {
+        "id": "20104",
+        "classNum": 1,
+        "icon": "💊",
+        "unit": "vector",
+        "unitLabel": "공간벡터 · 정사영",
+        "major": "고교 기하 교과 융합 프로젝트",
+        "title": "3D 공간좌표와 벡터 내적 기반 분자 구조 & 정사영 시뮬레이터",
+        "desc": "화학공학(분자 설계) × 간호학(약물 수용체 결합) × 기하 교과 융합 프로젝트",
+        "formula": "$S = \\frac{1}{2} |\\vec{u} \\times \\vec{v}|$",
+        "theme": "sky",
+        "extraUnits": [
+            "projection"
+        ]
+    },
+    {
+        "id": "20107",
+        "classNum": 1,
+        "icon": "🚗",
+        "unit": "conic",
+        "unitLabel": "이차곡선 · 정사영",
+        "major": "전기전자 · 자율주행 × 기하",
+        "title": "자율주행 LiDAR 센서 타원 음영 & 정사영 시뮬레이터",
+        "desc": "LiDAR 빔의 설치 높이와 경사각 $\\theta$, 빔 반지름 $r$에 따라 지면에 투영되는 타원 영역의 넓이와 두 초점 좌표를 분석합니다.",
+        "formula": "$S' = \\frac{\\pi r^2}{\\cos\\theta},\\; c = r\\tan\\theta$",
+        "theme": "sky",
+        "extraUnits": [
+            "projection"
+        ]
+    },
+    {
+        "id": "20112",
+        "classNum": 1,
+        "icon": "🛡️",
+        "unit": "conic",
+        "unitLabel": "이차곡선",
+        "major": "정보보안 × 고교 기하",
+        "title": "비대칭 암호 신호 집중 방화벽 시뮬레이터",
+        "desc": "이차곡선(타원)의 초점 반사 성질 기반 무선 암호키 신호 집중 및 도청 방지 방화벽 모델링",
+        "formula": "$\\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1$",
+        "theme": "indigo"
+    },
+    {
+        "id": "20114",
+        "classNum": 1,
+        "icon": "🩺",
+        "unit": "conic",
+        "unitLabel": "이차곡선",
+        "major": "수의학과 × 고등 기하",
+        "title": "동물의 대동맥 및 관절 단면 타원 곡률 시뮬레이터",
+        "desc": "수학(기하) 이차곡선 단원 타원 방정식 원리를 이용한 수의 영상의학 단면 기하 분석",
+        "formula": "$\\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1$",
+        "theme": "purple"
+    },
+    {
+        "id": "20116",
+        "classNum": 1,
+        "icon": "🔧",
+        "unit": "vector",
+        "unitLabel": "공간벡터",
+        "major": "화학공학과 × 고교 기하",
+        "title": "열교환기 관형(Tubular) 패킹 구조 3D 시뮬레이터",
+        "desc": "공간 직선의 방정식과 꼬인 위치 최단 거리 & 충전 구체 기하학적 해석",
+        "formula": "$\\vec{d} = (u, v, w)$",
+        "theme": "emerald"
+    },
+    {
+        "id": "20117",
+        "classNum": 1,
+        "icon": "💉",
+        "unit": "projection",
+        "unitLabel": "공간도형 · 정사영",
+        "major": "간호학과 × 고교 기하 (공간도형)",
+        "title": "주사 투여 각도에 따른 피부 면적 정사영 시뮬레이터",
+        "desc": "주사 바늘의 3D 원형 절단면(넓이 $S$)이 피부 표면 평면과 이면각 $\\theta$를 이룰 때, 피부 평면상에 수직으로 투사되어 형성되는 접촉 영역은 타원형 정사영(넓이 $S'$)…",
+        "formula": "$S' = S\\cos\\theta$",
+        "theme": "amber"
+    },
+    {
+        "id": "20122",
+        "classNum": 1,
+        "icon": "💉",
+        "unit": "projection",
+        "unitLabel": "정사영 · 공간벡터",
+        "major": "2022 개정 교육과정 《기하》 연계",
+        "title": "AI 자율주행 LiDAR × 공간도형 정사영 시뮬레이터",
+        "desc": "자율주행 차량의 LiDAR(라이다) 센서가 3차원 공간으로 발사하는 레이저 주사 평면과 도로 평면의 관계를 고등학교 기하의 공간도형, 이면각, 정사영 원리로 도식화합니다.",
+        "formula": "$\\vec{n}_1=(0,1,0)$",
+        "theme": "rose",
+        "extraUnits": [
+            "vector"
+        ]
+    },
+    {
+        "id": "20125",
+        "classNum": 1,
+        "icon": "🛰️",
+        "unit": "vector",
+        "unitLabel": "공간벡터 · 정사영",
+        "major": "천문학 × 기하",
+        "title": "인공위성 태양광 패널 정사영 및 방향벡터 내적 분석기",
+        "desc": "태양광 패널의 법선벡터 $\\vec{n}$과 태양광 방향벡터 $\\vec{u}$의 내적으로 사잇각 $\\theta$와 유효 수광 정사영 넓이 $S'$를 계산합니다.",
+        "formula": "$\\cos\\theta = \\frac{|\\vec{n}\\cdot\\vec{u}|}{|\\vec{n}||\\vec{u}|},\\; S' = S\\cos\\theta$",
+        "theme": "cyan",
+        "extraUnits": [
+            "projection"
+        ]
+    },
+    {
+        "id": "20204",
+        "classNum": 2,
+        "icon": "⚛️",
+        "unit": "projection",
+        "unitLabel": "정사영 · 공간좌표 · 구",
+        "major": "화학공학 · 물리학 × 기하 융합",
+        "title": "분자 공간 점유 모델과 구의 교차 단면 · 정사영 시뮬레이터",
+        "desc": "고등학교 기하 [공간도형과 공간좌표] 융합 탐구 포트폴리오",
+        "formula": "$x = \\frac{R^2 - r^2 + d^2}{2d} = d_1$",
+        "theme": "sky",
+        "extraUnits": [
+            "sphere"
+        ]
+    },
+    {
+        "id": "20206",
+        "classNum": 2,
+        "icon": "☀️",
+        "unit": "projection",
+        "unitLabel": "공간도형 · 정사영",
+        "major": "고교 기하 세특",
+        "title": "경사지 구조물 이면각 & 정사영 시뮬레이터",
+        "desc": "토목 단지 설계 및 일조권·그림자 면적 분석을 위한 순수 기하학적 3D 모델링",
+        "formula": "$S' = S \\cos \\theta$",
+        "theme": "cyan"
+    },
+    {
+        "id": "20208",
+        "classNum": 2,
+        "icon": "⚛️",
+        "unit": "vector",
+        "unitLabel": "공간벡터",
+        "major": "고교 기하 × 공간벡터 탐구",
+        "title": "분자 삼차원 입체 구조의 공간좌표 모델링 및 결합 벡터 내적 분석",
+        "desc": "분자 삼차원 입체 구조의 공간좌표 모델링 및 결합 벡터 내적 분석의 기하학적 변수를 슬라이더로 조작하며 3D 도형과 교과서 수식 변화를 실시간으로 탐구합니다.",
+        "formula": "$\\vec{OA} = (x_1, y_1, z_1)$",
+        "theme": "indigo"
+    },
+    {
+        "id": "20210",
+        "classNum": 2,
+        "icon": "⚛️",
+        "unit": "vector",
+        "unitLabel": "공간벡터",
+        "major": "기하 : 공간좌표와 벡터 내적",
+        "title": "이산화탄소 (CO₂) 공간좌표 변환 및 벡터 내적 결합각 분석기",
+        "desc": "단백질 및 미시 유기 분자 구조 해석을 위한 고교 기하(공간벡터 내적) 3D 시뮬레이터",
+        "formula": "$\\vec{v}_1 = (x_1, y_1, z_1)$",
+        "theme": "purple"
+    },
+    {
+        "id": "20221",
+        "classNum": 2,
+        "icon": "🦴",
+        "unit": "vector",
+        "unitLabel": "공간벡터",
+        "major": "보건의료 × 기하 융합 탐구",
+        "title": "인공 고관절 관절 가동 범위(ROM) 3D 공간벡터 시뮬레이터",
+        "desc": "골반 비구 평면 법선벡터와 대퇴골 가동축 벡터 사이의 공간벡터 내적, 사잇각, 정사영 길이를 통한 기하학적 관절 탈구 위험도 실시간 분석",
+        "formula": "$\\vec{n} = (n_x, n_y, n_z)$",
+        "theme": "emerald"
+    },
+    {
+        "id": "20222",
+        "classNum": 2,
+        "icon": "🦴",
+        "unit": "vector",
+        "unitLabel": "공간벡터",
+        "major": "물리치료학과 × 기하 융합",
+        "title": "인체 관절 가동 범위(ROM) 분석 3D 시뮬레이터",
+        "desc": "고등학교 기하: 공간벡터의 내적 및 두 벡터가 이루는 사잇각 분석",
+        "formula": "$\\vec{u} = (u_x, u_y, u_z)$",
+        "theme": "amber"
+    },
+    {
+        "id": "20223",
+        "classNum": 2,
+        "icon": "🔭",
+        "unit": "conic",
+        "unitLabel": "이차곡선",
+        "major": "화학공학과 × 기하",
+        "title": "타원 입자/파동 집속 기하학 시뮬레이터",
+        "desc": "타원 광학 챔버의 장·단반경과 반사점 위치를 조절하며 두 초점 거리의 합 $2a$와 입사각·반사각 일치($\\theta_1=\\theta_2$)를 검증합니다.",
+        "formula": "$\\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1,\\; \\theta_1 = \\theta_2$",
+        "theme": "indigo"
+    },
+    {
+        "id": "20306",
+        "classNum": 3,
+        "icon": "🧪",
+        "unit": "vector",
+        "unitLabel": "공간벡터 · 정사영",
+        "major": "화학공학 × 고교 기하 (벡터 내적 & 정사영)",
+        "title": "전구약물 에스터 가수분해 입체 장애 3D 기하 시뮬레이터",
+        "desc": "전구약물 에스터 가수분해 입체 장애 3D 기하 시뮬레이터의 기하학적 변수를 슬라이더로 조작하며 3D 도형과 교과서 수식 변화를 실시간으로 탐구합니다.",
+        "formula": "$S' = S \\cos\\alpha$",
+        "theme": "pink",
+        "extraUnits": [
+            "projection"
+        ]
+    },
+    {
+        "id": "20314",
+        "classNum": 3,
+        "icon": "📐",
+        "unit": "vector",
+        "unitLabel": "공간벡터 · 정사영",
+        "major": "전자공학 × 기하",
+        "title": "법선벡터 내적 기반 이면각 & 정사영 수리 모델링",
+        "desc": "기준평면 $\\alpha$와 경사평면 $\\beta$의 법선벡터 내적으로 이면각 $\\theta$를 구하고, 원본 넓이 $S$의 정사영 넓이 변화를 시각화합니다.",
+        "formula": "$\\cos\\theta = \\frac{|\\vec{n}_1\\cdot\\vec{n}_2|}{|\\vec{n}_1||\\vec{n}_2|},\\; S' = S\\cos\\theta$",
+        "theme": "purple",
+        "extraUnits": [
+            "projection"
+        ]
+    },
+    {
+        "id": "20317",
+        "classNum": 3,
+        "icon": "💉",
+        "unit": "vector",
+        "unitLabel": "공간벡터",
+        "major": "간호학 × 공간벡터",
+        "title": "관절 가동 범위(ROM) & 정맥 주사 관입 각도의 공간벡터 내적 시뮬레이터",
+        "desc": "3D 공간좌표 상의 두 벡터 성분을 이용한 내적 및 사잇각(도형적 이면각/관입각) 실시간 산출",
+        "formula": "$\\vec{u} \\cdot \\vec{v} = u_x v_x + u_y v_y + u_z v_z$",
+        "theme": "cyan"
+    },
+    {
+        "id": "20320",
+        "classNum": 3,
+        "icon": "⚡",
+        "unit": "conic",
+        "unitLabel": "이차곡선",
+        "major": "간호학과 × 고교 기하 (이차곡선)",
+        "title": "의료용 체외 충격파(ESWL) 타원 반사 시뮬레이터",
+        "desc": "의료용 체외 충격파(ESWL) 타원 반사 시뮬레이터의 기하학적 변수를 슬라이더로 조작하며 3D 도형과 교과서 수식 변화를 실시간으로 탐구합니다.",
+        "formula": "$\\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1 \\quad (c = \\sqrt{a^2 - b^2})$",
+        "theme": "indigo"
+    },
+    {
+        "id": "20322",
+        "classNum": 3,
+        "icon": "📡",
+        "unit": "projection",
+        "unitLabel": "공간도형 · 정사영",
+        "major": "전자공학 × 공간기하",
+        "title": "차세대 자율주행 LiDAR 센서 3D 공간좌표 & 정사영 시뮬레이터",
+        "desc": "전자공학 × 고등학교 기하 (공간도형, 공간좌표, 정사영, 이면각)",
+        "formula": "$d = \\sqrt{x^2+y^2+z^2}$",
+        "theme": "purple"
+    },
+    {
+        "id": "20323",
+        "classNum": 3,
+        "icon": "🩻",
+        "unit": "vector",
+        "unitLabel": "공간벡터",
+        "major": "화학공학 / 바이오광학 융합",
+        "title": "현미경 이중 조명 광선의 공간벡터 사잇각 시뮬레이터",
+        "desc": "3D 입체 현미경의 두 광선 방향벡터와 내적(Dot Product) 기반 사잇각 분석",
+        "formula": "$\\vec{u} = (x_1, y_1, z_1)$",
+        "theme": "emerald"
+    },
+    {
+        "id": "20324",
+        "classNum": 3,
+        "icon": "💡",
+        "unit": "projection",
+        "unitLabel": "공간도형 · 정사영",
+        "major": "간호학 × 기하",
+        "title": "수술용 무영등 평면 투영 및 정사영 면적 분석기",
+        "desc": "원형 무영등의 반지름 $R$, 높이 $h$, 이면각 $\\theta$ 변화에 따라 수술 평면에 투영되는 타원 축 길이와 정사영 넓이를 분석합니다.",
+        "formula": "$S' = \\pi R^2 \\cos\\theta$",
+        "theme": "emerald"
+    },
+    {
+        "id": "20402",
+        "classNum": 4,
+        "icon": "📐",
+        "unit": "vector",
+        "unitLabel": "공간벡터",
+        "major": "화학교육 / 식품공학",
+        "title": "메테인(CH₄) 결합각 & 위치벡터 3D 시뮬레이터",
+        "desc": "고등학교 기하 교과서(공간좌표, 벡터 내적, 정사면체 부피) 융합 세특 탐구",
+        "formula": "$\\vec{u} = \\overrightarrow{CH_1}$",
+        "theme": "rose"
+    },
+    {
+        "id": "20403",
+        "classNum": 4,
+        "icon": "🎯",
+        "unit": "vector",
+        "unitLabel": "공간벡터",
+        "major": "체육교육 × 기하 융합 세특",
+        "title": "양궁 조준 보정의 평면벡터 성분 및 내적 시뮬레이터",
+        "desc": "양궁 조준 보정의 평면벡터 성분 및 내적 시뮬레이터의 기하학적 변수를 슬라이더로 조작하며 3D 도형과 교과서 수식 변화를 실시간으로 탐구합니다.",
+        "formula": "$\\vec{c} = \\vec{a} + \\vec{b} = (a_1+b_1, a_2+b_2)$",
+        "theme": "pink"
+    },
+    {
+        "id": "20406",
+        "classNum": 4,
+        "icon": "🦴",
+        "unit": "projection",
+        "unitLabel": "정사영 · 공간벡터",
+        "major": "기하 교과 연계",
+        "title": "3관절 공간 로봇 팔 궤적 & 정사영 시뮬레이터",
+        "desc": "순수 고교 기하 수식(공간좌표, 구의 방정식, 벡터 내적, 정사영) 기반 3D 메커니즘 분석",
+        "formula": "$S' = S\\cos\\theta$",
+        "theme": "sky",
+        "extraUnits": [
+            "vector"
+        ]
+    },
+    {
+        "id": "20409",
+        "classNum": 4,
+        "icon": "🫀",
+        "unit": "vector",
+        "unitLabel": "공간벡터",
+        "major": "간호학과 × 고교 기하 융합 세특",
+        "title": "CPR 공간좌표 & 벡터 내적 시뮬레이터",
+        "desc": "심폐소생술 손 압박 위치 벡터와 가슴 수직 기준 벡터의 내적 분석",
+        "formula": "$d = \\sqrt{x^2 + z^2}$",
+        "theme": "cyan"
+    },
+    {
+        "id": "20410",
+        "classNum": 4,
+        "icon": "🧬",
+        "unit": "vector",
+        "unitLabel": "공간벡터",
+        "major": "생화학 × 신약개발 세특",
+        "title": "DNA 이중나선(Helix) 공간원기둥 및 위치벡터 시뮬레이터",
+        "desc": "DNA 이중나선(Helix) 공간원기둥 및 위치벡터 시뮬레이터의 기하학적 변수를 슬라이더로 조작하며 3D 도형과 교과서 수식 변화를 실시간으로 탐구합니다.",
+        "formula": "$Q(t) = (R \\cos(t+\\pi), c \\cdot t, R \\sin(t+\\pi))$",
+        "theme": "indigo"
+    },
+    {
+        "id": "20415",
+        "classNum": 4,
+        "icon": "🧪",
+        "unit": "sphere",
+        "unitLabel": "공간좌표 · 구 · 정사영",
+        "major": "화학공학 세특",
+        "title": "화학 촉매 다공성 구조 3D 공간기하학 시뮬레이터",
+        "desc": "공간좌표 상에서 임의의 중심 $C(x_0, y_0, z_0)$와 반지름 $R$을 갖는 촉매 구의 방정식은 $(x-x_0)^2 + (y-y_0)^2 + (z-z_0)^2 = R^2$입니다.",
+        "formula": "$\\theta = \\arccos(\\frac{1}{3}) \\approx 70.53^\\circ$",
+        "theme": "purple",
+        "extraUnits": [
+            "projection"
+        ]
+    },
+    {
+        "id": "20416",
+        "classNum": 4,
+        "icon": "🧬",
+        "unit": "sphere",
+        "unitLabel": "공간좌표 · 구 · 정사영",
+        "major": "약학 × 기하",
+        "title": "수용체-결합제 입체 결합 구역 및 정사영 분석 시뮬레이터",
+        "desc": "두 구의 반지름과 중심 거리, 결합축 기울기에 따라 형성되는 교선 원의 결합 단면적 $S$와 $xy$평면 정사영 넓이를 탐구합니다.",
+        "formula": "$r_{\\text{int}} = \\sqrt{R^2 - d_1^2},\\; S' = S\\cos\\theta$",
+        "theme": "amber",
+        "extraUnits": [
+            "projection"
+        ]
+    },
+    {
+        "id": "20422",
+        "classNum": 4,
+        "icon": "🩻",
+        "unit": "projection",
+        "unitLabel": "공간도형 · 정사영",
+        "major": "보건·의료 융합",
+        "title": "CT/MRI 의료 영상 스캐닝: 구의 절단 단면 및 정사영 3D 시뮬레이터",
+        "desc": "3차원 장기(구)의 임의 절단 평면 단면 원과 $xy$-평면 감지기로의 정사영 넓이 역계산 모델",
+        "formula": "$r' = \\sqrt{r^2 - d^2} \\quad (0 \\le d < r)$",
+        "theme": "amber"
+    },
+    {
+        "id": "20424",
+        "classNum": 4,
+        "icon": "⚡",
+        "unit": "conic",
+        "unitLabel": "이차곡선",
+        "major": "기하 × 의공학 융합 세특 포트폴리오",
+        "title": "체외 충격파 쇄석기(ESWL) 타원 반사 및 초점 집속 시뮬레이터",
+        "desc": "타원의 방정식 $\\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1$ 위 한 점 $P(x_1, y_1)$에서의 법선 벡터는 $\\vec{n} = \\left(\\frac{x…",
+        "formula": "$\\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1$",
+        "theme": "rose"
+    },
+    {
+        "id": "20504",
+        "classNum": 5,
+        "icon": "🧬",
+        "unit": "projection",
+        "unitLabel": "정사영 · 공간벡터",
+        "major": "생명과학 × 고교 기하 융합",
+        "title": "3D 세포 타원체 단면 정사영 투영 시뮬레이터",
+        "desc": "3차원 타원체 방정식과 관측 공간벡터 내적 기반 투영 면적 기하 분석",
+        "formula": "$\\frac{x^2}{a^2} + \\frac{y^2}{b^2} + \\frac{z^2}{c^2} = 1$",
+        "theme": "pink",
+        "extraUnits": [
+            "vector"
+        ]
+    },
+    {
+        "id": "20507",
+        "classNum": 5,
+        "icon": "🩻",
+        "unit": "projection",
+        "unitLabel": "공간도형 · 정사영",
+        "major": "간호 · 방사선학 × 공간도형 및 정사영",
+        "title": "3D CT/X-Ray 단층 촬영의 정사영 및 이면각 투영 시뮬레이터",
+        "desc": "구 구조물(병변)의 공간도형 원리와 검출 평면 이면각(θ)에 따른 정사영 넓이 변환 분석",
+        "formula": "$(x)^2 + (y)^2 + (z)^2 = r^2$",
+        "theme": "sky"
+    },
+    {
+        "id": "20509",
+        "classNum": 5,
+        "icon": "☀️",
+        "unit": "projection",
+        "unitLabel": "공간도형 · 정사영",
+        "major": "공학계열 × 공간도형·이면각",
+        "title": "태양광 패널 및 건축 구조의 공간 정사영 대시보드",
+        "desc": "본 시뮬레이터는 물리학적 일사량이나 태양 위치 공식을 배제하고, 오직 고등학교 기하 교과서의 [공간도형과 공간좌표] 단원 수식만을 적용합니다.",
+        "formula": "$\\vec{k} = (0, 0, 1)$",
+        "theme": "cyan"
+    },
+    {
+        "id": "20510",
+        "classNum": 5,
+        "icon": "⚛️",
+        "unit": "vector",
+        "unitLabel": "공간벡터",
+        "major": "고교 기하 × 화학공학 융합",
+        "title": "메테인(CH₄) 분자 결합 구조의 공간벡터 및 결합각 시뮬레이터",
+        "desc": "3차원 공간좌표와 벡터 내적 수식을 이용한 분자 결합각 및 정사영 넓이 정밀 해석",
+        "formula": "$S' = S \\cos\\alpha = \\frac{1}{2} |x_1 y_2 - y_1 x_2|$",
+        "theme": "indigo"
+    },
+    {
+        "id": "20516",
+        "classNum": 5,
+        "icon": "🍫",
+        "unit": "conic",
+        "unitLabel": "이차곡선",
+        "major": "제과제빵  × 기하 융합",
+        "title": "타원 아치 기반 초콜릿 공예 기하학적 구조 설계 시뮬레이터",
+        "desc": "고교 기하 교과서 '이차곡선(타원의 방정식 및 초점 성질)' 실시간 3D 수리 모델링",
+        "formula": "$c = \\sqrt{a^2 - b^2}$",
+        "theme": "purple"
+    },
+    {
+        "id": "20519",
+        "classNum": 5,
+        "icon": "🌉",
+        "unit": "sphere",
+        "unitLabel": "공간좌표 · 구",
+        "major": "과학교육과 × 고교 기하",
+        "title": "공간좌표 & 구의 방정식 3D 분자 교구 시뮬레이터",
+        "desc": "과학교육학 × 고교 기하 융합 세특 포트폴리오 | 정사면체 결합 구조의 벡터 내적 및 위치관계",
+        "formula": "$\\vec{v}=(x_2, y_2, z_2)$",
+        "theme": "emerald"
+    },
+    {
+        "id": "20523",
+        "classNum": 5,
+        "icon": "⚛️",
+        "unit": "sphere",
+        "unitLabel": "공간좌표 · 구",
+        "major": "화학공학 융합",
+        "title": "결정 격자 분자 구조의 공간좌표 및 구의 방정식 3D 시뮬레이터",
+        "desc": "고등학교 기하: 좌표공간에서의 구의 방정식, 3차원 거리, 공간벡터 내적 및 결합각 산출",
+        "formula": "$(x-a)^2 + (y-b)^2 + (z-c)^2 = r^2$",
+        "theme": "amber"
+    },
+    {
+        "id": "20602",
+        "classNum": 6,
+        "icon": "🌿",
+        "unit": "projection",
+        "unitLabel": "정사영 · 공간좌표 · 구",
+        "major": "환경공학 융합",
+        "title": "대기·수질 센서 탐지 구(Sphere)와 지형 평면의 단면 & 정사영 분석",
+        "desc": "고등학교 기하 교과 연계: 공간좌표, 구의 방정식, 평면과의 거리, 이면각 및 정사영",
+        "formula": "$S' = S \\cos\\theta = \\pi (R^2 - d^2) \\cos\\theta$",
+        "theme": "rose",
+        "extraUnits": [
+            "sphere"
+        ]
+    },
+    {
+        "id": "20604",
+        "classNum": 6,
+        "icon": "🦴",
+        "unit": "sphere",
+        "unitLabel": "공간좌표 · 구",
+        "major": "기하 × 물리치료학",
+        "title": "고관절 구상관절 가동 영역 & 절단 평면 시뮬레이터",
+        "desc": "고관절과 같은 구형 관절의 가동 범위를 공간좌표계 상의 구의 방정식 $(x-a)^2 + (y-b)^2 + (z-c)^2 = r^2$으로 정의합니다.",
+        "formula": "$(x-a)^2 + (y-b)^2 + (z-c)^2 = r^2$",
+        "theme": "pink"
+    },
+    {
+        "id": "20605",
+        "classNum": 6,
+        "icon": "🩺",
+        "unit": "sphere",
+        "unitLabel": "공간좌표 · 구",
+        "major": "보건·간호학과 × 기하",
+        "title": "인체 구형 장기(종양) 3D 타겟팅 및 공간거리 시뮬레이터",
+        "desc": "종양 구의 중심 좌표와 반지름, 외부 타겟점의 공간좌표를 조절하며 중심 거리 $d$와 표면 최단 거리 $|d-R|$를 계산합니다.",
+        "formula": "$(x-a)^2 + (y-b)^2 + (z-c)^2 = R^2$",
+        "theme": "rose"
+    },
+    {
+        "id": "20607",
+        "classNum": 6,
+        "icon": "☀️",
+        "unit": "vector",
+        "unitLabel": "공간벡터 · 정사영",
+        "major": "전기공학 × 기하 융합",
+        "title": "태양광 패널 수광 이면각 & 공간벡터 내적 시뮬레이터",
+        "desc": "고교 기하: 공간벡터의 내적, 법선벡터, 정사영 수광 면적 탐구",
+        "formula": "$\\vec{n} = (0, \\, \\cos\\beta, \\, \\sin\\beta)$",
+        "theme": "cyan",
+        "extraUnits": [
+            "projection"
+        ]
+    },
+    {
+        "id": "20610",
+        "classNum": 6,
+        "icon": "🩺",
+        "unit": "vector",
+        "unitLabel": "공간벡터 · 공간좌표 · 구",
+        "major": "🏥 간호학과 세특",
+        "title": "재활 간호 관절 가동 범위(ROM) 3D 시뮬레이터",
+        "desc": "구관절(Ball-and-Socket Joint) 회전 운동의 기하학적 해체 및 공간벡터 내적 분석",
+        "formula": "$\\vec{u} = (u_x, u_y, u_z)$",
+        "theme": "indigo",
+        "extraUnits": [
+            "sphere"
+        ]
+    },
+    {
+        "id": "20616",
+        "classNum": 6,
+        "icon": "💉",
+        "unit": "sphere",
+        "unitLabel": "공간좌표 · 구 · 공간벡터",
+        "major": "간호학 × 고교 기하",
+        "title": "정맥 주사/투약 타깃 3차원 공간 추적 시뮬레이터",
+        "desc": "간호 현장의 정밀 정맥 투약 시 타깃 조직(혈관/병변)을 3차원 공간상의 구의 방정식으로 정의하고, 바늘의 진입 경로를 공간벡터 및 직선의 매개변수 방정식으로 기하학적 해체를 진행합니다.",
+        "formula": "$(x-a)^2 + (y-b)^2 + (z-c)^2 = r^2$",
+        "theme": "purple",
+        "extraUnits": [
+            "vector"
+        ]
+    },
+    {
+        "id": "20620",
+        "classNum": 6,
+        "icon": "🧪",
+        "unit": "projection",
+        "unitLabel": "공간도형 · 정사영",
+        "major": "화학공학 × 기하",
+        "title": "밀폐 반응 용기 단면 분석 타원체와 정사영 넓이 시뮬레이터",
+        "desc": "회전타원체의 수평·높이 반지름과 절단 평면 경사각 $\\theta$에 따른 3D 절단 단면 넓이 $S$와 바닥 정사영 넓이 $S'$를 비교합니다.",
+        "formula": "$S' = S\\cos\\theta$",
+        "theme": "sky"
+    },
+    {
+        "id": "20622",
+        "classNum": 6,
+        "icon": "🚈",
+        "unit": "conic",
+        "unitLabel": "이차곡선",
+        "major": "철도기관사 × 고교 기하 세특",
+        "title": "철도 곡선 선로 궤도 설계 & 접선 기하학 분석 시뮬레이터",
+        "desc": "철도 곡선 선로 궤도 설계 & 접선 기하학 분석 시뮬레이터의 기하학적 변수를 슬라이더로 조작하며 3D 도형과 교과서 수식 변화를 실시간으로 탐구합니다.",
+        "formula": "$\\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1$",
+        "theme": "amber"
+    },
+    {
+        "id": "20702",
+        "classNum": 7,
+        "icon": "🩻",
+        "unit": "vector",
+        "unitLabel": "공간벡터",
+        "major": "기하 × 인공지능 세특",
+        "title": "AI Vector DB 코사인 유사도 시뮬레이터",
+        "desc": "AI Vector DB 코사인 유사도 시뮬레이터의 기하학적 변수를 슬라이더로 조작하며 3D 도형과 교과서 수식 변화를 실시간으로 탐구합니다.",
+        "formula": "$\\vec{a} \\cdot \\vec{b} = x_1 x_2 + y_1 y_2 + z_1 z_2$",
+        "theme": "rose"
+    },
+    {
+        "id": "20703",
+        "classNum": 7,
+        "icon": "🚀",
+        "unit": "projection",
+        "unitLabel": "공간도형 · 정사영",
+        "major": "항공우주공학 × 기하학",
+        "title": "우주비행체 레이저 추적 및 도킹 축 시각화",
+        "desc": "우주비행체 레이저 추적 및 도킹 축 시각화의 기하학적 변수를 슬라이더로 조작하며 3D 도형과 교과서 수식 변화를 실시간으로 탐구합니다.",
+        "formula": "$\\mathbf{PH = \\sqrt{PO^2 + OH^2} = \\sqrt{y^2 + z^2}}$",
+        "theme": "pink"
+    },
+    {
+        "id": "20704",
+        "classNum": 7,
+        "icon": "💎",
+        "unit": "sphere",
+        "unitLabel": "공간좌표 · 구",
+        "major": "신소재공학 × 기하",
+        "title": "결정 격자 구조 3D 공간좌표 분석기",
+        "desc": "단순·체심·면심입방(SC·BCC·FCC) 격자에서 최단 인접 원자 거리 $d$, 구의 방정식, 공간 충진 비율(APF)을 탐구합니다.",
+        "formula": "$d_{\\text{BCC}} = \\frac{\\sqrt{3}}{2}L,\\; d_{\\text{FCC}} = \\frac{\\sqrt{2}}{2}L$",
+        "theme": "indigo"
+    },
+    {
+        "id": "20713",
+        "classNum": 7,
+        "icon": "🔊",
+        "unit": "conic",
+        "unitLabel": "이차곡선",
+        "major": "메카트로닉스공학 × 기하 교과 융합",
+        "title": "음향 메카트로닉스: 쌍곡선 기하학 기반 음원 위치 추적 시뮬레이터",
+        "desc": "다중 마이크 음향 센서 신호 도달 차이(TDOA)의 쌍곡선 기하학적 해체 및 위치 추적 탐구",
+        "formula": "$\\frac{x^2}{a^2} - \\frac{y^2}{b^2} = 1$",
+        "theme": "cyan"
+    },
+    {
+        "id": "20714",
+        "classNum": 7,
+        "icon": "🩺",
+        "unit": "projection",
+        "unitLabel": "공간도형 · 정사영",
+        "major": "의예과 / 의료공학 × 기하 세특",
+        "title": "3D Medical CT 단면 재구성을 위한 이면각과 정사영 시뮬레이터",
+        "desc": "3D Medical CT 단면 재구성을 위한 이면각과 정사영 시뮬레이터의 기하학적 변수를 슬라이더로 조작하며 3D 도형과 교과서 수식 변화를 실시간으로 탐구합니다.",
+        "formula": "$\\vec{n}_1 = (n_x, n_y, n_z)$",
+        "theme": "indigo"
+    },
+    {
+        "id": "20715",
+        "classNum": 7,
+        "icon": "💊",
+        "unit": "vector",
+        "unitLabel": "공간벡터",
+        "major": "신약개발 × 공간벡터",
+        "title": "공간벡터 내적 기반 약물-수용체 정합 3D 시뮬레이터",
+        "desc": "수용체 결합면 법선벡터 $\\vec{u}$와 약물 접근 방향벡터 $\\vec{v}$의 내적과 사잇각 $\\theta$를 통해 입체 결합 적합도를 평가합니다.",
+        "formula": "$\\cos\\theta = \\frac{\\vec{u}\\cdot\\vec{v}}{|\\vec{u}||\\vec{v}|}$",
+        "theme": "amber"
+    },
+    {
+        "id": "20803",
+        "classNum": 8,
+        "icon": "💊",
+        "unit": "sphere",
+        "unitLabel": "공간좌표 · 구 · 정사영",
+        "major": "생명공학 × 기하 융합 세특",
+        "title": "구의 방정식과 공간좌표 기반 단백질 분자 결합 및 정사영 분석 시뮬레이터",
+        "desc": "3차원 공간에서 효소-수용체 구형 분자의 위치 관계와 관찰 평면 투영 영역(정사영)을 기하학적으로 추적합니다.",
+        "formula": "$d = r_1 + r_2$",
+        "theme": "emerald",
+        "extraUnits": [
+            "projection"
+        ]
+    },
+    {
+        "id": "20806",
+        "classNum": 8,
+        "icon": "🦴",
+        "unit": "sphere",
+        "unitLabel": "공간좌표 · 구",
+        "major": "기하 × 치의학과학자",
+        "title": "[3D 조직 재생의학] 인공 치조골 미세 기공 분석기",
+        "desc": "중심이 $C(x_0, y_0, z_0)$이고 반지름이 $r$인 인공 스캐폴드 기공의 구의 방정식은 $(x - x_0)^2 + (y - y_0)^2 + (z - z_0)^2 = r^2$…",
+        "formula": "$V = \\frac{4}{3}\\pi r^3$",
+        "theme": "amber"
+    },
+    {
+        "id": "20808",
+        "classNum": 8,
+        "icon": "⚛️",
+        "unit": "sphere",
+        "unitLabel": "공간좌표 · 구",
+        "major": "화학공학과 × 고교 기하 융합",
+        "title": "공간좌표와 구의 방정식을 활용한 구형 분자 경계 및 공간 중첩 시뮬레이터",
+        "desc": "화학공학 구형 분자 경계 모델링을 고교 기하 수식(공간좌표, 구의 방정식, 교선 원, 벡터 내적)으로 해석",
+        "formula": "$d = |\\vec{C_1C_2}|$",
+        "theme": "rose"
+    },
+    {
+        "id": "20809",
+        "classNum": 8,
+        "icon": "🏥",
+        "unit": "conic",
+        "unitLabel": "이차곡선",
+        "major": "간호학 × 기하",
+        "title": "체외 충격파 쇄석기(ESWL) 타원 반사 기하 시뮬레이터",
+        "desc": "타원 반사경의 한 초점에서 발사된 충격파가 다른 초점으로 집속되는 원리와 거리 합 $\\overline{F'P}+\\overline{PF}=2a$를 확인합니다.",
+        "formula": "$\\overline{F'P} + \\overline{PF} = 2a$",
+        "theme": "pink"
+    },
+    {
+        "id": "20820",
+        "classNum": 8,
+        "icon": "🧬",
+        "unit": "vector",
+        "unitLabel": "공간벡터",
+        "major": "생명공학 × 기하 융합 세특",
+        "title": "DNA 이중 나선의 3D 공간좌표 및 염기 결합 벡터 내적 시뮬레이터",
+        "desc": "고등학교 기하 교과서: 공간좌표, 원기둥 나선 매개변수 방정식, 공간벡터의 내적 및 거리",
+        "formula": "$d = \\sqrt{(x_2-x_1)^2 + (y_2-y_1)^2 + (z_2-z_1)^2}$",
+        "theme": "sky"
+    },
+    {
+        "id": "20822",
+        "classNum": 8,
+        "icon": "🛡️",
+        "unit": "vector",
+        "unitLabel": "공간벡터",
+        "major": "AI 보안 × 기하",
+        "title": "3D 안면 생체 보안: 법선벡터 & 코사인 유사도 시뮬레이터",
+        "desc": "등록 기준면과 스캔 안면의 두 법선벡터 내적으로 코사인 유사도와 사잇각 $\\theta$를 계산해 생체 인증 승인 여부를 판별합니다.",
+        "formula": "$\\cos\\theta = \\frac{\\vec{n}_{\\text{ref}}\\cdot\\vec{n}_{\\text{user}}}{|\\vec{n}_{\\text{ref}}||\\vec{n}_{\\text{user}}|}$",
+        "theme": "emerald"
+    },
+    {
+        "id": "20902",
+        "classNum": 9,
+        "icon": "🔬",
+        "unit": "sphere",
+        "unitLabel": "공간좌표 · 구",
+        "major": "IT / 컴퓨터 그래픽스 융합",
+        "title": "3D 광선 추적과 구의 위치 관계 (Ray Tracing)",
+        "desc": "세특 포트폴리오 | 고등학교 기하 (공간좌표, 구의 방정식, 벡터 내적)",
+        "formula": "$(x-a)^2 + (y-b)^2 + (z-c)^2 = r^2$",
+        "theme": "indigo"
+    },
+    {
+        "id": "20905",
+        "classNum": 9,
+        "icon": "🔬",
+        "unit": "sphere",
+        "unitLabel": "공간좌표 · 구 · 공간벡터",
+        "major": "반도체 × 약학 융합",
+        "title": "바이오 센서 칩(Bio-MEMS) 3D 기하 시뮬레이터",
+        "desc": "구(Sphere)의 방정식과 채널 평면의 공간벡터 분해 및 단면 교차 분석",
+        "formula": "$A = \\pi R^2 = \\pi (r^2 - d^2)$",
+        "theme": "purple",
+        "extraUnits": [
+            "vector"
+        ]
+    },
+    {
+        "id": "20909",
+        "classNum": 9,
+        "icon": "⚓",
+        "unit": "conic",
+        "unitLabel": "이차곡선",
+        "major": "항해학 × 고교 기하 융합",
+        "title": "해상 LORAN 항법 3D 쌍곡선 위치 측정기",
+        "desc": "쌍곡선의 정의: 평면 위의 두 정점 $F(c, 0), F'(-c, 0)$으로부터의 거리의 차가 일정($2a$)한 점 $P(x, y)$의 자취입니다.",
+        "formula": "$\\frac{x^2}{a^2} - \\frac{y^2}{b^2} = 1$",
+        "theme": "emerald"
+    },
+    {
+        "id": "20914",
+        "classNum": 9,
+        "icon": "🌉",
+        "unit": "projection",
+        "unitLabel": "공간도형 · 정사영",
+        "major": "토목공학과 × 고교 기하 (물리 힘의 분해 융합)",
+        "title": "토목 절토 사면 이면각 & 정사영 3D 시뮬레이터",
+        "desc": "1.",
+        "formula": "$\\vec{n}_1 = (0, 1, 0)$",
+        "theme": "amber"
+    },
+    {
+        "id": "20918",
+        "classNum": 9,
+        "icon": "👁️",
+        "unit": "projection",
+        "unitLabel": "정사영 · 공간벡터",
+        "major": "기하 교과 융합",
+        "title": "3D 공간기하 기반 안와-시신경 교차-대뇌 시각피질 시뮬레이터",
+        "desc": "고등학교 기하(공간좌표·구의 방정식·벡터 내적·정사영) 융합 탐구 세특 포트폴리오",
+        "formula": "$S' = S \\cos \\theta_{cortex}$",
+        "theme": "rose",
+        "extraUnits": [
+            "vector"
+        ]
+    },
+    {
+        "id": "20919",
+        "classNum": 9,
+        "icon": "🦴",
+        "unit": "conic",
+        "unitLabel": "이차곡선",
+        "major": "토목공학 융합 탐구",
+        "title": "포물선 기반 아치교 및 터널 단면 기하 분석기",
+        "desc": "토목 구조물의 순수 기하학적 뼈대 해체 및 3D 이차곡선 정밀 분석 시뮬레이터",
+        "formula": "$a = \\frac{h}{w^2}$",
+        "theme": "pink"
+    },
+    {
+        "id": "20922",
+        "classNum": 9,
+        "icon": "💉",
+        "unit": "vector",
+        "unitLabel": "공간벡터",
+        "major": "간호학과 · 임상 실무 기하",
+        "title": "정맥 주사(IV) 공간 위치벡터 & 사잇각(내적) 시뮬레이터",
+        "desc": "주사 바늘 진입점 $A(x_1, y_1, z_1)$과 혈관 진입 목표 원점 $O(0, 0, 0)$을 연결하는 주사 바늘 위치벡터 $\\vec{u} = (x_1, y_1, z_1)$ 및 …",
+        "formula": "$\\vec{u} = (x_1, y_1, z_1)$",
+        "theme": "sky"
+    },
+    {
+        "id": "21001",
+        "classNum": 10,
+        "icon": "⚛️",
+        "unit": "sphere",
+        "unitLabel": "공간좌표 · 구 · 정사영",
+        "major": "화학공학 × 고교 기하 융합 세특",
+        "title": "나노 결정 및 구형 촉매 입자 공간좌표·정사영 3D 시뮬레이터",
+        "desc": "나노 결정 및 구형 촉매 입자 공간좌표·정사영 3D 시뮬레이터의 기하학적 변수를 슬라이더로 조작하며 3D 도형과 교과서 수식 변화를 실시간으로 탐구합니다.",
+        "formula": "$d = \\sqrt{(x_2-x_1)^2 + (y_2-y_1)^2 + (z_2-z_1)^2}$",
+        "theme": "cyan",
+        "extraUnits": [
+            "projection"
+        ]
+    },
+    {
+        "id": "21003",
+        "classNum": 10,
+        "icon": "📐",
+        "unit": "conic",
+        "unitLabel": "이차곡선",
+        "major": "수학교육과 | 2022 개정 기하",
+        "title": "쌍곡선 접선과 점근선이 만드는 삼각형 넓이 불변성 탐구 교구",
+        "desc": "쌍곡선 $\\frac{x^2}{a^2} - \\frac{y^2}{b^2} = 1$ 위의 임의의 점 $P(x_1, y_1)$에서의 접선의 방정식은 $\\frac{x_1 x}{a^2} - \\f…",
+        "formula": "$\\frac{x^2}{a^2} - \\frac{y^2}{b^2} = 1$",
+        "theme": "indigo"
+    },
+    {
+        "id": "21007",
+        "classNum": 10,
+        "icon": "🩻",
+        "unit": "projection",
+        "unitLabel": "정사영 · 공간좌표 · 구",
+        "major": "전기공학 융합 세특",
+        "title": "태양광 패널 수광 효율 & 공간 정사영(Orthogonal Projection) 시뮬레이터",
+        "desc": "공간도형의 이면각($\\theta$)과 정사영 공식($S' = S \\cos\\theta$)을 활용한 전기공학 유효 수광 면적 도출",
+        "formula": "$S' = S\\cos\\theta$",
+        "theme": "purple",
+        "extraUnits": [
+            "sphere"
+        ]
+    },
+    {
+        "id": "21008",
+        "classNum": 10,
+        "icon": "💉",
+        "unit": "sphere",
+        "unitLabel": "공간좌표 · 구 · 정사영",
+        "major": "간호학 × 기하 융합",
+        "title": "정맥 주사 Needle 침투 각도 & 구(Sphere) 조직 정사영 시뮬레이터",
+        "desc": "고등학교 기하 교과서: 구의 방정식 · 공간좌표 · 공간벡터 · 정사영 통합 분석",
+        "formula": "$l' = l \\cos\\theta$",
+        "theme": "emerald",
+        "extraUnits": [
+            "projection"
+        ]
+    },
+    {
+        "id": "21009",
+        "classNum": 10,
+        "icon": "🔬",
+        "unit": "sphere",
+        "unitLabel": "공간좌표 · 구 · 정사영",
+        "major": "반도체공학 × 기하",
+        "title": "반도체 방열 에폭시(EMC) 구형 충전재 3D 시뮬레이터",
+        "desc": "구형 충전재와 기판($z=0$) 사이의 수선의 발, 접촉 단면 원 넓이, 기판 이면각 $\\theta$에 따른 정사영 넓이를 실시간 분석합니다.",
+        "formula": "$S_{\\text{cross}} = \\pi(R^2-z_0^2),\\; S' = \\pi R^2\\cos\\theta$",
+        "theme": "cyan",
+        "extraUnits": [
+            "projection"
+        ]
+    },
+    {
+        "id": "21010",
+        "classNum": 10,
+        "icon": "🦾",
+        "unit": "vector",
+        "unitLabel": "공간벡터",
+        "major": "보건·재활 × 공간벡터 내적",
+        "title": "인체 관절 가동 범위(ROM) 분석 3D 시뮬레이터",
+        "desc": "인체의 상완과 전완을 3차원 좌표공간상의 위치벡터(Position Vector) $\\vec{v}_1, \\vec{v}_2$로 표현하여 관절의 가동 범위(ROM)를 순수 기하학적으로 해석…",
+        "formula": "$\\vec{v}_1 = (x_1, y_1, z_1)$",
+        "theme": "rose"
+    },
+    {
+        "id": "21011",
+        "classNum": 10,
+        "icon": "⚛️",
+        "unit": "vector",
+        "unitLabel": "공간벡터",
+        "major": "기하 × 화학/신소재공학",
+        "title": "3차원 위치벡터 & 결합합산 벡터 기반 분자 극성 시뮬레이터",
+        "desc": "화장품/신소재 분자 구조의 기하학적 3D 위치벡터 합성 및 용해성(극성) 수학 모델링",
+        "formula": "$\\vec{v}_i = (x_i, y_i, z_i)$",
+        "theme": "pink"
+    },
+    {
+        "id": "21012",
+        "classNum": 10,
+        "icon": "⚡",
+        "unit": "conic",
+        "unitLabel": "이차곡선",
+        "major": "메디컬 / 의공학 × 기하",
+        "title": "체외 충격파 치료기(ESWT) 타원 광학 반사 시뮬레이터",
+        "desc": "타원은 두 초점 $F(c, 0, 0)$, $F'(-c, 0, 0)$으로부터의 거리의 합이 $2a$로 일정한 점들의 자취입니다.",
+        "formula": "$\\frac{x^2}{a^2} + \\frac{y^2}{b^2} + \\frac{z^2}{b^2} = 1, \\quad c = \\sqrt{a^2 - b^2}$",
+        "theme": "sky"
+    },
+    {
+        "id": "21016",
+        "classNum": 10,
+        "icon": "🎂",
+        "unit": "projection",
+        "unitLabel": "공간도형 · 정사영",
+        "major": "파티시엘 × 기하",
+        "title": "다층 케이크 & 쇼케이스 정사영 단면 분석 시뮬레이터",
+        "desc": "케이크 반지름, 높이, 조명 투영 이면각 $\\theta$ 변화에 따라 바닥에 투영되는 정사영 넓이 $S' = S\\cos\\theta$와 비율을 시각화합니다.",
+        "formula": "$S' = \\pi r^2 \\cos\\theta$",
+        "theme": "purple"
+    },
+    {
+        "id": "21017",
+        "classNum": 10,
+        "icon": "📡",
+        "unit": "vector",
+        "unitLabel": "공간벡터 · 정사영",
+        "major": "고교 기하: 공간벡터 · 평면의 방정식 · 이면각 · 내적",
+        "title": "자율주행 라이다(LiDAR) 도로 경사면 감지 및 이면각/법선벡터 시뮬레이터",
+        "desc": "자율주행 라이다(LiDAR) 도로 경사면 감지 및 이면각/법선벡터 시뮬레이터의 기하학적 변수를 슬라이더로 조작하며 3D 도형과 교과서 수식 변화를 실시간으로 탐구합니다.",
+        "formula": "$\\vec{n} = (a, b, c)$",
+        "theme": "indigo",
+        "extraUnits": [
+            "projection"
+        ]
+    },
+    {
+        "id": "21022",
+        "classNum": 10,
+        "icon": "⚡",
+        "unit": "conic",
+        "unitLabel": "이차곡선",
+        "major": "보건계열 | 의학 · 의공학 · 기하 융합",
+        "title": "체외 충격파 치료기(ESWT) 타원 초점 집속 3D 시뮬레이터",
+        "desc": "1.",
+        "formula": "$c = \\sqrt{a^2-b^2}$",
+        "theme": "purple"
+    },
+    {
+        "id": "21023",
+        "classNum": 10,
+        "icon": "🍫",
+        "unit": "projection",
+        "unitLabel": "공간도형 · 정사영",
+        "major": "기하 교과 융합",
+        "title": "친환경 식품 포장재 설계 & 공간도형 부피 최적화",
+        "desc": "고등학교 기하 교과서 (공간도형·원뿔대·절단면·이면각) 수식 모델링",
+        "formula": "$V = \\frac{1}{3}\\pi h (R^2 + Rr + r^2)$",
+        "theme": "emerald"
+    }
+];
 
         const THEME_MAP = {
             pink:    { iconBg: 'bg-pink-50 text-pink-500 border-pink-100 group-hover:bg-pink-500',          titleHover: 'group-hover:text-pink-600',    tag: 'text-pink-600 bg-pink-100/60 border-pink-200' },
@@ -480,18 +1293,22 @@
             cyan:    { iconBg: 'bg-cyan-50 text-cyan-600 border-cyan-100 group-hover:bg-cyan-500',          titleHover: 'group-hover:text-cyan-600',    tag: 'text-cyan-700 bg-cyan-100/60 border-cyan-200' }
         };
 
-        let activeFilter = 'all';
+        let activeUnit = 'all';
+        let activeClass = 'all';
         let searchQuery = '';
         let visitedSet = loadVisited();
+        const cardElements = [];
 
         const gridEl = document.getElementById('galleryGrid');
         const emptyEl = document.getElementById('emptyState');
         const searchInput = document.getElementById('searchInput');
         const visitedCounter = document.getElementById('visitedCounter');
+        const visibleCountEl = document.getElementById('visibleCount');
+        const classBar = document.getElementById('classBar');
+        const btnSortId = document.getElementById('btnSortId');
+        const btnSortShuffle = document.getElementById('btnSortShuffle');
+        const btnScrollTop = document.getElementById('btnScrollTop');
 
-        /**
-         * 세션 저장소에서 체험 완료 목록 불러오기
-         */
         function loadVisited() {
             try {
                 const raw = sessionStorage.getItem(STORAGE_KEY);
@@ -501,49 +1318,33 @@
             }
         }
 
-        /**
-         * 카드 클릭 시 체험 완료 기록 및 UI 갱신
-         */
-        function markVisited(file) {
-            visitedSet.add(file);
+        function markVisited(id) {
+            visitedSet.add(id);
             try {
                 sessionStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(visitedSet)));
             } catch (e) {}
             updateVisitedUI();
-            renderCards();
+            const card = gridEl.querySelector('[data-id="' + id + '"]');
+            if (card) {
+                const badge = card.querySelector('.visited-badge');
+                if (badge) badge.classList.remove('hidden');
+            }
         }
 
-        /**
-         * 상단 체험 완료 카운터 갱신
-         */
         function updateVisitedUI() {
-            visitedCounter.textContent = `${visitedSet.size} / ${PROJECTS.length}`;
+            visitedCounter.textContent = visitedSet.size + ' / ' + PROJECTS.length;
         }
 
-        /**
-         * 복수 단원(extraUnits) 포함 필터 매칭 확인
-         */
-        function matchesUnit(project, filterKey) {
-            if (filterKey === 'all') return true;
-            if (project.unit === filterKey) return true;
-            if (Array.isArray(project.extraUnits) && project.extraUnits.includes(filterKey)) return true;
-            return false;
+        function getAllUnits(p) {
+            const list = [p.unit];
+            if (Array.isArray(p.extraUnits)) {
+                p.extraUnits.forEach(function (u) {
+                    if (list.indexOf(u) === -1) list.push(u);
+                });
+            }
+            return list;
         }
 
-        /**
-         * 필터 버튼별 작품 수 집계 표시
-         */
-        function updateFilterCounts() {
-            document.getElementById('cnt-all').textContent = PROJECTS.length;
-            ['conic', 'projection', 'sphere', 'vector'].forEach(key => {
-                const el = document.getElementById('cnt-' + key);
-                if (el) el.textContent = PROJECTS.filter(p => matchesUnit(p, key)).length;
-            });
-        }
-
-        /**
-         * XSS 방지용 HTML 이스케이프
-         */
         function escapeHTML(str) {
             return String(str)
                 .replace(/&/g, '&amp;')
@@ -553,115 +1354,235 @@
         }
 
         /**
-         * MathJax 안전 렌더링 (초기 스크립트 로딩 완료 시점 대응 포함)
+         * 반별 필터 버튼(1~10반) 동적 생성 및 단원별 카운트 집계
          */
-        function typesetGrid() {
+        function initFilterBars() {
+            document.getElementById('cnt-all').textContent = PROJECTS.length;
+            ['conic', 'projection', 'sphere', 'vector'].forEach(function (key) {
+                const el = document.getElementById('cnt-' + key);
+                if (el) {
+                    el.textContent = PROJECTS.filter(function (p) {
+                        return getAllUnits(p).indexOf(key) !== -1;
+                    }).length;
+                }
+            });
+
+            const classMap = new Map();
+            PROJECTS.forEach(function (p) {
+                const c = p.classNum || parseInt(String(p.id).slice(1, 3), 10);
+                classMap.set(c, (classMap.get(c) || 0) + 1);
+            });
+
+            const sortedClasses = Array.from(classMap.keys()).sort(function (a, b) { return a - b; });
+            sortedClasses.forEach(function (c) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'class-btn px-3 py-1 rounded-full text-xs font-bold bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 cursor-pointer';
+                btn.dataset.class = String(c);
+                btn.innerHTML = c + '반 <span class="cls-count num-font text-[11px] text-slate-400 ml-0.5">' + classMap.get(c) + '</span>';
+                classBar.appendChild(btn);
+            });
+        }
+
+        /**
+         * 최초 1회 전체 카드 DOM 생성 (이후 필터링 시 DOM 재생성 없이 CSS만 토글 -> MathJax 병목 제로)
+         */
+        function buildCardsOnce() {
+            const frag = document.createDocumentFragment();
+
+            PROJECTS.forEach(function (p, index) {
+                const t = THEME_MAP[p.theme] || THEME_MAP.pink;
+                const fileName = p.id + '.html';
+                const classNum = p.classNum || parseInt(String(p.id).slice(1, 3), 10);
+                const units = getAllUnits(p);
+                const isVisited = visitedSet.has(p.id);
+
+                const a = document.createElement('a');
+                a.href = fileName;
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                a.className = 'sim-link glass-card rounded-3xl p-6 group flex flex-col justify-between h-full';
+                a.dataset.id = p.id;
+                a.dataset.index = String(index);
+                a.dataset.class = String(classNum);
+                a.dataset.units = units.join(',');
+                a.dataset.search = (p.id + ' ' + classNum + '반 ' + p.title + ' ' + p.major + ' ' + p.unitLabel + ' ' + p.desc).toLowerCase();
+
+                a.innerHTML =
+                    '<div>' +
+                        '<div class="flex items-center justify-between gap-2 mb-4">' +
+                            '<div class="flex items-center gap-1.5 flex-wrap">' +
+                                '<span class="num-font text-xs font-extrabold bg-slate-700 text-white px-2.5 py-0.5 rounded-full">' + escapeHTML(p.id) + '</span>' +
+                                '<span class="text-[11px] font-bold text-slate-500 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full">' + classNum + '반</span>' +
+                                '<span class="visited-badge ' + (isVisited ? '' : 'hidden') + ' text-[11px] font-extrabold text-emerald-700 bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-full">✓ 체험 완료</span>' +
+                            '</div>' +
+                            '<span class="text-xs font-bold text-slate-400 group-hover:text-pink-500 transition-colors shrink-0">열기 ↗</span>' +
+                        '</div>' +
+                        '<div class="flex items-start gap-4 mb-4">' +
+                            '<div class="w-12 h-12 shrink-0 rounded-2xl ' + t.iconBg + ' flex items-center justify-center text-2xl font-bold group-hover:text-white transition-colors duration-300 shadow-sm border">' +
+                                p.icon +
+                            '</div>' +
+                            '<div class="min-w-0">' +
+                                '<div class="text-xs font-bold text-slate-400 mb-1 truncate">' + escapeHTML(p.major) + '</div>' +
+                                '<h3 class="text-lg font-extrabold text-slate-700 ' + t.titleHover + ' transition-colors leading-snug break-keep">' +
+                                    escapeHTML(p.title) +
+                                '</h3>' +
+                            '</div>' +
+                        '</div>' +
+                        '<p class="text-slate-500 text-sm leading-relaxed mb-5 font-medium break-keep">' +
+                            p.desc +
+                        '</p>' +
+                    '</div>' +
+                    '<div class="pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">' +
+                        '<span class="text-xs font-bold ' + t.tag + ' border px-3 py-1 rounded-full shrink-0">' + escapeHTML(p.unitLabel) + '</span>' +
+                        '<span class="text-xs font-semibold text-slate-500 overflow-x-auto max-w-full">' + p.formula + '</span>' +
+                    '</div>';
+
+                cardElements.push(a);
+                frag.appendChild(a);
+            });
+
+            gridEl.appendChild(frag);
+            typesetOnce();
+        }
+
+        function typesetOnce() {
             if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
-                window.MathJax.typesetPromise([gridEl]).catch(() => {});
+                window.MathJax.typesetPromise([gridEl]).catch(function () {});
             }
         }
 
         /**
-         * 필터·검색 조건에 맞는 14종 시뮬레이터 카드 렌더링
+         * 반별 · 단원별 · 검색어 고속 교차 필터링 (DOM 재생성 없음)
          */
-        function renderCards() {
+        function applyFilters() {
             const q = searchQuery.trim().toLowerCase();
-            const filtered = PROJECTS.filter(p => {
-                if (!matchesUnit(p, activeFilter)) return false;
-                if (!q) return true;
-                const haystack = `${p.id} ${p.title} ${p.major} ${p.unitLabel} ${p.desc}`.toLowerCase();
-                return haystack.includes(q);
-            });
+            let visible = 0;
 
-            if (filtered.length === 0) {
-                gridEl.innerHTML = '';
-                emptyEl.classList.remove('hidden');
-                return;
+            for (let i = 0; i < cardElements.length; i++) {
+                const card = cardElements[i];
+                const matchClass = activeClass === 'all' || card.dataset.class === activeClass;
+                const matchUnit = activeUnit === 'all' || card.dataset.units.split(',').indexOf(activeUnit) !== -1;
+                const matchQuery = !q || card.dataset.search.indexOf(q) !== -1;
+
+                if (matchClass && matchUnit && matchQuery) {
+                    card.classList.remove('hidden');
+                    visible += 1;
+                } else {
+                    card.classList.add('hidden');
+                }
             }
-            emptyEl.classList.add('hidden');
 
-            gridEl.innerHTML = filtered.map(p => {
-                const t = THEME_MAP[p.theme] || THEME_MAP.pink;
-                const isVisited = visitedSet.has(p.file);
-                const featuredBadge = p.featured
-                    ? `<span class="text-[11px] font-extrabold text-sky-700 bg-sky-100 border border-sky-200 px-2 py-0.5 rounded-full">⭐ 대표 발표</span>`
-                    : '';
-                const visitedBadge = isVisited
-                    ? `<span class="text-[11px] font-extrabold text-emerald-700 bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-full">✓ 체험 완료</span>`
-                    : '';
-
-                return `
-                    <a href="${escapeHTML(p.file)}" target="_blank" rel="noopener noreferrer" data-file="${escapeHTML(p.file)}"
-                       class="sim-link glass-card rounded-3xl p-6 group flex flex-col justify-between h-full">
-                        <div>
-                            <div class="flex items-center justify-between gap-2 mb-4">
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <span class="num-font text-xs font-extrabold bg-slate-700 text-white px-2.5 py-0.5 rounded-full">${escapeHTML(p.id)}</span>
-                                    ${featuredBadge}
-                                    ${visitedBadge}
-                                </div>
-                                <span class="text-xs font-bold text-slate-400 group-hover:text-pink-500 transition-colors shrink-0">열기 ↗</span>
-                            </div>
-
-                            <div class="flex items-start gap-4 mb-4">
-                                <div class="w-12 h-12 shrink-0 rounded-2xl ${t.iconBg} flex items-center justify-center text-2xl font-bold group-hover:text-white transition-colors duration-300 shadow-sm border">
-                                    ${p.icon}
-                                </div>
-                                <div class="min-w-0">
-                                    <div class="text-xs font-bold text-slate-400 mb-1 truncate">${escapeHTML(p.major)}</div>
-                                    <h3 class="text-lg font-extrabold text-slate-700 ${t.titleHover} transition-colors leading-snug break-keep">
-                                        ${escapeHTML(p.title)}
-                                    </h3>
-                                </div>
-                            </div>
-
-                            <p class="text-slate-500 text-sm leading-relaxed mb-5 font-medium break-keep">
-                                ${p.desc}
-                            </p>
-                        </div>
-
-                        <div class="pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                            <span class="text-xs font-bold ${t.tag} border px-3 py-1 rounded-full shrink-0">${escapeHTML(p.unitLabel)}</span>
-                            <span class="text-xs font-semibold text-slate-500 overflow-x-auto max-w-full">${p.formula}</span>
-                        </div>
-                    </a>
-                `;
-            }).join('');
-
-            typesetGrid();
+            visibleCountEl.textContent = visible;
+            emptyEl.classList.toggle('hidden', visible > 0);
         }
 
-        // 단원 필터 버튼 이벤트
-        document.getElementById('filterBar').addEventListener('click', (e) => {
+        /**
+         * 기존 렌더링된 DOM 노드 순서만 재배치 (MathJax 수식 보존)
+         */
+        function reorderCards(mode) {
+            const ordered = cardElements.slice();
+            if (mode === 'shuffle') {
+                for (let i = ordered.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    const tmp = ordered[i];
+                    ordered[i] = ordered[j];
+                    ordered[j] = tmp;
+                }
+                btnSortShuffle.className = 'px-3 py-1 rounded-full bg-slate-800 text-white font-bold cursor-pointer transition';
+                btnSortId.className = 'px-3 py-1 rounded-full bg-white hover:bg-pink-50 text-slate-600 border border-pink-200 font-bold cursor-pointer transition';
+            } else {
+                ordered.sort(function (a, b) {
+                    return parseInt(a.dataset.index, 10) - parseInt(b.dataset.index, 10);
+                });
+                btnSortId.className = 'px-3 py-1 rounded-full bg-slate-800 text-white font-bold cursor-pointer transition';
+                btnSortShuffle.className = 'px-3 py-1 rounded-full bg-white hover:bg-pink-50 text-slate-600 border border-pink-200 font-bold cursor-pointer transition';
+            }
+            const frag = document.createDocumentFragment();
+            ordered.forEach(function (card) { frag.appendChild(card); });
+            gridEl.appendChild(frag);
+        }
+
+        // 단원 필터 이벤트
+        document.getElementById('filterBar').addEventListener('click', function (e) {
             const btn = e.target.closest('.filter-btn');
             if (!btn) return;
-            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.filter-btn').forEach(function (b) { b.classList.remove('active'); });
             btn.classList.add('active');
-            activeFilter = btn.dataset.filter;
-            renderCards();
+            activeUnit = btn.dataset.filter;
+            applyFilters();
         });
 
-        // 실시간 검색 입력 이벤트
-        searchInput.addEventListener('input', (e) => {
+        // 학반 필터 이벤트
+        classBar.addEventListener('click', function (e) {
+            const btn = e.target.closest('.class-btn');
+            if (!btn) return;
+            classBar.querySelectorAll('.class-btn').forEach(function (b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            activeClass = btn.dataset.class;
+            applyFilters();
+        });
+
+        // 실시간 검색
+        searchInput.addEventListener('input', function (e) {
             searchQuery = e.target.value;
-            renderCards();
+            applyFilters();
         });
 
-        // 카드 클릭 시 체험 완료 상태 저장
-        document.addEventListener('click', (e) => {
+        // 필터 초기화 버튼
+        document.getElementById('btnResetFilters').addEventListener('click', function () {
+            activeUnit = 'all';
+            activeClass = 'all';
+            searchQuery = '';
+            searchInput.value = '';
+            document.querySelectorAll('.filter-btn').forEach(function (b) {
+                b.classList.toggle('active', b.dataset.filter === 'all');
+            });
+            classBar.querySelectorAll('.class-btn').forEach(function (b) {
+                b.classList.toggle('active', b.dataset.class === 'all');
+            });
+            applyFilters();
+        });
+
+        // 정렬 버튼
+        btnSortId.addEventListener('click', function () { reorderCards('id'); });
+        btnSortShuffle.addEventListener('click', function () { reorderCards('shuffle'); });
+
+        // 랜덤 시뮬레이터 열어보기 (현재 표시 중인 목록 우선, 없으면 전체에서 추첨)
+        document.getElementById('btnRandomOpen').addEventListener('click', function () {
+            const visibleCards = cardElements.filter(function (c) { return !c.classList.contains('hidden'); });
+            const pool = visibleCards.length > 0 ? visibleCards : cardElements;
+            if (pool.length === 0) return;
+            const pick = pool[Math.floor(Math.random() * pool.length)];
+            markVisited(pick.dataset.id);
+            window.open(pick.getAttribute('href'), '_blank', 'noopener,noreferrer');
+        });
+
+        // 카드 클릭 시 체험 완료 기록
+        gridEl.addEventListener('click', function (e) {
             const link = e.target.closest('.sim-link');
-            if (link && link.dataset.file) {
-                markVisited(link.dataset.file);
+            if (link && link.dataset.id) {
+                markVisited(link.dataset.id);
             }
         });
 
-        // 초기 렌더링 실행
-        updateVisitedUI();
-        updateFilterCounts();
-        renderCards();
+        // 맨 위로 버튼
+        window.addEventListener('scroll', function () {
+            const show = window.scrollY > 360;
+            btnScrollTop.classList.toggle('opacity-0', !show);
+            btnScrollTop.classList.toggle('pointer-events-none', !show);
+        });
+        btnScrollTop.addEventListener('click', function () {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
 
-        // MathJax defer 로드 완료 후 초기 수식 렌더링 보강
-        window.addEventListener('load', typesetGrid);
+        // 초기 실행
+        initFilterBars();
+        updateVisitedUI();
+        buildCardsOnce();
+        applyFilters();
+
+        window.addEventListener('load', typesetOnce);
     })();
     </script>
 </body>

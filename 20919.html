@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>기하 융합 주제 탐구 시뮬레이터</title>
+    
+    <!-- 필수 라이브러리 및 환경 세팅 (CDN, 폰트, MathJax) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<!-- ====================================================================== -->
+<!-- 🚨 [학생 코딩 영역] 기존 코드를 지우지 말고, 아래 빈칸에 AI 코드를 그대로 붙여넣으세요! 🚨 -->
+<!-- ====================================================================== -->
+
+<style>
+  :root {
+    --bg-dark: #0b132b;
+    --bg-card: rgba(28, 37, 65, 0.65);
+    --border-card: rgba(255, 255, 255, 0.12);
+    --cyan-accent: #00f5d4;
+    --teal-accent: #00bbf9;
+    --amber-accent: #ffb703;
+    --rose-accent: #f72585;
+    --text-main: #edf2f4;
+    --text-muted: #8d99ae;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  body {
+    background: linear-gradient(135deg, #070a14 0%, #0b132b 50%, #1c2541 100%);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .app-container {
+    width: 100%;
+    max-width: 1400px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Header */
+  .header-card {
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-card);
+    border-radius: 16px;
+    padding: 20px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  }
+
+  .header-title-group h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, #ffffff, var(--cyan-accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+  }
+
+  .header-title-group p {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .badge-group {
+    display: flex;
+    gap: 10px;
+  }
+
+  .badge {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+
+  .badge-primary {
+    background: rgba(0, 245, 212, 0.12);
+    color: var(--cyan-accent);
+    border: 1px solid rgba(0, 245, 212, 0.3);
+  }
+
+  .badge-secondary {
+    background: rgba(0, 187, 249, 0.12);
+    color: var(--teal-accent);
+    border: 1px solid rgba(0, 187, 249, 0.3);
+  }
+
+  /* Main Grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 1024px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Left 3D View Card */
+  .viewport-card {
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-card);
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+    min-height: 520px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  }
+
+  /* [수정] 리사이즈 시 캔버스가 컨테이너 크기를 고정·팽창시키지 않도록 절대 배치 */
+  #canvas-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 520px;
+    flex-grow: 1;
+  }
+
+  #canvas-container canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+  }
+
+  .canvas-overlay {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 2;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .legend-box {
+    background: rgba(11, 19, 43, 0.75);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border-card);
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  /* Right Dashboard Card */
+  .dashboard-card {
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-card);
+    border-radius: 16px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  }
+
+  .section-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-card);
+  }
+
+  .section-title::before {
+    content: '';
+    display: inline-block;
+    width: 4px;
+    height: 16px;
+    background: var(--cyan-accent);
+    border-radius: 2px;
+  }
+
+  /* Sliders */
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .slider-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+  }
+
+  .slider-label {
+    color: var(--text-muted);
+  }
+
+  .slider-value {
+    color: var(--cyan-accent);
+    font-weight: 600;
+    font-family: monospace;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.1);
+    outline: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--cyan-accent);
+    cursor: pointer;
+    box-shadow: 0 0 10px var(--cyan-accent);
+    transition: transform 0.1s ease;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+  }
+
+  /* Output Metrics Dashboard */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .metric-box {
+    background: rgba(11, 19, 43, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .metric-box.full-width {
+    grid-column: span 2;
+    background: rgba(0, 245, 212, 0.05);
+    border-color: rgba(0, 245, 212, 0.2);
+  }
+
+  .metric-title {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .metric-val {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--cyan-accent);
+    font-family: monospace;
+  }
+
+  .metric-box.amber .metric-val {
+    color: var(--amber-accent);
+  }
+
+  .metric-box.rose .metric-val {
+    color: var(--rose-accent);
+  }
+
+  .metric-box.teal .metric-val {
+    color: var(--teal-accent);
+  }
+
+  /* Footer */
+  .footer-card {
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-card);
+    border-radius: 16px;
+    padding: 20px 28px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  }
+
+  .footer-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--cyan-accent);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .footer-content {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .formula-card {
+    background: rgba(11, 19, 43, 0.4);
+    border-left: 3px solid var(--teal-accent);
+    padding: 10px 14px;
+    border-radius: 0 8px 8px 0;
+  }
+
+  .formula-card strong {
+    color: var(--text-main);
+  }
+</style>
+
+<div class="app-container">
+  <!-- Header -->
+  <header class="header-card">
+    <div class="header-title-group">
+      <h1>포물선 기반 아치교 및 터널 단면 기하 분석기</h1>
+      <p>토목 구조물의 순수 기하학적 뼈대 해체 및 3D 이차곡선 정밀 분석 시뮬레이터</p>
+    </div>
+    <div class="badge-group">
+      <span class="badge badge-primary">고교 기하 교과 연계</span>
+      <span class="badge badge-secondary">토목공학 융합 탐구</span>
+    </div>
+  </header>
+
+  <!-- Main Grid -->
+  <main class="main-grid">
+    <!-- Left: 3D Viewport -->
+    <div class="viewport-card">
+      <div id="canvas-container"></div>
+      <div class="canvas-overlay">
+        <div class="legend-box">
+          <div class="legend-item">
+            <div class="legend-dot" style="background: var(--cyan-accent);"></div>
+            <span>아치 구조선 (포물선 리브)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background: var(--amber-accent);"></div>
+            <span>포물선 초점 F(0, h - p)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background: var(--rose-accent);"></div>
+            <span>포물선 준선 (Directrix Line)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background: var(--teal-accent);"></div>
+            <span>통행 제한 높이(y₀) 및 가로 너비</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Controls & Dashboard -->
+    <div class="dashboard-card">
+      <div class="section-title">기하학적 변수 조작 (Input)</div>
+      <div class="control-group">
+        <div class="slider-item">
+          <div class="slider-header">
+            <span class="slider-label">아치 중앙 높이 (h)</span>
+            <span class="slider-value" id="val-h">12.0 m</span>
+          </div>
+          <input type="range" id="slider-h" min="5" max="25" step="0.5" value="12">
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-header">
+            <span class="slider-label">바닥 전폭 (2w) [반폭 w]</span>
+            <span class="slider-value" id="val-w">30.0 m (반폭 15.0m)</span>
+          </div>
+          <input type="range" id="slider-w" min="5" max="30" step="0.5" value="15">
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-header">
+            <span class="slider-label">통행 제한 높이 (y₀)</span>
+            <span class="slider-value" id="val-y0">6.0 m</span>
+          </div>
+          <input type="range" id="slider-y0" min="1" max="20" step="0.5" value="6">
+        </div>
+      </div>
+
+      <div class="section-title">수학적 연산 결괏값 (Output)</div>
+      <div class="metrics-grid">
+        <div class="metric-box full-width">
+          <span class="metric-title">포물선 표준방정식 (y = -ax² + h)</span>
+          <span class="metric-val" id="out-eq">y = -0.0533x² + 12.0</span>
+        </div>
+
+        <div class="metric-box">
+          <span class="metric-title">이차계수 (a = h/w²)</span>
+          <span class="metric-val" id="out-coeff">a = 0.0533 m⁻¹</span>
+        </div>
+
+        <div class="metric-box amber">
+          <span class="metric-title">초점 좌표 F(0, h - p)</span>
+          <span class="metric-val" id="out-focus">F(0, 7.31)</span>
+        </div>
+
+        <div class="metric-box rose">
+          <span class="metric-title">준선 방정식 (y = h + p)</span>
+          <span class="metric-val" id="out-directrix">y = 16.69</span>
+        </div>
+
+        <div class="metric-box">
+          <span class="metric-title">초점거리 (p = w²/4h)</span>
+          <span class="metric-val" id="out-p">p = 4.69 m</span>
+        </div>
+
+        <div class="metric-box teal">
+          <span class="metric-title">통행 가능 너비 (2x₀)</span>
+          <span class="metric-val" id="out-width">21.21 m</span>
+        </div>
+
+        <div class="metric-box full-width">
+          <span class="metric-title">아치 단면적 (Archimedes Parabolic Segment Area: S = 4/3·h·w)</span>
+          <span class="metric-val" id="out-area">240.00 m²</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer-card">
+    <div class="footer-title">📐 고등학교 기하 교과 수식 원리 탐구</div>
+    <div class="footer-content">
+      <div class="formula-card">
+        <strong>1. 포물선의 표준형 및 꼭짓점</strong><br>
+        꼭짓점이 $(0, h)$이고 바닥 통과점이 $(\pm w, 0)$인 포물선 방정식은 $y = -a x^2 + h$ 형태를 가집니다. $0 = -a w^2 + h$ 로부터 계수 $a = \frac{h}{w^2}$를 도출합니다.
+      </div>
+      <div class="formula-card">
+        <strong>2. 초점(Focus)과 준선(Directrix) 기하적 위치</strong><br>
+        방정식을 $x^2 = -\frac{1}{a}(y - h)$ 형태로 변형하면, 초점거리 $p = \frac{1}{4a} = \frac{w^2}{4h}$ 입니다. 따라서 초점은 $F\left(0, h - \frac{w^2}{4h}\right)$, 준선은 $y = h + \frac{w^2}{4h}$ 입니다.
+      </div>
+      <div class="formula-card">
+        <strong>3. 특정 높이에서의 통행 가능 폭과 아치 넓이</strong><br>
+        높이 $y_0$에서의 통행 가능 반폭 $x_0 = w\sqrt{1 - \frac{y_0}{h}}$ 이며 전체 너비는 $2x_0$입니다. 포물선 아치 밑면의 넓이는 아르키메데스 포물선 구적법에 의해 $S = \int_{-w}^{w} (-ax^2+h)dx = \frac{4}{3}hw$ 입니다.
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+  let scene, camera, renderer, controls;
+  let frontArchLine, backArchLine, roadMesh, focusMesh, directrixLine, clearanceLine;
+  let clearancePillarL, clearancePillarR;
+  let ropeLines = [];
+  const NUM_ROPES = 19;
+  let isInitialized = false;
+
+  const COLOR_CYAN = 0x00f5d4;
+  const COLOR_TEAL = 0x00bbf9;
+  const COLOR_AMBER = 0xffb703;
+  const COLOR_ROSE = 0xf72585;
+
+  /**
+   * Three.js 씬, 카메라, 렌더러 및 OrbitControls 초기화 (중복 실행 방지 가드 포함)
+   */
+  function init() {
+    // [수정] init() 이중 실행으로 캔버스가 2개 생성되는 버그 차단
+    if (isInitialized) return;
+    const container = document.getElementById('canvas-container');
+    if (!container) return;
+    isInitialized = true;
+
+    const width = container.clientWidth || 600;
+    const height = container.clientHeight || 520;
+
+    // Scene setup
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x070a14);
+    scene.fog = new THREE.FogExp2(0x070a14, 0.012);
+
+    // Camera setup
+    camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+    camera.position.set(0, 16, 48);
+
+    // Renderer setup
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    // Controls setup (OrbitControls standard / fallback)
+    const OrbitControlsClass = THREE.OrbitControls || window.OrbitControls;
+    if (OrbitControlsClass) {
+      controls = new OrbitControlsClass(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.05;
+      controls.maxPolarAngle = Math.PI / 2 + 0.05;
+    } else {
+      let isDragging = false;
+      let prevMouse = { x: 0, y: 0 };
+      renderer.domElement.addEventListener('mousedown', (e) => { isDragging = true; prevMouse = { x: e.clientX, y: e.clientY }; });
+      window.addEventListener('mousemove', (e) => {
+        if (isDragging) {
+          const deltaX = e.clientX - prevMouse.x;
+          const deltaY = e.clientY - prevMouse.y;
+          scene.rotation.y += deltaX * 0.005;
+          scene.rotation.x += deltaY * 0.005;
+          prevMouse = { x: e.clientX, y: e.clientY };
+        }
+      });
+      window.addEventListener('mouseup', () => { isDragging = false; });
+    }
+
+    // Ambient & Directional Lights
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+    scene.add(ambientLight);
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+    dirLight.position.set(25, 40, 25);
+    scene.add(dirLight);
+
+    const pointLight = new THREE.PointLight(COLOR_CYAN, 1.2, 60);
+    pointLight.position.set(0, 15, 0);
+    scene.add(pointLight);
+
+    // Grid Helper
+    const gridHelper = new THREE.GridHelper(80, 40, 0x1c2541, 0x151d33);
+    gridHelper.position.y = -0.05;
+    scene.add(gridHelper);
+
+    // Create persistent objects (Objects Recycled)
+    initObjects();
+
+    // Event listeners
+    window.addEventListener('resize', onWindowResize);
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(onWindowResize);
+      ro.observe(container);
+    }
+    document.getElementById('slider-h').addEventListener('input', updateSimulation);
+    document.getElementById('slider-w').addEventListener('input', updateSimulation);
+    document.getElementById('slider-y0').addEventListener('input', updateSimulation);
+
+    // Initial update & Animation Loop
+    updateSimulation();
+    animate();
+  }
+
+  /**
+   * 포물선 아치 리브, 도로판, 초점, 준선, 통행 제한선 및 행거 케이블 생성
+   */
+  function initObjects() {
+    // [수정] 동적 선분 25개 전체에 frustumCulled = false 적용으로 시점 회전·확대 시 사라짐 방지
+    // 1. Front Arch Line
+    const matFront = new THREE.LineBasicMaterial({ color: COLOR_CYAN, linewidth: 3 });
+    frontArchLine = new THREE.Line(new THREE.BufferGeometry(), matFront);
+    frontArchLine.frustumCulled = false;
+    scene.add(frontArchLine);
+
+    // 2. Back Arch Line (3D Bridge Structure)
+    const matBack = new THREE.LineBasicMaterial({ color: COLOR_CYAN, linewidth: 3, transparent: true, opacity: 0.5 });
+    backArchLine = new THREE.Line(new THREE.BufferGeometry(), matBack);
+    backArchLine.frustumCulled = false;
+    scene.add(backArchLine);
+
+    // 3. Roadway Mesh
+    const roadGeo = new THREE.BoxGeometry(1, 0.2, 1);
+    const roadMat = new THREE.MeshStandardMaterial({ color: 0x1c2541, roughness: 0.4, metalness: 0.3 });
+    roadMesh = new THREE.Mesh(roadGeo, roadMat);
+    scene.add(roadMesh);
+
+    // 4. Focus Point Marker
+    const focusGeo = new THREE.SphereGeometry(0.55, 16, 16);
+    const focusMat = new THREE.MeshBasicMaterial({ color: COLOR_AMBER });
+    focusMesh = new THREE.Mesh(focusGeo, focusMat);
+    scene.add(focusMesh);
+
+    // 5. Directrix Line
+    const directrixMat = new THREE.LineDashedMaterial({ color: COLOR_ROSE, dashSize: 0.8, gapSize: 0.4 });
+    directrixLine = new THREE.Line(new THREE.BufferGeometry(), directrixMat);
+    directrixLine.frustumCulled = false;
+    scene.add(directrixLine);
+
+    // 6. Clearance Line & Pillars
+    const clearanceMat = new THREE.LineBasicMaterial({ color: COLOR_TEAL, linewidth: 2 });
+    clearanceLine = new THREE.Line(new THREE.BufferGeometry(), clearanceMat);
+    clearanceLine.frustumCulled = false;
+    scene.add(clearanceLine);
+
+    const pillarMat = new THREE.LineDashedMaterial({ color: COLOR_TEAL, dashSize: 0.5, gapSize: 0.3, transparent: true, opacity: 0.75 });
+    clearancePillarL = new THREE.Line(new THREE.BufferGeometry(), pillarMat);
+    clearancePillarR = new THREE.Line(new THREE.BufferGeometry(), pillarMat);
+    clearancePillarL.frustumCulled = false;
+    clearancePillarR.frustumCulled = false;
+    scene.add(clearancePillarL);
+    scene.add(clearancePillarR);
+
+    // 7. Support Cables Pool
+    const cableMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3 });
+    for (let i = 0; i < NUM_ROPES; i++) {
+      const cable = new THREE.Line(new THREE.BufferGeometry(), cableMat);
+      cable.frustumCulled = false;
+      scene.add(cable);
+      ropeLines.push(cable);
+    }
+  }
+
+  /**
+   * 슬라이더 입력값에 따른 포물선 방정식, 초점·준선, 통행 폭 및 아치 단면적 실시간 갱신
+   */
+  function updateSimulation() {
+    // Read input values
+    const h = parseFloat(document.getElementById('slider-h').value);
+    const w = parseFloat(document.getElementById('slider-w').value);
+    let y0 = parseFloat(document.getElementById('slider-y0').value);
+
+    // Limit y0 below arch height
+    if (y0 >= h) {
+      y0 = h - 0.5;
+      document.getElementById('slider-y0').value = y0.toFixed(1);
+    }
+
+    // Update Slider Labels
+    document.getElementById('val-h').textContent = h.toFixed(1) + ' m';
+    document.getElementById('val-w').textContent = (w * 2).toFixed(1) + ' m (반폭 ' + w.toFixed(1) + 'm)';
+    document.getElementById('val-y0').textContent = y0.toFixed(1) + ' m';
+
+    // Mathematical Calculations
+    const a = h / (w * w);
+    const p = (w * w) / (4 * h);
+    const focusY = h - p;
+    const directrixY = h + p;
+    const x0 = w * Math.sqrt(Math.max(0, 1 - y0 / h));
+    const clearanceWidth = 2 * x0;
+    const archArea = (4 / 3) * h * w;
+
+    // Update 3D Geometries using safe method setFromPoints + computeBoundingSphere
+    const zDepth = 7;
+    const numSteps = 100;
+    const frontPts = [];
+    const backPts = [];
+
+    for (let i = 0; i <= numSteps; i++) {
+      const x = -w + (i / numSteps) * (2 * w);
+      const y = -a * x * x + h;
+      frontPts.push(new THREE.Vector3(x, Math.max(0, y), zDepth / 2));
+      backPts.push(new THREE.Vector3(x, Math.max(0, y), -zDepth / 2));
+    }
+
+    frontArchLine.geometry.setFromPoints(frontPts);
+    frontArchLine.geometry.computeBoundingSphere();
+
+    backArchLine.geometry.setFromPoints(backPts);
+    backArchLine.geometry.computeBoundingSphere();
+
+    // Roadway mesh update
+    roadMesh.scale.set(w * 2.4, 0.2, zDepth * 1.4);
+    roadMesh.position.set(0, -0.1, 0);
+
+    // Focus Point position update
+    focusMesh.position.set(0, focusY, 0);
+
+    // Directrix Line update
+    directrixLine.geometry.setFromPoints([
+      new THREE.Vector3(-w * 1.35, directrixY, 0),
+      new THREE.Vector3(w * 1.35, directrixY, 0)
+    ]);
+    directrixLine.computeLineDistances();
+    directrixLine.geometry.computeBoundingSphere();
+
+    // Clearance lines & Pillars update
+    clearanceLine.geometry.setFromPoints([
+      new THREE.Vector3(-x0, y0, 0),
+      new THREE.Vector3(x0, y0, 0)
+    ]);
+    clearanceLine.geometry.computeBoundingSphere();
+
+    clearancePillarL.geometry.setFromPoints([new THREE.Vector3(-x0, 0, 0), new THREE.Vector3(-x0, y0, 0)]);
+    clearancePillarR.geometry.setFromPoints([new THREE.Vector3(x0, 0, 0), new THREE.Vector3(x0, y0, 0)]);
+    clearancePillarL.computeLineDistances();
+    clearancePillarR.computeLineDistances();
+    clearancePillarL.geometry.computeBoundingSphere();
+    clearancePillarR.geometry.computeBoundingSphere();
+
+    // Support Cables update
+    for (let i = 0; i < NUM_ROPES; i++) {
+      const t = (i + 1) / (NUM_ROPES + 1);
+      const rx = -w + t * (2 * w);
+      const ry = -a * rx * rx + h;
+      ropeLines[i].geometry.setFromPoints([
+        new THREE.Vector3(rx, 0, 0),
+        new THREE.Vector3(rx, Math.max(0, ry), 0)
+      ]);
+      ropeLines[i].geometry.computeBoundingSphere();
+    }
+
+    // Text Dashboard Update (Without MathJax calls inside loop)
+    document.getElementById('out-eq').textContent = `y = -${a.toFixed(4)}x² + ${h.toFixed(1)}`;
+    document.getElementById('out-coeff').textContent = `a = ${a.toFixed(4)} m⁻¹`;
+    document.getElementById('out-focus').textContent = `F(0, ${focusY.toFixed(2)})`;
+    document.getElementById('out-directrix').textContent = `y = ${directrixY.toFixed(2)}`;
+    document.getElementById('out-p').textContent = `p = ${p.toFixed(2)} m`;
+    document.getElementById('out-width').textContent = `${clearanceWidth.toFixed(2)} m`;
+    document.getElementById('out-area').textContent = `${archArea.toFixed(2)} m²`;
+  }
+
+  function animate() {
+    requestAnimationFrame(animate);
+    if (controls && controls.update) controls.update();
+    renderer.render(scene, camera);
+  }
+
+  /**
+   * 캔버스 리사이즈 핸들러 (0px 방어 포함)
+   */
+  function onWindowResize() {
+    const container = document.getElementById('canvas-container');
+    if (!container || !renderer || !camera) return;
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    if (width <= 0 || height <= 0) return;
+
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height);
+  }
+
+  // [수정] 문서 로드 상태에 따른 단일 초기화 보장
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>기하 융합 주제 탐구 시뮬레이터</title>
+    
+    <!-- 필수 라이브러리 및 환경 세팅 (CDN, 폰트, MathJax) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<!-- ====================================================================== -->
+<!-- 🚨 [학생 코딩 영역] 기존 코드를 지우지 말고, 아래 빈칸에 AI 코드를 그대로 붙여넣으세요! 🚨 -->
+<!-- ====================================================================== -->
+
+<style>
+  :root {
+    --bg-dark: #0a0e17;
+    --card-bg: rgba(17, 24, 39, 0.75);
+    --card-border: rgba(255, 255, 255, 0.08);
+    --accent-cyan: #00f2fe;
+    --accent-teal: #00d2ff;
+    --accent-amber: #ffb703;
+    --accent-red: #ff4757;
+    --accent-green: #06d6a0;
+    --text-primary: #f3f4f6;
+    --text-secondary: #9ca3af;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    background: radial-gradient(circle at 50% 0%, #1a233a 0%, #0a0e17 100%);
+    color: var(--text-primary);
+    padding: 24px;
+    min-height: 100vh;
+  }
+
+  .app-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Header */
+  .header-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 20px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  }
+
+  .header-title-group h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-teal));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+  }
+
+  .header-title-group p {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-top: 4px;
+  }
+
+  .major-badge {
+    background: rgba(0, 242, 254, 0.1);
+    border: 1px solid rgba(0, 242, 254, 0.3);
+    color: var(--accent-cyan);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  /* Main Grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 1024px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Card Base */
+  .glass-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 3D Canvas Area */
+  .canvas-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .canvas-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .canvas-legend {
+    display: flex;
+    gap: 12px;
+    font-size: 0.75rem;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .legend-color {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  /* [수정] 리사이즈 시 캔버스가 컨테이너 크기를 고정·팽창시키지 않도록 절대 배치 */
+  #canvas-container {
+    width: 100%;
+    height: 520px;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    background: #080b12;
+  }
+
+  #canvas-container canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+  }
+
+  /* Control Panel & Dashboard */
+  .controls-sidebar {
+    gap: 16px;
+    overflow-y: auto;
+    max-height: 572px;
+    padding-right: 8px;
+  }
+
+  .controls-sidebar::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .controls-sidebar::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 3px;
+  }
+
+  .section-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--accent-cyan);
+    margin-bottom: 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(0, 242, 254, 0.15);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .control-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .control-label-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+
+  .control-value {
+    color: var(--accent-teal);
+    font-weight: 600;
+  }
+
+  input[type=range] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+    outline: none;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent-cyan);
+    cursor: pointer;
+    box-shadow: 0 0 10px var(--accent-cyan);
+    transition: transform 0.1s;
+  }
+
+  input[type=range]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+  }
+
+  /* Dashboard Metrics */
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .metric-box {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  .metric-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+  }
+
+  .metric-value {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .status-box {
+    grid-column: span 2;
+    background: rgba(0, 210, 255, 0.05);
+    border: 1px solid rgba(0, 210, 255, 0.2);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+
+  .status-text {
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .status-sub {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+
+  /* Footer Explanation */
+  .footer-card {
+    line-height: 1.6;
+  }
+
+  .math-principle-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-top: 12px;
+  }
+
+  .math-item {
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 0.85rem;
+  }
+
+  .math-item h4 {
+    color: var(--accent-amber);
+    font-size: 0.9rem;
+    margin-bottom: 6px;
+  }
+
+  .math-item p {
+    color: var(--text-secondary);
+  }
+</style>
+
+<div class="app-container">
+  <!-- Header -->
+  <div class="header-card">
+    <div class="header-title-group">
+      <h1>정맥 주사 Needle 침투 각도 &amp; 구(Sphere) 조직 정사영 시뮬레이터</h1>
+      <p>고등학교 기하 교과서: 구의 방정식 · 공간좌표 · 공간벡터 · 정사영 통합 분석</p>
+    </div>
+    <div class="major-badge">간호학 × 기하 융합</div>
+  </div>
+
+  <!-- Main Grid -->
+  <div class="main-grid">
+    <!-- Left: 3D Visualization -->
+    <div class="glass-card">
+      <div class="canvas-header">
+        <span class="canvas-title">3D 공간 좌표계 및 시술 기하 구조</span>
+        <div class="canvas-legend">
+          <div class="legend-item">
+            <div class="legend-color" style="background: var(--accent-red);"></div>
+            <span>Needle (주사 바늘)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color" style="background: var(--accent-amber);"></div>
+            <span>정사영 (xy평면)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color" style="background: var(--accent-teal);"></div>
+            <span>목표 구(Sphere) 조직</span>
+          </div>
+        </div>
+      </div>
+      <div id="canvas-container"></div>
+    </div>
+
+    <!-- Right: Sliders & Math Dashboard -->
+    <div class="glass-card controls-sidebar">
+      <!-- Controls - [수정] MathJax 인라인 수식 이중 백슬래시(\\( \\))를 정상 구분자(\( \))로 교정 -->
+      <div class="section-title">📐 기하학적 입력 변수 조작</div>
+      
+      <div class="control-group">
+        <div class="control-item">
+          <div class="control-label-row">
+            <span>목표 구 중심 \(X_0\) 좌표</span>
+            <span class="control-value" id="val-x0">0.0</span>
+          </div>
+          <input type="range" id="input-x0" min="-5" max="5" step="0.5" value="0">
+        </div>
+
+        <div class="control-item">
+          <div class="control-label-row">
+            <span>목표 구 중심 \(Y_0\) 좌표</span>
+            <span class="control-value" id="val-y0">0.0</span>
+          </div>
+          <input type="range" id="input-y0" min="-5" max="5" step="0.5" value="0">
+        </div>
+
+        <div class="control-item">
+          <div class="control-label-row">
+            <span>목표 구 중심 \(Z_0\) 좌표 (피부 하부)</span>
+            <span class="control-value" id="val-z0">-5.0</span>
+          </div>
+          <input type="range" id="input-z0" min="-9" max="-1" step="0.5" value="-5">
+        </div>
+
+        <div class="control-item">
+          <div class="control-label-row">
+            <span>목표 구 반지름 \(R\)</span>
+            <span class="control-value" id="val-r">3.0</span>
+          </div>
+          <input type="range" id="input-r" min="1" max="5" step="0.2" value="3">
+        </div>
+
+        <div class="control-item">
+          <div class="control-label-row">
+            <span>바늘 길이 \(L\) (cm)</span>
+            <span class="control-value" id="val-l">7.0</span>
+          </div>
+          <input type="range" id="input-l" min="3" max="12" step="0.5" value="7">
+        </div>
+
+        <div class="control-item">
+          <div class="control-label-row">
+            <span>피부 침투 각도 \(\theta\) (xy평면 사잇각)</span>
+            <span class="control-value" id="val-theta">45°</span>
+          </div>
+          <input type="range" id="input-theta" min="10" max="85" step="1" value="45">
+        </div>
+
+        <div class="control-item">
+          <div class="control-label-row">
+            <span>진입 방위각 \(\phi\) (xy평면 회전각)</span>
+            <span class="control-value" id="val-phi">0°</span>
+          </div>
+          <input type="range" id="input-phi" min="0" max="360" step="5" value="0">
+        </div>
+
+        <div class="control-item">
+          <div class="control-label-row">
+            <span>피부 진입점 \(X_i\) 좌표</span>
+            <span class="control-value" id="val-xi">-2.0</span>
+          </div>
+          <input type="range" id="input-xi" min="-5" max="5" step="0.5" value="-2">
+        </div>
+
+        <div class="control-item">
+          <div class="control-label-row">
+            <span>피부 진입점 \(Y_i\) 좌표</span>
+            <span class="control-value" id="val-yi">0.0</span>
+          </div>
+          <input type="range" id="input-yi" min="-5" max="5" step="0.5" value="0">
+        </div>
+      </div>
+
+      <!-- Mathematical Output Dashboard -->
+      <div class="section-title">📊 순수 수학적 계산 대시보드</div>
+      
+      <div class="dashboard-grid">
+        <div class="metric-box">
+          <div class="metric-label">정사영 길이 \(l' = l \cos\theta\)</div>
+          <div class="metric-value" id="out-proj-len" style="color: var(--accent-amber);">4.950 cm</div>
+        </div>
+
+        <div class="metric-box">
+          <div class="metric-label">바늘 끝점 \(P_{tip}\) 공간좌표</div>
+          <div class="metric-value" id="out-tip-coord" style="color: var(--accent-cyan); font-size: 0.85rem;">(2.95, 0.00, -4.95)</div>
+        </div>
+
+        <div class="metric-box" style="grid-column: span 2;">
+          <div class="metric-label">바늘 끝점 ~ 구 중심 사이의 공간거리 \(d\)</div>
+          <div class="metric-value" id="out-center-dist" style="color: var(--accent-teal);">2.954 cm</div>
+        </div>
+
+        <div class="status-box">
+          <div class="status-text" id="out-status">🎯 병변/구 내부 도달 성공!</div>
+          <div class="status-sub" id="out-depth-diff">구 내부 진입 여유 깊이: +0.046 cm</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer Math Principle Explanation -->
+  <div class="glass-card footer-card">
+    <div class="section-title">📘 고등학교 기하 교과서 수식 원리 해체 (Geometry Core Principles)</div>
+    <div class="math-principle-grid">
+      <div class="math-item">
+        <h4>1. 구(Sphere)의 표준방정식</h4>
+        <p>3차원 공간좌표에서 구의 중심이 \(C(x_0, y_0, z_0)\)이고 반지름이 \(r\)인 구 조직의 수식 표현:</p>
+        <p style="margin-top: 6px; color: var(--text-primary);">$$\left(x - x_0\right)^2 + \left(y - y_0\right)^2 + \left(z - z_0\right)^2 = r^2$$</p>
+      </div>
+
+      <div class="math-item">
+        <h4>2. 평면 위로의 정사영(Orthogonal Projection)</h4>
+        <p>피부 표면(\(xy\)평면, \(z=0\))과 바늘 선분 \(L\)이 이루는 사잇각이 \(\theta\)일 때, 피부 표면에 투영된 정사영의 길이 \(l'\):</p>
+        <p style="margin-top: 6px; color: var(--text-primary);">$$l' = l \cos\theta$$</p>
+      </div>
+
+      <div class="math-item">
+        <h4>3. 공간에서 두 점 사이의 거리 및 도달 조건</h4>
+        <p>바늘 끝점 \(P_{tip}(x_t, y_t, z_t)\)와 구 중심 \(C(x_0, y_0, z_0)\) 사이의 3차원 공간거리 \(d\):</p>
+        <p style="margin-top: 6px; color: var(--text-primary);">$$d = \sqrt{(x_t - x_0)^2 + (y_t - y_0)^2 + (z_t - z_0)^2} \le r$$</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let scene, camera, renderer, controls;
+  let sphereMesh, sphereWireMesh, sphereCenterMesh;
+  let needleTipMesh, needleEntryMesh, projTipMesh;
+  let needleLine, projLine, dropLine, distLine;
+  let isInitialized = false;
+
+  /**
+   * Three.js 씬, Z-up 카메라, 렌더러 및 OrbitControls 초기화
+   */
+  function init() {
+    if (isInitialized) return;
+    const container = document.getElementById('canvas-container');
+    if (!container) return;
+    isInitialized = true;
+
+    const width = container.clientWidth || 600;
+    const height = container.clientHeight || 520;
+
+    // 1. Scene Setup
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x080b12);
+
+    // 2. Camera Setup - [수정] Z-up 좌표계(피부 z=0, 피하 z<0)와 일치하도록 camera.up 및 시점 교정
+    camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+    camera.up.set(0, 0, 1);
+    camera.position.set(14, -16, 10);
+
+    // 3. Renderer Setup
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    // 4. Controls
+    const OrbitControlsClass = THREE.OrbitControls || window.OrbitControls;
+    if (OrbitControlsClass) {
+      controls = new OrbitControlsClass(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.05;
+      controls.target.set(0, 0, -2.5);
+      controls.update();
+    }
+
+    // 5. Lights
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+    scene.add(ambientLight);
+
+    const dirLight1 = new THREE.DirectionalLight(0x00f2fe, 0.9);
+    dirLight1.position.set(15, -20, 25);
+    scene.add(dirLight1);
+
+    const dirLight2 = new THREE.DirectionalLight(0xffb703, 0.5);
+    dirLight2.position.set(-15, 15, -15);
+    scene.add(dirLight2);
+
+    // 6. Skin Surface Grid (XY plane at z=-0.02로 정사영 선분과 겹침 방지)
+    const gridHelper = new THREE.GridHelper(24, 24, 0x00f2fe, 0x1f293d);
+    gridHelper.rotation.x = Math.PI / 2;
+    gridHelper.position.z = -0.02;
+    scene.add(gridHelper);
+
+    // Coordinate Axes Helper
+    const axesHelper = new THREE.AxesHelper(4);
+    scene.add(axesHelper);
+
+    // 7. Initialize Three.js Objects (Create once for memory optimization)
+    initObjects();
+
+    // 8. Bind Events
+    bindEvents(container);
+
+    // 9. Initial Calculation
+    updateGeometry();
+
+    // 10. Animation Loop
+    animate();
+  }
+
+  /**
+   * 목표 구 조직, 주요 점 마커 및 바늘·정사영·수선·거리 선분 생성
+   */
+  function initObjects() {
+    // Target Sphere Geometry & Materials
+    const baseSphereGeo = new THREE.SphereGeometry(1, 32, 32);
+    
+    const sphereMat = new THREE.MeshPhongMaterial({
+      color: 0x00d2ff,
+      transparent: true,
+      opacity: 0.35,
+      shininess: 80,
+      depthWrite: false
+    });
+
+    const sphereWireMat = new THREE.MeshBasicMaterial({
+      color: 0x00f2fe,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.2
+    });
+
+    sphereMesh = new THREE.Mesh(baseSphereGeo, sphereMat);
+    sphereWireMesh = new THREE.Mesh(baseSphereGeo, sphereWireMat);
+    scene.add(sphereMesh);
+    scene.add(sphereWireMesh);
+
+    // Point Markers
+    const pointGeo = new THREE.SphereGeometry(0.18, 16, 16);
+    
+    sphereCenterMesh = new THREE.Mesh(pointGeo, new THREE.MeshBasicMaterial({ color: 0x00f2fe }));
+    needleTipMesh = new THREE.Mesh(pointGeo, new THREE.MeshBasicMaterial({ color: 0xff4757 }));
+    needleEntryMesh = new THREE.Mesh(pointGeo, new THREE.MeshBasicMaterial({ color: 0xffb703 }));
+    projTipMesh = new THREE.Mesh(pointGeo, new THREE.MeshBasicMaterial({ color: 0xffb703 }));
+
+    scene.add(sphereCenterMesh);
+    scene.add(needleTipMesh);
+    scene.add(needleEntryMesh);
+    scene.add(projTipMesh);
+
+    // [수정] 동적 선분 4개 절두체 컬링 방지
+    needleLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xff4757, linewidth: 3 }));
+    projLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: 0xffb703, dashSize: 0.3, gapSize: 0.15 }));
+    dropLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: 0x888888, dashSize: 0.2, gapSize: 0.1 }));
+    distLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: 0x06d6a0, dashSize: 0.3, gapSize: 0.15 }));
+
+    [needleLine, projLine, dropLine, distLine].forEach(l => {
+      l.frustumCulled = false;
+      scene.add(l);
+    });
+  }
+
+  function bindEvents(container) {
+    const inputs = ['input-x0', 'input-y0', 'input-z0', 'input-r', 'input-l', 'input-theta', 'input-phi', 'input-xi', 'input-yi'];
+    inputs.forEach(id => {
+      document.getElementById(id).addEventListener('input', updateGeometry);
+    });
+
+    window.addEventListener('resize', onWindowResize);
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(onWindowResize);
+      ro.observe(container);
+    }
+  }
+
+  /**
+   * 슬라이더 입력값에 따른 바늘 끝점, 정사영 길이, 구 중심 거리 및 도달 판정 갱신
+   */
+  function updateGeometry() {
+    // 1. Read Inputs
+    const x0 = parseFloat(document.getElementById('input-x0').value);
+    const y0 = parseFloat(document.getElementById('input-y0').value);
+    const z0 = parseFloat(document.getElementById('input-z0').value);
+    const r = parseFloat(document.getElementById('input-r').value);
+
+    const l = parseFloat(document.getElementById('input-l').value);
+    const thetaDeg = parseFloat(document.getElementById('input-theta').value);
+    const phiDeg = parseFloat(document.getElementById('input-phi').value);
+    const xi = parseFloat(document.getElementById('input-xi').value);
+    const yi = parseFloat(document.getElementById('input-yi').value);
+
+    const theta = thetaDeg * Math.PI / 180;
+    const phi = phiDeg * Math.PI / 180;
+
+    // 2. Update UI Slider Label Displays (Plain Text Update - NO MathJax inside update)
+    document.getElementById('val-x0').innerText = x0.toFixed(1);
+    document.getElementById('val-y0').innerText = y0.toFixed(1);
+    document.getElementById('val-z0').innerText = z0.toFixed(1);
+    document.getElementById('val-r').innerText = r.toFixed(1);
+    document.getElementById('val-l').innerText = l.toFixed(1);
+    document.getElementById('val-theta').innerText = thetaDeg.toFixed(0) + '°';
+    document.getElementById('val-phi').innerText = phiDeg.toFixed(0) + '°';
+    document.getElementById('val-xi').innerText = xi.toFixed(1);
+    document.getElementById('val-yi').innerText = yi.toFixed(1);
+
+    // 3. Mathematical Geometry Calculations
+    const dx = l * Math.cos(theta) * Math.cos(phi);
+    const dy = l * Math.cos(theta) * Math.sin(phi);
+    const dz = -l * Math.sin(theta); // Penetration downwards under skin (z <= 0)
+
+    const Pin = new THREE.Vector3(xi, yi, 0);
+    const Ptip = new THREE.Vector3(xi + dx, yi + dy, dz);
+    const Pproj = new THREE.Vector3(xi + dx, yi + dy, 0);
+    const Center = new THREE.Vector3(x0, y0, z0);
+
+    // 4. Update Three.js Object Positions & Transformations (Reusing existing meshes)
+    sphereMesh.position.copy(Center);
+    sphereMesh.scale.set(r, r, r);
+    sphereWireMesh.position.copy(Center);
+    sphereWireMesh.scale.set(r, r, r);
+    sphereCenterMesh.position.copy(Center);
+
+    needleEntryMesh.position.copy(Pin);
+    needleTipMesh.position.copy(Ptip);
+    projTipMesh.position.copy(Pproj);
+
+    // 5. Update Lines Safely via setFromPoints + computeBoundingSphere()
+    needleLine.geometry.setFromPoints([Pin, Ptip]);
+    needleLine.geometry.computeBoundingSphere();
+    
+    projLine.geometry.setFromPoints([Pin, Pproj]);
+    projLine.computeLineDistances();
+    projLine.geometry.computeBoundingSphere();
+
+    dropLine.geometry.setFromPoints([Ptip, Pproj]);
+    dropLine.computeLineDistances();
+    dropLine.geometry.computeBoundingSphere();
+
+    distLine.geometry.setFromPoints([Ptip, Center]);
+    distLine.computeLineDistances();
+    distLine.geometry.computeBoundingSphere();
+
+    // 6. Metrics Calculation
+    const lProj = l * Math.cos(theta);
+    const distance = Ptip.distanceTo(Center);
+    const hit = distance <= r;
+    const depthDiff = r - distance;
+
+    // 7. Update Output Dashboard (Plain Text Updates)
+    document.getElementById('out-proj-len').innerText = lProj.toFixed(3) + ' cm';
+    document.getElementById('out-tip-coord').innerText = `(${Ptip.x.toFixed(2)}, ${Ptip.y.toFixed(2)}, ${Ptip.z.toFixed(2)})`;
+    document.getElementById('out-center-dist').innerText = distance.toFixed(3) + ' cm';
+
+    const statusEl = document.getElementById('out-status');
+    const depthEl = document.getElementById('out-depth-diff');
+
+    if (hit) {
+      statusEl.innerText = "🎯 병변/구 내부 도달 성공!";
+      statusEl.style.color = "#06d6a0";
+      depthEl.innerText = `구 내부 진입 여유 깊이: +${depthDiff.toFixed(3)} cm`;
+      depthEl.style.color = "#06d6a0";
+      sphereMesh.material.color.setHex(0x06d6a0);
+    } else {
+      statusEl.innerText = "⚠️ 구 외부 (목표 미도달)";
+      statusEl.style.color = "#ff4757";
+      depthEl.innerText = `목표 구 표면까지 도달 부족 거리: ${Math.abs(depthDiff).toFixed(3)} cm`;
+      depthEl.style.color = "#ff4757";
+      sphereMesh.material.color.setHex(0x00d2ff);
+    }
+  }
+
+  function animate() {
+    requestAnimationFrame(animate);
+    if (controls) controls.update();
+    if (renderer && scene && camera) {
+      renderer.render(scene, camera);
+    }
+  }
+
+  /**
+   * 캔버스 리사이즈 핸들러 (0px 방어 포함)
+   */
+  function onWindowResize() {
+    const container = document.getElementById('canvas-container');
+    if (!container || !renderer || !camera) return;
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    if (width <= 0 || height <= 0) return;
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height);
+  }
+
+  // [수정] 문서 로드 상태에 따른 안전한 단일 초기화
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+</script>
+
+</body>
+</html>
