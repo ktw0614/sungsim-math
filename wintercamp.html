@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>2027 성심여고 고3 겨울방학 자습 안내</title>
 <style>
+  /* =========================
+     디자인 토큰 및 기본 설정
+     ========================= */
   :root {
     --bg: #f1f5f9;
     --card: #ffffff;
@@ -21,59 +24,390 @@
     --nomeal-bg: #fee2e2;
     --nomeal-tx: #991b1b;
   }
+
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: 'Noto Sans CJK KR', 'Malgun Gothic', -apple-system, sans-serif; background: var(--bg); color: var(--text); }
-  header { background: var(--primary); color: #fff; padding: 14px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; box-shadow: 0 2px 6px rgba(15,23,42,.15); }
+
+  body {
+    margin: 0;
+    font-family: 'Noto Sans CJK KR', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  /* =========================
+     상단 헤더 및 탭 네비게이션
+     ========================= */
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 14px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, .15);
+  }
   header h1 { margin: 0; font-size: 1.25rem; font-weight: 700; }
   header .sub { font-size: 0.85rem; color: #dbeafe; margin-top: 2px; }
+
   .nav-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-  .tab-btn { border: 0; background: rgba(255,255,255,.15); color: #fff; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.9rem; transition: .15s; }
-  .tab-btn:hover { background: rgba(255,255,255,.25); }
+  .tab-btn {
+    border: 0;
+    background: rgba(255, 255, 255, .15);
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: .15s;
+  }
+  .tab-btn:hover { background: rgba(255, 255, 255, .25); }
   .tab-btn.active { background: #fff; color: var(--primary); }
+
+  /* =========================
+     메인 컨테이너 및 공통 카드
+     ========================= */
   main { max-width: 1280px; margin: 16px auto; padding: 0 16px 32px; }
   .panel { display: none; }
   .panel.active { display: block; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; box-shadow: 0 1px 3px rgba(15,23,42,.05); margin-bottom: 16px; }
-  .top-bar { display: grid; grid-template-columns: 1.1fr 1.5fr 1fr; gap: 12px; margin-bottom: 14px; }
-  @media (max-width: 900px) { .top-bar { grid-template-columns: 1fr; } }
-  .clock-box { background: #0f172a; color: #fff; border-radius: 12px; padding: 14px 18px; display: flex; flex-direction: column; justify-content: center; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .05);
+    margin-bottom: 16px;
+  }
+
+  /* =========================
+     상단 실시간 현황 바
+     ========================= */
+  .top-bar {
+    display: grid;
+    grid-template-columns: 1.1fr 1.5fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 900px) {
+    .top-bar { grid-template-columns: 1fr; }
+  }
+
+  .clock-box {
+    background: #0f172a;
+    color: #fff;
+    border-radius: 12px;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
   .clock-date { font-size: 0.9rem; color: #94a3b8; }
-  .clock-time { font-size: 2.1rem; font-weight: 800; letter-spacing: 1px; margin-top: 2px; font-variant-numeric: tabular-nums; }
-  .period-box { background: var(--primary-light); border: 1.5px solid #bfdbfe; border-radius: 12px; padding: 14px 18px; display: flex; flex-direction: column; justify-content: center; }
+  .clock-time {
+    font-size: 2.1rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .period-box {
+    background: var(--primary-light);
+    border: 1.5px solid #bfdbfe;
+    border-radius: 12px;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
   .period-label { font-size: 0.85rem; color: var(--primary); font-weight: 700; }
   .period-main { font-size: 1.35rem; font-weight: 800; color: #1e3a8a; margin: 2px 0; }
   .period-sub { font-size: 0.9rem; color: #334155; }
-  .sup-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; display: flex; flex-direction: column; justify-content: center; }
-  .quote-banner { background: linear-gradient(135deg, #1e293b 0%, #334155 100%); color: #f8fafc; border-radius: 10px; padding: 12px 18px; margin: 0 auto 14px auto; width: 88%; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 2px 6px rgba(15,23,42,.12); }
-  .quote-text { font-size: 1.02rem; font-weight: 700; text-align: center; flex: 1; letter-spacing: -0.2px; }
-  .quote-select { background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.3); border-radius: 6px; padding: 5px 8px; font-size: 0.82rem; cursor: pointer; }
-  .quote-select option { color: #0f172a; background: #fff; }
-  .room-selector { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
-  .room-btn { border: 1px solid var(--border); background: #fff; color: var(--text); padding: 7px 14px; border-radius: 8px; cursor: pointer; font-weight: 700; }
+
+  .sup-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* =========================
+     오늘의 문구 배너 및 교실 선택
+     ========================= */
+  .quote-banner {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    color: #f8fafc;
+    border-radius: 10px;
+    padding: 12px 18px;
+    margin: 0 auto 14px auto;
+    width: 88%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, .12);
+  }
+  .quote-text {
+    font-size: 1.02rem;
+    font-weight: 700;
+    text-align: center;
+    flex: 1;
+    letter-spacing: -0.2px;
+    word-break: keep-all;
+  }
+
+  .room-selector {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .room-btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 7px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 700;
+    transition: .15s;
+  }
+  .room-btn:hover { background: #f8fafc; }
   .room-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .chalkboard { background: #1f2937; color: #fff; text-align: center; font-weight: 700; padding: 8px; border-radius: 8px; width: 58%; margin: 0 auto 18px auto; letter-spacing: 4px; font-size: 0.95rem; }
-  .seat-grid { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 34px; row-gap: 16px; padding: 4px 10px 8px; }
-  @media (max-width: 820px) { .seat-grid { grid-template-columns: repeat(2, 1fr); column-gap: 16px; } }
-  .desk { border: 1.5px solid var(--border); border-radius: 10px; padding: 11px 10px; background: #fff; transition: .15s; min-height: 92px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 2px 4px rgba(15,23,42,.04); }
-  .desk.empty { background: #f8fafc; border-style: dashed; color: #94a3b8; align-items: center; justify-content: center; box-shadow: none; }
-  .desk.highlight { border-color: #2563eb; background: #eff6ff; box-shadow: 0 0 0 3px rgba(37,99,235,.25); }
-  .desk-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: var(--muted); }
-  .seat-no { background: #dbeafe; color: #1e3a8a; font-weight: 800; padding: 1px 6px; border-radius: 4px; }
-  .desk-name { font-size: 1.15rem; font-weight: 800; text-align: center; margin: 4px 0; }
-  .badges { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
-  .badge { font-size: 0.72rem; font-weight: 700; padding: 2px 6px; border-radius: 5px; }
+
+  .legend {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-left: auto;
+  }
+
+  /* =========================
+     좌석 배치표 (절충형 4열 고정)
+     - 데스크톱/태블릿: 여백·글자 크기를 유동 축소해 1화면에 4열 표시
+     - 560px 이하 모바일: 4열 최소 폭(560px)을 확보해 가로 스와이프로 가독성 유지
+     ========================= */
+  .scroll-hint {
+    display: none;
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--primary);
+    background: var(--primary-light);
+    border: 1px dashed #93c5fd;
+    border-radius: 8px;
+    padding: 6px 10px;
+    margin-bottom: 10px;
+  }
+
+  .seat-scroll-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 6px;
+  }
+
+  /* 스크롤바 스타일 미세 개선 */
+  .seat-scroll-wrap::-webkit-scrollbar { height: 7px; }
+  .seat-scroll-wrap::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 999px; }
+  .seat-scroll-wrap::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+
+  .seat-board {
+    width: 100%;
+  }
+
+  .chalkboard {
+    background: #1f2937;
+    color: #fff;
+    text-align: center;
+    font-weight: 700;
+    padding: 8px;
+    border-radius: 8px;
+    width: 58%;
+    margin: 0 auto 18px auto;
+    letter-spacing: 4px;
+    font-size: 0.95rem;
+  }
+
+  /* 항상 4열 유지 (minmax(0, 1fr)로 내부 콘텐츠에 의한 열 너비 불균형 방지) */
+  .seat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 34px;
+    row-gap: 16px;
+    padding: 4px 10px 8px;
+  }
+
+  .desk {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 10px;
+    background: #fff;
+    transition: .15s;
+    min-height: 92px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 2px 4px rgba(15, 23, 42, .04);
+  }
+  .desk.empty {
+    background: #f8fafc;
+    border-style: dashed;
+    color: #94a3b8;
+    align-items: center;
+    justify-content: center;
+    box-shadow: none;
+  }
+  .desk.highlight {
+    border-color: #2563eb;
+    background: #eff6ff;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .25);
+  }
+
+  .desk-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+    color: var(--muted);
+    gap: 4px;
+  }
+  .seat-no {
+    background: #dbeafe;
+    color: #1e3a8a;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .desk-name {
+    font-size: 1.15rem;
+    font-weight: 800;
+    text-align: center;
+    margin: 4px 0;
+    white-space: nowrap;
+  }
+
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: center;
+  }
+  .badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 5px;
+    white-space: nowrap;
+  }
   .b-after { background: var(--after-bg); color: var(--after-tx); }
   .b-weak { background: var(--weak-bg); color: var(--weak-tx); }
   .b-nomeal { background: var(--nomeal-bg); color: var(--nomeal-tx); }
-  .search-input { width: 100%; max-width: 420px; padding: 12px 14px; font-size: 1rem; border: 2px solid var(--border); border-radius: 10px; outline: none; }
+  .b-full { font-size: 0.7rem; color: #94a3b8; }
+
+  /* 중형 화면 / 태블릿 가로·세로 (960px 이하): 여백 축소로 한 화면 4열 최적화 */
+  @media (max-width: 960px) {
+    .quote-banner { width: 96%; }
+    .seat-grid {
+      column-gap: 18px;
+      row-gap: 12px;
+      padding: 4px 4px 8px;
+    }
+    .desk { padding: 10px 8px; min-height: 88px; }
+    .desk-name { font-size: 1.06rem; }
+  }
+
+  /* 소형 태블릿 / 대형 스마트폰 가로 (760px 이하): 4열을 콤팩트하게 한 화면 유지 */
+  @media (max-width: 760px) {
+    main { padding: 0 10px 28px; }
+    .card { padding: 14px 12px; }
+    .quote-banner { width: 100%; padding: 10px 14px; }
+    .quote-text { font-size: 0.94rem; }
+    .legend { margin-left: 0; width: 100%; margin-top: 2px; }
+    .chalkboard { width: 70%; font-size: 0.88rem; margin-bottom: 14px; }
+    .seat-grid {
+      column-gap: 10px;
+      row-gap: 10px;
+      padding: 2px 2px 6px;
+    }
+    .desk { padding: 8px 6px; min-height: 84px; border-radius: 8px; }
+    .desk-top { font-size: 0.72rem; }
+    .seat-no { padding: 1px 5px; }
+    .desk-name { font-size: 0.98rem; }
+    .badge { font-size: 0.68rem; padding: 2px 5px; }
+  }
+
+  /* 초소형 모바일 세로 (560px 이하): 4열 최소 폭 확보 + 부드러운 가로 스크롤 전환 */
+  @media (max-width: 560px) {
+    header { padding: 12px 14px; }
+    header h1 { font-size: 1.1rem; }
+    header .sub { font-size: 0.78rem; }
+    .tab-btn { padding: 7px 11px; font-size: 0.84rem; }
+    .clock-time { font-size: 1.8rem; }
+    .period-main { font-size: 1.18rem; }
+    .room-btn { padding: 6px 10px; font-size: 0.84rem; }
+    .scroll-hint { display: block; }
+    .seat-board { min-width: 560px; }
+    .seat-grid { column-gap: 12px; row-gap: 10px; }
+  }
+
+  /* =========================
+     검색 및 전체 일정표
+     ========================= */
+  .search-input {
+    width: 100%;
+    max-width: 420px;
+    padding: 12px 14px;
+    font-size: 1rem;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    outline: none;
+  }
   .search-input:focus { border-color: var(--accent); }
-  .result-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-top: 14px; }
-  .res-card { border: 1.5px solid #bfdbfe; background: #f8fafc; border-radius: 12px; padding: 14px; }
-  table.sched-tbl { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-  table.sched-tbl th, table.sched-tbl td { border: 1px solid var(--border); padding: 7px 10px; text-align: center; }
-  table.sched-tbl th { background: #eff6ff; color: var(--primary); font-weight: 700; }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .res-card {
+    border: 1.5px solid #bfdbfe;
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 14px;
+  }
+
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  table.sched-tbl {
+    width: 100%;
+    min-width: 540px;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+  table.sched-tbl th, table.sched-tbl td {
+    border: 1px solid var(--border);
+    padding: 7px 10px;
+    text-align: center;
+  }
+  table.sched-tbl th {
+    background: #eff6ff;
+    color: var(--primary);
+    font-weight: 700;
+  }
   table.sched-tbl tr:nth-child(even) { background: #f8fafc; }
-  .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 0.8rem; color: var(--muted); margin-left: auto; }
 </style>
 </head>
 <body>
@@ -126,8 +460,16 @@
         <div class="quote-text" id="daily-quote">“시작이 반이다. 오늘 앉은 이 자리가 고3의 첫 번째 승부처다.”</div>
       </div>
 
-      <div class="chalkboard">칠 판 / 교 탁 (앞쪽)</div>
-      <div id="seat-grid" class="seat-grid"></div>
+      <!-- 모바일(560px 이하) 전용 가로 스크롤 안내 -->
+      <div class="scroll-hint" aria-hidden="true">↔ 화면을 좌우로 밀어 1~4분단 전체 배치를 확인하세요</div>
+
+      <!-- 칠판과 4열 좌석표를 하나의 보드로 묶어 항상 동일한 4분단 비율 유지 -->
+      <div class="seat-scroll-wrap" id="seat-scroll-wrap">
+        <div class="seat-board">
+          <div class="chalkboard">칠 판 / 교 탁 (앞쪽)</div>
+          <div id="seat-grid" class="seat-grid"></div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -144,96 +486,254 @@
   <section id="tab-schedule" class="panel">
     <div class="card">
       <h2 style="margin:0 0 10px 0;font-size:1.1rem;color:var(--primary);">일일 운영 시간표</h2>
-      <table class="sched-tbl">
-        <thead><tr><th>시간</th><th>소요</th><th>순공 캠프(자습)</th><th>방과후 / 약점보완</th><th>강의실 안내</th></tr></thead>
-        <tbody>
-          <tr><td>09:00 ~ 10:40</td><td>100분</td><td>1교시 자습</td><td>방과후 수업 (1/12~1/22, 9일)</td><td>문법: 수학2실 · 확통: 수학1실 · 영어: 3-3반 · 물리: 3-2반</td></tr>
-          <tr><td>10:40 ~ 11:00</td><td>20분</td><td>쉬는 시간</td><td>방과후 하교 / 약점보완 준비</td><td>-</td></tr>
-          <tr><td>11:00 ~ 11:50</td><td>50분</td><td>2교시 자습</td><td>약점보완지도 (1/11~1/22, 10일)</td><td>국어: 수학2실 · 수학: 수학1실 · 영어: 3-3반 · 물리: 3-2반 · 생명: 3-1반</td></tr>
-          <tr><td>11:50 ~ 13:10</td><td>80분</td><td>점심 식사</td><td>급식 신청자 83명</td><td>급식실</td></tr>
-          <tr><td>13:10 ~ 14:50</td><td>100분</td><td>3교시 자습</td><td>-</td><td>배정 자습실 (2-1 ~ 2-4반)</td></tr>
-          <tr><td>14:50 ~ 15:10</td><td>20분</td><td>쉬는 시간</td><td>-</td><td>-</td></tr>
-          <tr><td>15:10 ~ 16:00</td><td>50분</td><td>4교시 자습</td><td>-</td><td>배정 자습실 (2-1 ~ 2-4반)</td></tr>
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="sched-tbl">
+          <thead><tr><th>시간</th><th>소요</th><th>순공 캠프(자습)</th><th>방과후 / 약점보완</th><th>강의실 안내</th></tr></thead>
+          <tbody>
+            <tr><td>09:00 ~ 10:40</td><td>100분</td><td>1교시 자습</td><td>방과후 수업 (1/12~1/22, 9일)</td><td>문법: 수학2실 · 확통: 수학1실 · 영어: 3-3반 · 물리: 3-2반</td></tr>
+            <tr><td>10:40 ~ 11:00</td><td>20분</td><td>쉬는 시간</td><td>방과후 하교 / 약점보완 준비</td><td>-</td></tr>
+            <tr><td>11:00 ~ 11:50</td><td>50분</td><td>2교시 자습</td><td>약점보완지도 (1/11~1/22, 10일)</td><td>국어: 수학2실 · 수학: 수학1실 · 영어: 3-3반 · 물리: 3-2반 · 생명: 3-1반</td></tr>
+            <tr><td>11:50 ~ 13:10</td><td>80분</td><td>점심 식사</td><td>급식 신청자 83명</td><td>급식실</td></tr>
+            <tr><td>13:10 ~ 14:50</td><td>100분</td><td>3교시 자습</td><td>-</td><td>배정 자습실 (2-1 ~ 2-4반)</td></tr>
+            <tr><td>14:50 ~ 15:10</td><td>20분</td><td>쉬는 시간</td><td>-</td><td>-</td></tr>
+            <tr><td>15:10 ~ 16:00</td><td>50분</td><td>4교시 자습</td><td>-</td><td>배정 자습실 (2-1 ~ 2-4반)</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
 
     <div class="card">
-      <h2 style="margin:0 0 10px 0;font-size:1.1rem;color:var(--primary);">25일 운영 일정 및 감독교사</h2>
-      <table class="sched-tbl">
-        <thead><tr><th>주차</th><th>날짜</th><th>자습 감독교사</th><th>방과후(1/12~22)</th><th>약점보완(1/11~22)</th><th>비고</th></tr></thead>
-        <tbody id="sched-tbody"></tbody>
-      </table>
+      <h2 style="margin:0 0 10px 0;font-size:1.1rem;color:var(--primary);">25일 운영 일정 및 감독교사 (2027년)</h2>
+      <div class="table-wrap">
+        <table class="sched-tbl">
+          <thead><tr><th>주차</th><th>날짜</th><th>자습 감독교사</th><th>방과후(1/12~22)</th><th>약점보완(1/11~22)</th><th>비고</th></tr></thead>
+          <tbody id="sched-tbody"></tbody>
+        </table>
+      </div>
     </div>
   </section>
 </main>
 
 <script>
-const STUDENTS = [{"room": 1, "roomName": "2학년 1반", "seat": 1, "col": 1, "row": 1, "id": "20425", "name": "황세인", "origClass": 4, "meal": true, "after": "문법 복습반", "afterShort": "국어(문법)", "afterRoom": "수학2실", "weak": "", "weakRoom": ""}, {"room": 1, "roomName": "2학년 1반", "seat": 2, "col": 1, "row": 2, "id": "20221", "name": "장예리", "origClass": 2, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "생명과학", "weakRoom": "3-1반"}, {"room": 1, "roomName": "2학년 1반", "seat": 3, "col": 1, "row": 3, "id": "20809", "name": "박은서", "origClass": 8, "meal": true, "after": "통합과학 수능 대비-물리학", "afterShort": "물리학", "afterRoom": "3-2반", "weak": "", "weakRoom": ""}, {"room": 1, "roomName": "2학년 1반", "seat": 4, "col": 1, "row": 4, "id": "20804", "name": "김하정", "origClass": 8, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}, {"room": 1, "roomName": "2학년 1반", "seat": 5, "col": 1, "row": 5, "id": "20724", "name": "최하은", "origClass": 7, "meal": true, "after": "문법 복습반", "afterShort": "국어(문법)", "afterRoom": "수학2실", "weak": "", "weakRoom": ""}, {"room": 1, "roomName": "2학년 1반", "seat": 6, "col": 1, "row": 6, "id": "20504", "name": "김규원", "origClass": 5, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "생명과학", "weakRoom": "3-1반"}, {"room": 1, "roomName": "2학년 1반", "seat": 7, "col": 2, "row": 1, "id": "20812", "name": "윤지효", "origClass": 8, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "국어", "weakRoom": "수학2실"}, {"room": 1, "roomName": "2학년 1반", "seat": 8, "col": 2, "row": 2, "id": "21009", "name": "송유하", "origClass": 10, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}, {"room": 1, "roomName": "2학년 1반", "seat": 9, "col": 2, "row": 3, "id": "20409", "name": "양시연", "origClass": 4, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "물리학", "weakRoom": "3-2반"}, {"room": 1, "roomName": "2학년 1반", "seat": 10, "col": 2, "row": 4, "id": "20223", "name": "최민경", "origClass": 2, "meal": true, "after": "통합과학 수능 대비-물리학", "afterShort": "물리학", "afterRoom": "3-2반", "weak": "수학", "weakRoom": "수학1실"}, {"room": 1, "roomName": "2학년 1반", "seat": 11, "col": 2, "row": 5, "id": "20613", "name": "서윤아", "origClass": 6, "meal": true, "after": "문법 복습반", "afterShort": "국어(문법)", "afterRoom": "수학2실", "weak": "국어", "weakRoom": "수학2실"}, {"room": 1, "roomName": "2학년 1반", "seat": 12, "col": 2, "row": 6, "id": "20705", "name": "김시은", "origClass": 7, "meal": true, "after": "문법 복습반", "afterShort": "국어(문법)", "afterRoom": "수학2실", "weak": "", "weakRoom": ""}, {"room": 1, "roomName": "2학년 1반", "seat": 13, "col": 3, "row": 1, "id": "20415", "name": "이예린", "origClass": 4, "meal": true, "after": "영어 수능 대비반", "afterShort": "영어", "afterRoom": "3-3반", "weak": "물리학", "weakRoom": "3-2반"}, {"room": 1, "roomName": "2학년 1반", "seat": 14, "col": 3, "row": 2, "id": "20102", "name": "국아현", "origClass": 1, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "영어", "weakRoom": "3-3반"}, {"room": 1, "roomName": "2학년 1반", "seat": 15, "col": 3, "row": 3, "id": "20217", "name": "유지현", "origClass": 2, "meal": true, "after": "영어 수능 대비반", "afterShort": "영어", "afterRoom": "3-3반", "weak": "수학", "weakRoom": "수학1실"}, {"room": 1, "roomName": "2학년 1반", "seat": 16, "col": 3, "row": 4, "id": "21021", "name": "채예지", "origClass": 10, "meal": true, "after": "영어 수능 대비반", "afterShort": "영어", "afterRoom": "3-3반", "weak": "국어", "weakRoom": "수학2실"}, {"room": 1, "roomName": "2학년 1반", "seat": 17, "col": 3, "row": 5, "id": "20107", "name": "박지우", "origClass": 1, "meal": false, "after": "통합과학 수능 대비-물리학", "afterShort": "물리학", "afterRoom": "3-2반", "weak": "", "weakRoom": ""}, {"room": 1, "roomName": "2학년 1반", "seat": 18, "col": 3, "row": 6, "id": "20301", "name": "강민정", "origClass": 3, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}, {"room": 1, "roomName": "2학년 1반", "seat": 19, "col": 4, "row": 1, "id": "20616", "name": "이한별", "origClass": 6, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}, {"room": 1, "roomName": "2학년 1반", "seat": 20, "col": 4, "row": 2, "id": "20609", "name": "김현진", "origClass": 6, "meal": true, "after": "문법 복습반", "afterShort": "국어(문법)", "afterRoom": "수학2실", "weak": "국어", "weakRoom": "수학2실"}, {"room": 1, "roomName": "2학년 1반", "seat": 21, "col": 4, "row": 3, "id": "20905", "name": "김수현", "origClass": 9, "meal": true, "after": "통합과학 수능 대비-물리학", "afterShort": "물리학", "afterRoom": "3-2반", "weak": "물리학", "weakRoom": "3-2반"}, {"room": 1, "roomName": "2학년 1반", "seat": 22, "col": 4, "row": 4, "id": "20517", "name": "이시은", "origClass": 5, "meal": true, "after": "확률과 통계 선행반", "afterShort": "수학(확통)", "afterRoom": "수학1실", "weak": "수학", "weakRoom": "수학1실"}, {"room": 2, "roomName": "2학년 2반", "seat": 1, "col": 1, "row": 1, "id": "20519", "name": "임양자현", "origClass": 5, "meal": true, "after": "통합과학 수능 대비-물리학", "afterShort": "물리학", "afterRoom": "3-2반", "weak": "수학", "weakRoom": "수학1실"}, {"room": 2, "roomName": "2학년 2반", "seat": 2, "col": 1, "row": 2, "id": "20218", "name": "이다영", "origClass": 2, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "영어", "weakRoom": "3-3반"}, {"room": 2, "roomName": "2학년 2반", "seat": 3, "col": 1, "row": 3, "id": "20105", "name": "김주빈", "origClass": 1, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}, {"room": 2, "roomName": "2학년 2반", "seat": 4, "col": 1, "row": 4, "id": "20914", "name": "유지원", "origClass": 9, "meal": true, "after": "영어 수능 대비반", "afterShort": "영어", "afterRoom": "3-3반", "weak": "", "weakRoom": ""}, {"room": 2, "roomName": "2학년 2반", "seat": 5, "col": 1, "row": 5, "id": "20716", "name": "이온유", "origClass": 7, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "생명과학", "weakRoom": "3-1반"}, {"room": 2, "roomName": "2학년 2반", "seat": 6, "col": 1, "row": 6, "id": "20918", "name": "임연우", "origClass": 9, "meal": false, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}, {"room": 2, "roomName": "2학년 2반", "seat": 7, "col": 2, "row": 1, "id": "20515", "name": "오지원", "origClass": 5, "meal": true, "after": "문법 복습반", "afterShort": "국어(문법)", "afterRoom": "수학2실", "weak": "", "weakRoom": ""}, {"room": 2, "roomName": "2학년 2반", "seat": 8, "col": 2, "row": 2, "id": "20614", "name": "설은지", "origClass": 6, "meal": true, "after": "문법 복습반", "afterShort": "국어(문법)", "afterRoom": "수학2실", "weak": "영어", "weakRoom": "3-3반"}, {"room": 2, "roomName": "2학년 2반", "seat": 9, "col": 2, "row": 3, "id": "20607", "name": "김태린", "origClass": 6, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}, {"room": 2, "roomName": "2학년 2반", "seat": 10, "col": 2, "row": 4, "id": "21010", "name": "신혜원", "origClass": 10, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "영어", "weakRoom": "3-3반"}, {"room": 2, "roomName": "2학년 2반", "seat": 11, "col": 2, "row": 5, "id": "20823", "name": "조은서", "origClass": 8, "meal": true, "after": "문법 복습반", "afterShort": "국어(문법)", "afterRoom": "수학2실", "weak": "수학", "weakRoom": "수학1실"}, {"room": 2, "roomName": "2학년 2반", "seat": 12, "col": 2, "row": 6, "id": "20416", "name": "이예은", "origClass": 4, "meal": true, "after": "통합과학 수능 대비-물리학", "afterShort": "물리학", "afterRoom": "3-2반", "weak": "영어", "weakRoom": "3-3반"}, {"room": 2, "roomName": "2학년 2반", "seat": 13, "col": 3, "row": 1, "id": "20412", "name": "유하은", "origClass": 4, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "영어", "weakRoom": "3-3반"}, {"room": 2, "roomName": "2학년 2반", "seat": 14, "col": 3, "row": 2, "id": "21008", "name": "박한율", "origClass": 10, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}, {"room": 2, "roomName": "2학년 2반", "seat": 15, "col": 3, "row": 3, "id": "20323", "name": "한지현", "origClass": 3, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "국어", "weakRoom": "수학2실"}, {"room": 2, "roomName": "2학년 2반", "seat": 16, "col": 3, "row": 4, "id": "20113", "name": "양지원", "origClass": 1, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "국어", "weakRoom": "수학2실"}, {"room": 2, "roomName": "2학년 2반", "seat": 17, "col": 3, "row": 5, "id": "20803", "name": "김하늘", "origClass": 8, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}, {"room": 2, "roomName": "2학년 2반", "seat": 18, "col": 3, "row": 6, "id": "20210", "name": "박예람", "origClass": 2, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "물리학", "weakRoom": "3-2반"}, {"room": 2, "roomName": "2학년 2반", "seat": 19, "col": 4, "row": 1, "id": "20715", "name": "이민희", "origClass": 7, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}, {"room": 2, "roomName": "2학년 2반", "seat": 20, "col": 4, "row": 2, "id": "20625", "name": "황은지", "origClass": 6, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}, {"room": 2, "roomName": "2학년 2반", "seat": 21, "col": 4, "row": 3, "id": "20424", "name": "허민아", "origClass": 4, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "물리학", "weakRoom": "3-2반"}, {"room": 2, "roomName": "2학년 2반", "seat": 22, "col": 4, "row": 4, "id": "20208", "name": "김한별", "origClass": 2, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "생명과학", "weakRoom": "3-1반"}, {"room": 3, "roomName": "2학년 3반", "seat": 1, "col": 1, "row": 1, "id": "20806", "name": "박민아", "origClass": 8, "meal": true, "after": "확률과 통계 선행반", "afterShort": "수학(확통)", "afterRoom": "수학1실", "weak": "", "weakRoom": ""}, {"room": 3, "roomName": "2학년 3반", "seat": 2, "col": 1, "row": 2, "id": "20207", "name": "김지아", "origClass": 2, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "생명과학", "weakRoom": "3-1반"}, {"room": 3, "roomName": "2학년 3반", "seat": 3, "col": 1, "row": 3, "id": "20704", "name": "김민주", "origClass": 7, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}, {"room": 3, "roomName": "2학년 3반", "seat": 4, "col": 1, "row": 4, "id": "20413", "name": "이가은", "origClass": 4, "meal": true, "after": "확률과 통계 선행반", "afterShort": "수학(확통)", "afterRoom": "수학1실", "weak": "수학", "weakRoom": "수학1실"}, {"room": 3, "roomName": "2학년 3반", "seat": 5, "col": 1, "row": 5, "id": "20510", "name": "박예랑", "origClass": 5, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}, {"room": 3, "roomName": "2학년 3반", "seat": 6, "col": 1, "row": 6, "id": "20606", "name": "김지윤", "origClass": 6, "meal": true, "after": "영어 수능 대비반", "afterShort": "영어", "afterRoom": "3-3반", "weak": "국어", "weakRoom": "수학2실"}, {"room": 3, "roomName": "2학년 3반", "seat": 7, "col": 2, "row": 1, "id": "20723", "name": "최지원", "origClass": 7, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}, {"room": 3, "roomName": "2학년 3반", "seat": 8, "col": 2, "row": 2, "id": "20516", "name": "이보연", "origClass": 5, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}, {"room": 3, "roomName": "2학년 3반", "seat": 9, "col": 2, "row": 3, "id": "21022", "name": "최서윤", "origClass": 10, "meal": true, "after": "영어 수능 대비반", "afterShort": "영어", "afterRoom": "3-3반", "weak": "", "weakRoom": ""}, {"room": 3, "roomName": "2학년 3반", "seat": 10, "col": 2, "row": 4, "id": "20206", "name": "김은후", "origClass": 2, "meal": true, "after": "영어 수능 대비반", "afterShort": "영어", "afterRoom": "3-3반", "weak": "물리학", "weakRoom": "3-2반"}, {"room": 3, "roomName": "2학년 3반", "seat": 11, "col": 2, "row": 5, "id": "20712", "name": "안서연", "origClass": 7, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}, {"room": 3, "roomName": "2학년 3반", "seat": 12, "col": 2, "row": 6, "id": "20406", "name": "김채린", "origClass": 4, "meal": false, "after": "확률과 통계 선행반", "afterShort": "수학(확통)", "afterRoom": "수학1실", "weak": "물리학", "weakRoom": "3-2반"}, {"room": 3, "roomName": "2학년 3반", "seat": 13, "col": 3, "row": 1, "id": "20612", "name": "박정은", "origClass": 6, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}, {"room": 3, "roomName": "2학년 3반", "seat": 14, "col": 3, "row": 2, "id": "20404", "name": "김시연", "origClass": 4, "meal": true, "after": "영어 수능 대비반", "afterShort": "영어", "afterRoom": "3-3반", "weak": "", "weakRoom": ""}, {"room": 3, "roomName": "2학년 3반", "seat": 15, "col": 3, "row": 3, "id": "20319", "name": "전지원", "origClass": 3, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}, {"room": 3, "roomName": "2학년 3반", "seat": 16, "col": 3, "row": 4, "id": "20104", "name": "김은비", "origClass": 1, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "생명과학", "weakRoom": "3-1반"}, {"room": 3, "roomName": "2학년 3반", "seat": 17, "col": 3, "row": 5, "id": "20222", "name": "정회연", "origClass": 2, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "국어", "weakRoom": "수학2실"}, {"room": 3, "roomName": "2학년 3반", "seat": 18, "col": 3, "row": 6, "id": "20106", "name": "김지율", "origClass": 1, "meal": true, "after": "문법 복습반", "afterShort": "국어(문법)", "afterRoom": "수학2실", "weak": "영어", "weakRoom": "3-3반"}, {"room": 3, "roomName": "2학년 3반", "seat": 19, "col": 4, "row": 1, "id": "20820", "name": "전지수", "origClass": 8, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}, {"room": 3, "roomName": "2학년 3반", "seat": 20, "col": 4, "row": 2, "id": "20909", "name": "남궁은수", "origClass": 9, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "영어", "weakRoom": "3-3반"}, {"room": 3, "roomName": "2학년 3반", "seat": 21, "col": 4, "row": 3, "id": "20919", "name": "장수민", "origClass": 9, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}, {"room": 4, "roomName": "2학년 4반", "seat": 1, "col": 1, "row": 1, "id": "20421", "name": "최서영", "origClass": 4, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}, {"room": 4, "roomName": "2학년 4반", "seat": 2, "col": 1, "row": 2, "id": "20324", "name": "허예은", "origClass": 3, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}, {"room": 4, "roomName": "2학년 4반", "seat": 3, "col": 1, "row": 3, "id": "20216", "name": "오채영", "origClass": 2, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}, {"room": 4, "roomName": "2학년 4반", "seat": 4, "col": 1, "row": 4, "id": "20124", "name": "한서율", "origClass": 1, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "영어", "weakRoom": "3-3반"}, {"room": 4, "roomName": "2학년 4반", "seat": 5, "col": 1, "row": 5, "id": "20402", "name": "김나경", "origClass": 4, "meal": true, "after": "영어 수능 대비반", "afterShort": "영어", "afterRoom": "3-3반", "weak": "수학", "weakRoom": "수학1실"}, {"room": 4, "roomName": "2학년 4반", "seat": 6, "col": 1, "row": 6, "id": "20610", "name": "남궁예나", "origClass": 6, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "물리학", "weakRoom": "3-2반"}, {"room": 4, "roomName": "2학년 4반", "seat": 7, "col": 2, "row": 1, "id": "20703", "name": "김라현", "origClass": 7, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}, {"room": 4, "roomName": "2학년 4반", "seat": 8, "col": 2, "row": 2, "id": "20811", "name": "유혜린", "origClass": 8, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}, {"room": 4, "roomName": "2학년 4반", "seat": 9, "col": 2, "row": 3, "id": "20608", "name": "김해린", "origClass": 6, "meal": true, "after": "영어 수능 대비반", "afterShort": "영어", "afterRoom": "3-3반", "weak": "", "weakRoom": ""}, {"room": 4, "roomName": "2학년 4반", "seat": 10, "col": 2, "row": 4, "id": "21001", "name": "김라영", "origClass": 10, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "수학", "weakRoom": "수학1실"}, {"room": 4, "roomName": "2학년 4반", "seat": 11, "col": 2, "row": 5, "id": "20403", "name": "김보민", "origClass": 4, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}, {"room": 4, "roomName": "2학년 4반", "seat": 12, "col": 2, "row": 6, "id": "20920", "name": "전다경", "origClass": 9, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}, {"room": 4, "roomName": "2학년 4반", "seat": 13, "col": 3, "row": 1, "id": "20220", "name": "이진", "origClass": 2, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}, {"room": 4, "roomName": "2학년 4반", "seat": 14, "col": 3, "row": 2, "id": "20224", "name": "하은채", "origClass": 2, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}, {"room": 4, "roomName": "2학년 4반", "seat": 15, "col": 3, "row": 3, "id": "20813", "name": "이예린", "origClass": 8, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}, {"room": 4, "roomName": "2학년 4반", "seat": 16, "col": 3, "row": 4, "id": "20706", "name": "김주미", "origClass": 7, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "국어", "weakRoom": "수학2실"}, {"room": 4, "roomName": "2학년 4반", "seat": 17, "col": 3, "row": 5, "id": "20523", "name": "지주원", "origClass": 5, "meal": true, "after": "영어 수능 대비반", "afterShort": "영어", "afterRoom": "3-3반", "weak": "", "weakRoom": ""}, {"room": 4, "roomName": "2학년 4반", "seat": 18, "col": 3, "row": 6, "id": "20817", "name": "장은정", "origClass": 8, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}, {"room": 4, "roomName": "2학년 4반", "seat": 19, "col": 4, "row": 1, "id": "20615", "name": "양유정", "origClass": 6, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}, {"room": 4, "roomName": "2학년 4반", "seat": 20, "col": 4, "row": 2, "id": "21020", "name": "정유진", "origClass": 10, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}, {"room": 4, "roomName": "2학년 4반", "seat": 21, "col": 4, "row": 3, "id": "20314", "name": "심수인", "origClass": 3, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}];
-const SCHEDULE = [{"week": "1주차", "date": "2026-01-04", "label": "1/4(월)", "supervisor": "김형훈", "after": false, "weak": false, "note": "순공 자습", "quote": "시작이 반이다. 오늘 앉은 이 자리가 고3의 첫 번째 승부처다."}, {"week": "1주차", "date": "2026-01-05", "label": "1/5(화)", "supervisor": "김형훈", "after": false, "weak": false, "note": "순공 자습", "quote": "매일의 1% 성장이 1년 뒤 37배의 차이를 만든다."}, {"week": "1주차", "date": "2026-01-06", "label": "1/6(수)", "supervisor": "김태원", "after": false, "weak": false, "note": "순공 자습", "quote": "기적은 거창한 결심이 아니라, 오늘 해야 할 분량을 끝내는 평범함에서 온다."}, {"week": "1주차", "date": "2026-01-07", "label": "1/7(목)", "supervisor": "김태원", "after": false, "weak": false, "note": "순공 자습", "quote": "흔들리는 것은 누구나 같지만, 끝까지 자리를 지키는 사람은 다르다."}, {"week": "1주차", "date": "2026-01-08", "label": "1/8(금)", "supervisor": "김태원", "after": false, "weak": false, "note": "순공 자습", "quote": "이번 주를 버텨낸 나에게 박수를. 주말에도 리듬을 잃지 말자."}, {"week": "2주차", "date": "2026-01-11", "label": "1/11(월)", "supervisor": "조재연", "after": false, "weak": true, "note": "약점보완(1일차)", "quote": "약점은 피하는 것이 아니라, 정면으로 마주해 점수로 바꾸는 것이다."}, {"week": "2주차", "date": "2026-01-12", "label": "1/12(화)", "supervisor": "임재석", "after": true, "weak": true, "note": "방과후(1)·약점보완(2)", "quote": "집중은 시간의 길이가 아니라, 얼마나 깊이 몰입했느냐로 결정된다."}, {"week": "2주차", "date": "2026-01-13", "label": "1/13(수)", "supervisor": "임재석", "after": true, "weak": true, "note": "방과후(2)·약점보완(3)", "quote": "어제의 나보다 딱 한 문제만 더 깊이 고민하고 넘어가자."}, {"week": "2주차", "date": "2026-01-14", "label": "1/14(목)", "supervisor": "김지현", "after": true, "weak": true, "note": "방과후(3)·약점보완(4)", "quote": "힘들다는 것은 지금 오르막길을 잘 걷고 있다는 증거다."}, {"week": "2주차", "date": "2026-01-15", "label": "1/15(금)", "supervisor": "김지현", "after": true, "weak": true, "note": "방과후(4)·약점보완(5)", "quote": "2주차 완주! 지금 쌓는 기본기가 여름의 나를 지켜준다."}, {"week": "3주차", "date": "2026-01-18", "label": "1/18(월)", "supervisor": "조재연", "after": true, "weak": true, "note": "방과후(5)·약점보완(6)", "quote": "막판 뒷심은 결국 1월에 다져둔 체력과 습관에서 나온다."}, {"week": "3주차", "date": "2026-01-19", "label": "1/19(화)", "supervisor": "신미연", "after": true, "weak": true, "note": "방과후(6)·약점보완(7)", "quote": "스마트폰을 내려놓는 순간, 진짜 내 공부 시간이 시작된다."}, {"week": "3주차", "date": "2026-01-20", "label": "1/20(수)", "supervisor": "신미연", "after": true, "weak": true, "note": "방과후(7)·약점보완(8)", "quote": "남과 비교하지 말자. 내 경쟁 상대는 어제의 나뿐이다."}, {"week": "3주차", "date": "2026-01-21", "label": "1/21(목)", "supervisor": "최예원", "after": true, "weak": true, "note": "방과후(8)·약점보완(9)", "quote": "아는 것과 맞추는 것은 다르다. 끝까지 정확하게 확인하자."}, {"week": "3주차", "date": "2026-01-22", "label": "1/22(금)", "supervisor": "최예원", "after": true, "weak": true, "note": "방과후(9)·약점보완(10)", "quote": "1월의 3주를 해낸 너는 이미 충분히 대단하다. 이제 마지막까지 밀어붙이자."}, {"week": "4주차", "date": "2026-02-15", "label": "2/15(월)", "supervisor": "김형훈", "after": false, "weak": false, "note": "옥잠화관에서 자습 진행할 수도 있음(추후 안내)", "quote": "다시 시작하는 용기, 고3의 마지막 겨울을 가장 뜨겁게 보내자."}, {"week": "4주차", "date": "2026-02-16", "label": "2/16(화)", "supervisor": "김형훈", "after": false, "weak": false, "note": "옥잠화관에서 자습 진행할 수도 있음(추후 안내)", "quote": "느리더라도 멈추지 않는 사람이 결국 결승선을 통과한다."}, {"week": "4주차", "date": "2026-02-17", "label": "2/17(수)", "supervisor": "김형훈", "after": false, "weak": false, "note": "옥잠화관에서 자습 진행할 수도 있음(추후 안내)", "quote": "오늘의 피곤함은 사라지지만, 오늘 만든 실력은 남아 있다."}, {"week": "4주차", "date": "2026-02-18", "label": "2/18(목)", "supervisor": "김형훈", "after": false, "weak": false, "note": "옥잠화관에서 자습 진행할 수도 있음(추후 안내)", "quote": "완벽한 계획보다 중요한 건 지금 당장 펼친 책 한 페이지다."}, {"week": "4주차", "date": "2026-02-19", "label": "2/19(금)", "supervisor": "김형훈", "after": false, "weak": false, "note": "옥잠화관에서 자습 진행할 수도 있음(추후 안내)", "quote": "흔들릴 때마다 떠올려라. 내가 이 자리에 앉아 있는 이유를."}, {"week": "5주차", "date": "2026-02-22", "label": "2/22(월)", "supervisor": "김태원", "after": false, "weak": false, "note": "옥잠화관에서 자습 진행할 수도 있음(추후 안내)", "quote": "개학이 다가온다. 지금의 집중력이 3월 모의고사의 자신감이 된다."}, {"week": "5주차", "date": "2026-02-23", "label": "2/23(화)", "supervisor": "김태원", "after": false, "weak": false, "note": "옥잠화관에서 자습 진행할 수도 있음(추후 안내)", "quote": "포기하고 싶은 순간이 바로 실력이 한 계단 오르는 순간이다."}, {"week": "5주차", "date": "2026-02-24", "label": "2/24(수)", "supervisor": "김태원", "after": false, "weak": false, "note": "옥잠화관에서 자습 진행할 수도 있음(추후 안내)", "quote": "자신감은 근거 없이 생기는 게 아니라, 해낸 시간 위에서 자란다."}, {"week": "5주차", "date": "2026-02-25", "label": "2/25(목)", "supervisor": "김태원", "after": false, "weak": false, "note": "옥잠화관에서 자습 진행할 수도 있음(추후 안내)", "quote": "끝이 보일 때일수록 초심을 지켜라. 마지막까지 흐트러짐 없이."}, {"week": "5주차", "date": "2026-02-26", "label": "2/26(금)", "supervisor": "김태원", "after": false, "weak": false, "note": "옥잠화관에서 자습 진행할 수도 있음(추후 안내)", "quote": "25일의 기록이 너의 1년을 증명할 것이다. 수고했다, 고3!"}];
+// =========================
+// 1. 학생 좌석 데이터 (총 86명)
+// =========================
+const STUDENTS = [
+  {"room": 1, "roomName": "2학년 1반", "seat": 1, "col": 1, "row": 1, "id": "20425", "name": "황세인", "origClass": 4, "meal": true, "after": "문법 복습반", "afterShort": "국어(문법)", "afterRoom": "수학2실", "weak": "", "weakRoom": ""},
+  {"room": 1, "roomName": "2학년 1반", "seat": 2, "col": 1, "row": 2, "id": "20221", "name": "장예리", "origClass": 2, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "생명과학", "weakRoom": "3-1반"},
+  {"room": 1, "roomName": "2학년 1반", "seat": 3, "col": 1, "row": 3, "id": "20809", "name": "박은서", "origClass": 8, "meal": true, "after": "통합과학 수능 대비-물리학", "afterShort": "물리학", "afterRoom": "3-2반", "weak": "", "weakRoom": ""},
+  {"room": 1, "roomName": "2학년 1반", "seat": 4, "col": 1, "row": 4, "id": "20804", "name": "김하정", "origClass": 8, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""},
+  {"room": 1, "roomName": "2학년 1반", "seat": 5, "col": 1, "row": 5, "id": "20724", "name": "최하은", "origClass": 7, "meal": true, "after": "문법 복습반", "afterShort": "국어(문법)", "afterRoom": "수학2실", "weak": "", "weakRoom": ""},
+  {"room": 1, "roomName": "2학년 1반", "seat": 6, "col": 1, "row": 6, "id": "20504", "name": "김규원", "origClass": 5, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "생명과학", "weakRoom": "3-1반"},
+  {"room": 1, "roomName": "2학년 1반", "seat": 7, "col": 2, "row": 1, "id": "20812", "name": "윤지효", "origClass": 8, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "국어", "weakRoom": "수학2실"},
+  {"room": 1, "roomName": "2학년 1반", "seat": 8, "col": 2, "row": 2, "id": "21009", "name": "송유하", "origClass": 10, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""},
+  {"room": 1, "roomName": "2학년 1반", "seat": 9, "col": 2, "row": 3, "id": "20409", "name": "양시연", "origClass": 4, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "물리학", "weakRoom": "3-2반"},
+  {"room": 1, "roomName": "2학년 1반", "seat": 10, "col": 2, "row": 4, "id": "20223", "name": "최민경", "origClass": 2, "meal": true, "after": "통합과학 수능 대비-물리학", "afterShort": "물리학", "afterRoom": "3-2반", "weak": "수학", "weakRoom": "수학1실"},
+  {"room": 1, "roomName": "2학년 1반", "seat": 11, "col": 2, "row": 5, "id": "20613", "name": "서윤아", "origClass": 6, "meal": true, "after": "문법 복습반", "afterShort": "국어(문법)", "afterRoom": "수학2실", "weak": "국어", "weakRoom": "수학2실"},
+  {"room": 1, "roomName": "2학년 1반", "seat": 12, "col": 2, "row": 6, "id": "20705", "name": "김시은", "origClass": 7, "meal": true, "after": "문법 복습반", "afterShort": "국어(문법)", "afterRoom": "수학2실", "weak": "", "weakRoom": ""},
+  {"room": 1, "roomName": "2학년 1반", "seat": 13, "col": 3, "row": 1, "id": "20415", "name": "이예린", "origClass": 4, "meal": true, "after": "영어 수능 대비반", "afterShort": "영어", "afterRoom": "3-3반", "weak": "물리학", "weakRoom": "3-2반"},
+  {"room": 1, "roomName": "2학년 1반", "seat": 14, "col": 3, "row": 2, "id": "20102", "name": "국아현", "origClass": 1, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "영어", "weakRoom": "3-3반"},
+  {"room": 1, "roomName": "2학년 1반", "seat": 15, "col": 3, "row": 3, "id": "20217", "name": "유지현", "origClass": 2, "meal": true, "after": "영어 수능 대비반", "afterShort": "영어", "afterRoom": "3-3반", "weak": "수학", "weakRoom": "수학1실"},
+  {"room": 1, "roomName": "2학년 1반", "seat": 16, "col": 3, "row": 4, "id": "21021", "name": "채예지", "origClass": 10, "meal": true, "after": "영어 수능 대비반", "afterShort": "영어", "afterRoom": "3-3반", "weak": "국어", "weakRoom": "수학2실"},
+  {"room": 1, "roomName": "2학년 1반", "seat": 17, "col": 3, "row": 5, "id": "20107", "name": "박지우", "origClass": 1, "meal": false, "after": "통합과학 수능 대비-물리학", "afterShort": "물리학", "afterRoom": "3-2반", "weak": "", "weakRoom": ""},
+  {"room": 1, "roomName": "2학년 1반", "seat": 18, "col": 3, "row": 6, "id": "20301", "name": "강민정", "origClass": 3, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""},
+  {"room": 1, "roomName": "2학년 1반", "seat": 19, "col": 4, "row": 1, "id": "20616", "name": "이한별", "origClass": 6, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""},
+  {"room": 1, "roomName": "2학년 1반", "seat": 20, "col": 4, "row": 2, "id": "20609", "name": "김현진", "origClass": 6, "meal": true, "after": "문법 복습반", "afterShort": "국어(문법)", "afterRoom": "수학2실", "weak": "국어", "weakRoom": "수학2실"},
+  {"room": 1, "roomName": "2학년 1반", "seat": 21, "col": 4, "row": 3, "id": "20905", "name": "김수현", "origClass": 9, "meal": true, "after": "통합과학 수능 대비-물리학", "afterShort": "물리학", "afterRoom": "3-2반", "weak": "물리학", "weakRoom": "3-2반"},
+  {"room": 1, "roomName": "2학년 1반", "seat": 22, "col": 4, "row": 4, "id": "20517", "name": "이시은", "origClass": 5, "meal": true, "after": "확률과 통계 선행반", "afterShort": "수학(확통)", "afterRoom": "수학1실", "weak": "수학", "weakRoom": "수학1실"},
+  {"room": 2, "roomName": "2학년 2반", "seat": 1, "col": 1, "row": 1, "id": "20519", "name": "임양자현", "origClass": 5, "meal": true, "after": "통합과학 수능 대비-물리학", "afterShort": "물리학", "afterRoom": "3-2반", "weak": "수학", "weakRoom": "수학1실"},
+  {"room": 2, "roomName": "2학년 2반", "seat": 2, "col": 1, "row": 2, "id": "20218", "name": "이다영", "origClass": 2, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "영어", "weakRoom": "3-3반"},
+  {"room": 2, "roomName": "2학년 2반", "seat": 3, "col": 1, "row": 3, "id": "20105", "name": "김주빈", "origClass": 1, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""},
+  {"room": 2, "roomName": "2학년 2반", "seat": 4, "col": 1, "row": 4, "id": "20914", "name": "유지원", "origClass": 9, "meal": true, "after": "영어 수능 대비반", "afterShort": "영어", "afterRoom": "3-3반", "weak": "", "weakRoom": ""},
+  {"room": 2, "roomName": "2학년 2반", "seat": 5, "col": 1, "row": 5, "id": "20716", "name": "이온유", "origClass": 7, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "생명과학", "weakRoom": "3-1반"},
+  {"room": 2, "roomName": "2학년 2반", "seat": 6, "col": 1, "row": 6, "id": "20918", "name": "임연우", "origClass": 9, "meal": false, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""},
+  {"room": 2, "roomName": "2학년 2반", "seat": 7, "col": 2, "row": 1, "id": "20515", "name": "오지원", "origClass": 5, "meal": true, "after": "문법 복습반", "afterShort": "국어(문법)", "afterRoom": "수학2실", "weak": "", "weakRoom": ""},
+  {"room": 2, "roomName": "2학년 2반", "seat": 8, "col": 2, "row": 2, "id": "20614", "name": "설은지", "origClass": 6, "meal": true, "after": "문법 복습반", "afterShort": "국어(문법)", "afterRoom": "수학2실", "weak": "영어", "weakRoom": "3-3반"},
+  {"room": 2, "roomName": "2학년 2반", "seat": 9, "col": 2, "row": 3, "id": "20607", "name": "김태린", "origClass": 6, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""},
+  {"room": 2, "roomName": "2학년 2반", "seat": 10, "col": 2, "row": 4, "id": "21010", "name": "신혜원", "origClass": 10, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "영어", "weakRoom": "3-3반"},
+  {"room": 2, "roomName": "2학년 2반", "seat": 11, "col": 2, "row": 5, "id": "20823", "name": "조은서", "origClass": 8, "meal": true, "after": "문법 복습반", "afterShort": "국어(문법)", "afterRoom": "수학2실", "weak": "수학", "weakRoom": "수학1실"},
+  {"room": 2, "roomName": "2학년 2반", "seat": 12, "col": 2, "row": 6, "id": "20416", "name": "이예은", "origClass": 4, "meal": true, "after": "통합과학 수능 대비-물리학", "afterShort": "물리학", "afterRoom": "3-2반", "weak": "영어", "weakRoom": "3-3반"},
+  {"room": 2, "roomName": "2학년 2반", "seat": 13, "col": 3, "row": 1, "id": "20412", "name": "유하은", "origClass": 4, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "영어", "weakRoom": "3-3반"},
+  {"room": 2, "roomName": "2학년 2반", "seat": 14, "col": 3, "row": 2, "id": "21008", "name": "박한율", "origClass": 10, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""},
+  {"room": 2, "roomName": "2학년 2반", "seat": 15, "col": 3, "row": 3, "id": "20323", "name": "한지현", "origClass": 3, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "국어", "weakRoom": "수학2실"},
+  {"room": 2, "roomName": "2학년 2반", "seat": 16, "col": 3, "row": 4, "id": "20113", "name": "양지원", "origClass": 1, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "국어", "weakRoom": "수학2실"},
+  {"room": 2, "roomName": "2학년 2반", "seat": 17, "col": 3, "row": 5, "id": "20803", "name": "김하늘", "origClass": 8, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""},
+  {"room": 2, "roomName": "2학년 2반", "seat": 18, "col": 3, "row": 6, "id": "20210", "name": "박예람", "origClass": 2, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "물리학", "weakRoom": "3-2반"},
+  {"room": 2, "roomName": "2학년 2반", "seat": 19, "col": 4, "row": 1, "id": "20715", "name": "이민희", "origClass": 7, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""},
+  {"room": 2, "roomName": "2학년 2반", "seat": 20, "col": 4, "row": 2, "id": "20625", "name": "황은지", "origClass": 6, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""},
+  {"room": 2, "roomName": "2학년 2반", "seat": 21, "col": 4, "row": 3, "id": "20424", "name": "허민아", "origClass": 4, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "물리학", "weakRoom": "3-2반"},
+  {"room": 2, "roomName": "2학년 2반", "seat": 22, "col": 4, "row": 4, "id": "20208", "name": "김한별", "origClass": 2, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "생명과학", "weakRoom": "3-1반"},
+  {"room": 3, "roomName": "2학년 3반", "seat": 1, "col": 1, "row": 1, "id": "20806", "name": "박민아", "origClass": 8, "meal": true, "after": "확률과 통계 선행반", "afterShort": "수학(확통)", "afterRoom": "수학1실", "weak": "", "weakRoom": ""},
+  {"room": 3, "roomName": "2학년 3반", "seat": 2, "col": 1, "row": 2, "id": "20207", "name": "김지아", "origClass": 2, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "생명과학", "weakRoom": "3-1반"},
+  {"room": 3, "roomName": "2학년 3반", "seat": 3, "col": 1, "row": 3, "id": "20704", "name": "김민주", "origClass": 7, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""},
+  {"room": 3, "roomName": "2학년 3반", "seat": 4, "col": 1, "row": 4, "id": "20413", "name": "이가은", "origClass": 4, "meal": true, "after": "확률과 통계 선행반", "afterShort": "수학(확통)", "afterRoom": "수학1실", "weak": "수학", "weakRoom": "수학1실"},
+  {"room": 3, "roomName": "2학년 3반", "seat": 5, "col": 1, "row": 5, "id": "20510", "name": "박예랑", "origClass": 5, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""},
+  {"room": 3, "roomName": "2학년 3반", "seat": 6, "col": 1, "row": 6, "id": "20606", "name": "김지윤", "origClass": 6, "meal": true, "after": "영어 수능 대비반", "afterShort": "영어", "afterRoom": "3-3반", "weak": "국어", "weakRoom": "수학2실"},
+  {"room": 3, "roomName": "2학년 3반", "seat": 7, "col": 2, "row": 1, "id": "20723", "name": "최지원", "origClass": 7, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""},
+  {"room": 3, "roomName": "2학년 3반", "seat": 8, "col": 2, "row": 2, "id": "20516", "name": "이보연", "origClass": 5, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""},
+  {"room": 3, "roomName": "2학년 3반", "seat": 9, "col": 2, "row": 3, "id": "21022", "name": "최서윤", "origClass": 10, "meal": true, "after": "영어 수능 대비반", "afterShort": "영어", "afterRoom": "3-3반", "weak": "", "weakRoom": ""},
+  {"room": 3, "roomName": "2학년 3반", "seat": 10, "col": 2, "row": 4, "id": "20206", "name": "김은후", "origClass": 2, "meal": true, "after": "영어 수능 대비반", "afterShort": "영어", "afterRoom": "3-3반", "weak": "물리학", "weakRoom": "3-2반"},
+  {"room": 3, "roomName": "2학년 3반", "seat": 11, "col": 2, "row": 5, "id": "20712", "name": "안서연", "origClass": 7, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""},
+  {"room": 3, "roomName": "2학년 3반", "seat": 12, "col": 2, "row": 6, "id": "20406", "name": "김채린", "origClass": 4, "meal": false, "after": "확률과 통계 선행반", "afterShort": "수학(확통)", "afterRoom": "수학1실", "weak": "물리학", "weakRoom": "3-2반"},
+  {"room": 3, "roomName": "2학년 3반", "seat": 13, "col": 3, "row": 1, "id": "20612", "name": "박정은", "origClass": 6, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""},
+  {"room": 3, "roomName": "2학년 3반", "seat": 14, "col": 3, "row": 2, "id": "20404", "name": "김시연", "origClass": 4, "meal": true, "after": "영어 수능 대비반", "afterShort": "영어", "afterRoom": "3-3반", "weak": "", "weakRoom": ""},
+  {"room": 3, "roomName": "2학년 3반", "seat": 15, "col": 3, "row": 3, "id": "20319", "name": "전지원", "origClass": 3, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""},
+  {"room": 3, "roomName": "2학년 3반", "seat": 16, "col": 3, "row": 4, "id": "20104", "name": "김은비", "origClass": 1, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "생명과학", "weakRoom": "3-1반"},
+  {"room": 3, "roomName": "2학년 3반", "seat": 17, "col": 3, "row": 5, "id": "20222", "name": "정회연", "origClass": 2, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "국어", "weakRoom": "수학2실"},
+  {"room": 3, "roomName": "2학년 3반", "seat": 18, "col": 3, "row": 6, "id": "20106", "name": "김지율", "origClass": 1, "meal": true, "after": "문법 복습반", "afterShort": "국어(문법)", "afterRoom": "수학2실", "weak": "영어", "weakRoom": "3-3반"},
+  {"room": 3, "roomName": "2학년 3반", "seat": 19, "col": 4, "row": 1, "id": "20820", "name": "전지수", "origClass": 8, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""},
+  {"room": 3, "roomName": "2학년 3반", "seat": 20, "col": 4, "row": 2, "id": "20909", "name": "남궁은수", "origClass": 9, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "영어", "weakRoom": "3-3반"},
+  {"room": 3, "roomName": "2학년 3반", "seat": 21, "col": 4, "row": 3, "id": "20919", "name": "장수민", "origClass": 9, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""},
+  {"room": 4, "roomName": "2학년 4반", "seat": 1, "col": 1, "row": 1, "id": "20421", "name": "최서영", "origClass": 4, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""},
+  {"room": 4, "roomName": "2학년 4반", "seat": 2, "col": 1, "row": 2, "id": "20324", "name": "허예은", "origClass": 3, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""},
+  {"room": 4, "roomName": "2학년 4반", "seat": 3, "col": 1, "row": 3, "id": "20216", "name": "오채영", "origClass": 2, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""},
+  {"room": 4, "roomName": "2학년 4반", "seat": 4, "col": 1, "row": 4, "id": "20124", "name": "한서율", "origClass": 1, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "영어", "weakRoom": "3-3반"},
+  {"room": 4, "roomName": "2학년 4반", "seat": 5, "col": 1, "row": 5, "id": "20402", "name": "김나경", "origClass": 4, "meal": true, "after": "영어 수능 대비반", "afterShort": "영어", "afterRoom": "3-3반", "weak": "수학", "weakRoom": "수학1실"},
+  {"room": 4, "roomName": "2학년 4반", "seat": 6, "col": 1, "row": 6, "id": "20610", "name": "남궁예나", "origClass": 6, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "물리학", "weakRoom": "3-2반"},
+  {"room": 4, "roomName": "2학년 4반", "seat": 7, "col": 2, "row": 1, "id": "20703", "name": "김라현", "origClass": 7, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""},
+  {"room": 4, "roomName": "2학년 4반", "seat": 8, "col": 2, "row": 2, "id": "20811", "name": "유혜린", "origClass": 8, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""},
+  {"room": 4, "roomName": "2학년 4반", "seat": 9, "col": 2, "row": 3, "id": "20608", "name": "김해린", "origClass": 6, "meal": true, "after": "영어 수능 대비반", "afterShort": "영어", "afterRoom": "3-3반", "weak": "", "weakRoom": ""},
+  {"room": 4, "roomName": "2학년 4반", "seat": 10, "col": 2, "row": 4, "id": "21001", "name": "김라영", "origClass": 10, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "수학", "weakRoom": "수학1실"},
+  {"room": 4, "roomName": "2학년 4반", "seat": 11, "col": 2, "row": 5, "id": "20403", "name": "김보민", "origClass": 4, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""},
+  {"room": 4, "roomName": "2학년 4반", "seat": 12, "col": 2, "row": 6, "id": "20920", "name": "전다경", "origClass": 9, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""},
+  {"room": 4, "roomName": "2학년 4반", "seat": 13, "col": 3, "row": 1, "id": "20220", "name": "이진", "origClass": 2, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""},
+  {"room": 4, "roomName": "2학년 4반", "seat": 14, "col": 3, "row": 2, "id": "20224", "name": "하은채", "origClass": 2, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""},
+  {"room": 4, "roomName": "2학년 4반", "seat": 15, "col": 3, "row": 3, "id": "20813", "name": "이예린", "origClass": 8, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""},
+  {"room": 4, "roomName": "2학년 4반", "seat": 16, "col": 3, "row": 4, "id": "20706", "name": "김주미", "origClass": 7, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "국어", "weakRoom": "수학2실"},
+  {"room": 4, "roomName": "2학년 4반", "seat": 17, "col": 3, "row": 5, "id": "20523", "name": "지주원", "origClass": 5, "meal": true, "after": "영어 수능 대비반", "afterShort": "영어", "afterRoom": "3-3반", "weak": "", "weakRoom": ""},
+  {"room": 4, "roomName": "2학년 4반", "seat": 18, "col": 3, "row": 6, "id": "20817", "name": "장은정", "origClass": 8, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""},
+  {"room": 4, "roomName": "2학년 4반", "seat": 19, "col": 4, "row": 1, "id": "20615", "name": "양유정", "origClass": 6, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""},
+  {"room": 4, "roomName": "2학년 4반", "seat": 20, "col": 4, "row": 2, "id": "21020", "name": "정유진", "origClass": 10, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""},
+  {"room": 4, "roomName": "2학년 4반", "seat": 21, "col": 4, "row": 3, "id": "20314", "name": "심수인", "origClass": 3, "meal": true, "after": "", "afterShort": "", "afterRoom": "", "weak": "", "weakRoom": ""}
+];
+
+// =========================
+// 2. 2027년 25일 운영 일정 데이터
+// =========================
+const SCHEDULE = [
+  {"week": "1주차", "date": "2027-01-04", "label": "1/4(월)", "supervisor": "김형훈", "after": false, "weak": false, "note": "순공 자습", "quote": "시작이 반이다. 오늘 앉은 이 자리가 고3의 첫 번째 승부처다."},
+  {"week": "1주차", "date": "2027-01-05", "label": "1/5(화)", "supervisor": "김형훈", "after": false, "weak": false, "note": "순공 자습", "quote": "매일의 1% 성장이 1년 뒤 37배의 차이를 만든다."},
+  {"week": "1주차", "date": "2027-01-06", "label": "1/6(수)", "supervisor": "김태원", "after": false, "weak": false, "note": "순공 자습", "quote": "기적은 거창한 결심이 아니라, 오늘 해야 할 분량을 끝내는 평범함에서 온다."},
+  {"week": "1주차", "date": "2027-01-07", "label": "1/7(목)", "supervisor": "김태원", "after": false, "weak": false, "note": "순공 자습", "quote": "흔들리는 것은 누구나 같지만, 끝까지 자리를 지키는 사람은 다르다."},
+  {"week": "1주차", "date": "2027-01-08", "label": "1/8(금)", "supervisor": "김태원", "after": false, "weak": false, "note": "순공 자습", "quote": "이번 주를 버텨낸 나에게 박수를. 주말에도 리듬을 잃지 말자."},
+  {"week": "2주차", "date": "2027-01-11", "label": "1/11(월)", "supervisor": "조재연", "after": false, "weak": true, "note": "약점보완(1일차)", "quote": "약점은 피하는 것이 아니라, 정면으로 마주해 점수로 바꾸는 것이다."},
+  {"week": "2주차", "date": "2027-01-12", "label": "1/12(화)", "supervisor": "임재석", "after": true, "weak": true, "note": "방과후(1)·약점보완(2)", "quote": "집중은 시간의 길이가 아니라, 얼마나 깊이 몰입했느냐로 결정된다."},
+  {"week": "2주차", "date": "2027-01-13", "label": "1/13(수)", "supervisor": "임재석", "after": true, "weak": true, "note": "방과후(2)·약점보완(3)", "quote": "어제의 나보다 딱 한 문제만 더 깊이 고민하고 넘어가자."},
+  {"week": "2주차", "date": "2027-01-14", "label": "1/14(목)", "supervisor": "김지현", "after": true, "weak": true, "note": "방과후(3)·약점보완(4)", "quote": "힘들다는 것은 지금 오르막길을 잘 걷고 있다는 증거다."},
+  {"week": "2주차", "date": "2027-01-15", "label": "1/15(금)", "supervisor": "김지현", "after": true, "weak": true, "note": "방과후(4)·약점보완(5)", "quote": "2주차 완주! 지금 쌓는 기본기가 여름의 나를 지켜준다."},
+  {"week": "3주차", "date": "2027-01-18", "label": "1/18(월)", "supervisor": "조재연", "after": true, "weak": true, "note": "방과후(5)·약점보완(6)", "quote": "막판 뒷심은 결국 1월에 다져둔 체력과 습관에서 나온다."},
+  {"week": "3주차", "date": "2027-01-19", "label": "1/19(화)", "supervisor": "신미연", "after": true, "weak": true, "note": "방과후(6)·약점보완(7)", "quote": "스마트폰을 내려놓는 순간, 진짜 내 공부 시간이 시작된다."},
+  {"week": "3주차", "date": "2027-01-20", "label": "1/20(수)", "supervisor": "신미연", "after": true, "weak": true, "note": "방과후(7)·약점보완(8)", "quote": "남과 비교하지 말자. 내 경쟁 상대는 어제의 나뿐이다."},
+  {"week": "3주차", "date": "2027-01-21", "label": "1/21(목)", "supervisor": "최예원", "after": true, "weak": true, "note": "방과후(8)·약점보완(9)", "quote": "아는 것과 맞추는 것은 다르다. 끝까지 정확하게 확인하자."},
+  {"week": "3주차", "date": "2027-01-22", "label": "1/22(금)", "supervisor": "최예원", "after": true, "weak": true, "note": "방과후(9)·약점보완(10)", "quote": "1월의 3주를 해낸 너는 이미 충분히 대단하다. 이제 마지막까지 밀어붙이자."},
+  {"week": "4주차", "date": "2027-02-15", "label": "2/15(월)", "supervisor": "김형훈", "after": false, "weak": false, "note": "옥잠화관에서 자습 진행할 수도 있음(추후 안내)", "quote": "다시 시작하는 용기, 고3의 마지막 겨울을 가장 뜨겁게 보내자."},
+  {"week": "4주차", "date": "2027-02-16", "label": "2/16(화)", "supervisor": "김형훈", "after": false, "weak": false, "note": "옥잠화관에서 자습 진행할 수도 있음(추후 안내)", "quote": "느리더라도 멈추지 않는 사람이 결국 결승선을 통과한다."},
+  {"week": "4주차", "date": "2027-02-17", "label": "2/17(수)", "supervisor": "김형훈", "after": false, "weak": false, "note": "옥잠화관에서 자습 진행할 수도 있음(추후 안내)", "quote": "오늘의 피곤함은 사라지지만, 오늘 만든 실력은 남아 있다."},
+  {"week": "4주차", "date": "2027-02-18", "label": "2/18(목)", "supervisor": "김형훈", "after": false, "weak": false, "note": "옥잠화관에서 자습 진행할 수도 있음(추후 안내)", "quote": "완벽한 계획보다 중요한 건 지금 당장 펼친 책 한 페이지다."},
+  {"week": "4주차", "date": "2027-02-19", "label": "2/19(금)", "supervisor": "김형훈", "after": false, "weak": false, "note": "옥잠화관에서 자습 진행할 수도 있음(추후 안내)", "quote": "흔들릴 때마다 떠올려라. 내가 이 자리에 앉아 있는 이유를."},
+  {"week": "5주차", "date": "2027-02-22", "label": "2/22(월)", "supervisor": "김태원", "after": false, "weak": false, "note": "옥잠화관에서 자습 진행할 수도 있음(추후 안내)", "quote": "개학이 다가온다. 지금의 집중력이 3월 모의고사의 자신감이 된다."},
+  {"week": "5주차", "date": "2027-02-23", "label": "2/23(화)", "supervisor": "김태원", "after": false, "weak": false, "note": "옥잠화관에서 자습 진행할 수도 있음(추후 안내)", "quote": "포기하고 싶은 순간이 바로 실력이 한 계단 오르는 순간이다."},
+  {"week": "5주차", "date": "2027-02-24", "label": "2/24(수)", "supervisor": "김태원", "after": false, "weak": false, "note": "옥잠화관에서 자습 진행할 수도 있음(추후 안내)", "quote": "자신감은 근거 없이 생기는 게 아니라, 해낸 시간 위에서 자란다."},
+  {"week": "5주차", "date": "2027-02-25", "label": "2/25(목)", "supervisor": "김태원", "after": false, "weak": false, "note": "옥잠화관에서 자습 진행할 수도 있음(추후 안내)", "quote": "끝이 보일 때일수록 초심을 지켜라. 마지막까지 흐트러짐 없이."},
+  {"week": "5주차", "date": "2027-02-26", "label": "2/26(금)", "supervisor": "김태원", "after": false, "weak": false, "note": "옥잠화관에서 자습 진행할 수도 있음(추후 안내)", "quote": "25일의 기록이 너의 1년을 증명할 것이다. 수고했다, 고3!"}
+];
+
 let currentRoom = 1;
 let highlightId = null;
 
+// 일일 자습 교시 구간 정의 (분 단위)
 const PERIODS = [
-  { name: "1교시 자습 / 방과후", start: 9*60, end: 10*60+40, desc: "09:00 ~ 10:40 (100분)" },
-  { name: "쉬는 시간", start: 10*60+40, end: 11*60, desc: "10:40 ~ 11:00 (20분)" },
-  { name: "2교시 자습 / 약점보완", start: 11*60, end: 11*60+50, desc: "11:00 ~ 11:50 (50분)" },
-  { name: "점심 식사", start: 11*60+50, end: 13*60+10, desc: "11:50 ~ 13:10 (80분)" },
-  { name: "3교시 자습", start: 13*60+10, end: 14*60+50, desc: "13:10 ~ 14:50 (100분)" },
-  { name: "쉬는 시간", start: 14*60+50, end: 15*60+10, desc: "14:50 ~ 15:10 (20분)" },
-  { name: "4교시 자습", start: 15*60+10, end: 16*60, desc: "15:10 ~ 16:00 (50분)" },
+  { name: "1교시 자습 / 방과후", start: 9 * 60, end: 10 * 60 + 40, desc: "09:00 ~ 10:40 (100분)" },
+  { name: "쉬는 시간", start: 10 * 60 + 40, end: 11 * 60, desc: "10:40 ~ 11:00 (20분)" },
+  { name: "2교시 자습 / 약점보완", start: 11 * 60, end: 11 * 60 + 50, desc: "11:00 ~ 11:50 (50분)" },
+  { name: "점심 식사", start: 11 * 60 + 50, end: 13 * 60 + 10, desc: "11:50 ~ 13:10 (80분)" },
+  { name: "3교시 자습", start: 13 * 60 + 10, end: 14 * 60 + 50, desc: "13:10 ~ 14:50 (100분)" },
+  { name: "쉬는 시간", start: 14 * 60 + 50, end: 15 * 60 + 10, desc: "14:50 ~ 15:10 (20분)" },
+  { name: "4교시 자습", start: 15 * 60 + 10, end: 16 * 60, desc: "15:10 ~ 16:00 (50분)" }
 ];
 
-function pad(n) { return String(n).padStart(2, '0'); }
+/**
+ * 숫자를 2자리 문자열(00 형식)로 패딩합니다.
+ */
+function pad(n) {
+  return String(n).padStart(2, '0');
+}
 
+/**
+ * 오늘 날짜에 해당하는 응원 문구를 배너에 표시합니다.
+ * 운영일이 아닌 경우 1일차 문구를 기본 표시합니다.
+ */
 function initQuoteSelector() {
-  const now = new Date();
-  const ymd = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
-  const match = SCHEDULE.find(x => x.date === ymd);
-  const target = match || SCHEDULE[0];
-  document.getElementById('daily-quote').textContent = `“${target.quote}”`;
+  try {
+    const now = new Date();
+    const ymd = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    const match = SCHEDULE.find(x => x.date === ymd);
+    const target = match || SCHEDULE[0];
+    document.getElementById('daily-quote').textContent = `“${target.quote}”`;
+  } catch (err) {
+    console.error('오늘의 문구 초기화 오류:', err);
+  }
 }
 
+/**
+ * 실시간 시계, 현재 교시 남은 시간, 오늘 감독교사 정보를 1초마다 갱신합니다.
+ */
 function updateClock() {
-  const now = new Date();
-  const days = ['일','월','화','수','목','금','토'];
-  document.getElementById('live-date').textContent = `${now.getFullYear()}년 ${now.getMonth()+1}월 ${now.getDate()}일 (${days[now.getDay()]})`;
-  document.getElementById('live-time').textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  try {
+    const now = new Date();
+    const days = ['일', '월', '화', '수', '목', '금', '토'];
+    document.getElementById('live-date').textContent =
+      `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${days[now.getDay()]})`;
+    document.getElementById('live-time').textContent =
+      `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
 
-  const mins = now.getHours()*60 + now.getMinutes();
-  const secs = mins*60 + now.getSeconds();
-  const p = PERIODS.find(x => mins >= x.start && mins < x.end);
-  if (p) {
-    const rem = p.end*60 - secs;
-    document.getElementById('period-name').textContent = p.name;
-    document.getElementById('period-countdown').textContent = `${p.desc} · 남은 시간 ${Math.floor(rem/60)}분 ${pad(rem%60)}초`;
-  } else if (mins < 9*60) {
-    const rem = 9*60*60 - secs;
-    document.getElementById('period-name').textContent = "등교 및 자습 준비";
-    document.getElementById('period-countdown').textContent = `09:00 시작까지 ${Math.floor(rem/60)}분 ${pad(rem%60)}초`;
-  } else {
-    document.getElementById('period-name').textContent = "일과 종료";
-    document.getElementById('period-countdown').textContent = "오늘 자습이 모두 종료되었습니다.";
-  }
+    const mins = now.getHours() * 60 + now.getMinutes();
+    const secs = mins * 60 + now.getSeconds();
+    const p = PERIODS.find(x => mins >= x.start && mins < x.end);
 
-  const ymd = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
-  const sc = SCHEDULE.find(x => x.date === ymd);
-  if (sc) {
-    document.getElementById('today-sup').textContent = `감독: ${sc.supervisor} 선생님`;
-    document.getElementById('today-note').textContent = `${sc.week} · ${sc.note}`;
-  } else {
-    document.getElementById('today-sup').textContent = "비운영일 (일정표 참조)";
-    document.getElementById('today-note').textContent = "1/4~1/22, 2/15~2/26 운영";
+    if (p) {
+      const rem = p.end * 60 - secs;
+      document.getElementById('period-name').textContent = p.name;
+      document.getElementById('period-countdown').textContent =
+        `${p.desc} · 남은 시간 ${Math.floor(rem / 60)}분 ${pad(rem % 60)}초`;
+    } else if (mins < 9 * 60) {
+      const rem = 9 * 60 * 60 - secs;
+      document.getElementById('period-name').textContent = "등교 및 자습 준비";
+      document.getElementById('period-countdown').textContent =
+        `09:00 시작까지 ${Math.floor(rem / 60)}분 ${pad(rem % 60)}초`;
+    } else {
+      document.getElementById('period-name').textContent = "일과 종료";
+      document.getElementById('period-countdown').textContent = "오늘 자습이 모두 종료되었습니다.";
+    }
+
+    const ymd = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    const sc = SCHEDULE.find(x => x.date === ymd);
+    if (sc) {
+      document.getElementById('today-sup').textContent = `감독: ${sc.supervisor} 선생님`;
+      document.getElementById('today-note').textContent = `${sc.week} · ${sc.note}`;
+      document.getElementById('daily-quote').textContent = `“${sc.quote}”`;
+    } else {
+      document.getElementById('today-sup').textContent = "비운영일 (일정표 참조)";
+      document.getElementById('today-note').textContent = "2027.1/4~1/22, 2/15~2/26 운영";
+    }
+  } catch (err) {
+    console.error('실시간 시계 갱신 오류:', err);
   }
 }
 
+/**
+ * 상단 탭 전환 처리
+ */
 function switchTab(id, btn) {
   document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('tab-' + id).classList.add('active');
-  btn.classList.add('active');
+  if (btn) btn.classList.add('active');
 }
 
+/**
+ * 교실(2학년 1~4반) 선택 및 좌석표 재렌더링
+ */
 function selectRoom(r, btn) {
   currentRoom = r;
   highlightId = null;
@@ -242,58 +742,104 @@ function selectRoom(r, btn) {
   renderRoom();
 }
 
+/**
+ * 선택된 교실의 4분단 × 6행(총 24좌석) 배치도를 렌더링합니다.
+ * 세로 분단 번호 방식(1분단 1~6번, 2분단 7~12번, 3분단 13~18번, 4분단 19~24번)을 유지합니다.
+ */
 function renderRoom() {
-  const grid = document.getElementById('seat-grid');
-  grid.innerHTML = '';
-  const list = STUDENTS.filter(s => s.room === currentRoom);
-  const bySeat = {};
-  list.forEach(s => bySeat[s.seat] = s);
+  try {
+    const grid = document.getElementById('seat-grid');
+    grid.innerHTML = '';
+    const list = STUDENTS.filter(s => s.room === currentRoom);
+    const bySeat = {};
+    list.forEach(s => { bySeat[s.seat] = s; });
 
-  // Vertical numbering: render row by row (0..5), col by col (0..3) -> seat = col*6 + row + 1
-  for (let row = 0; row < 6; row++) {
-    for (let col = 0; col < 4; col++) {
-      const i = col * 6 + row + 1;
-      const s = bySeat[i];
-      const div = document.createElement('div');
-      if (s) {
-        div.className = 'desk' + (highlightId === s.id ? ' highlight' : '');
-        let badges = '';
-        if (s.after) badges += `<span class="badge b-after">방:${s.afterShort}</span>`;
-        if (s.weak) badges += `<span class="badge b-weak">약:${s.weak}</span>`;
-        if (!s.meal) badges += `<span class="badge b-nomeal">미급식</span>`;
-        div.innerHTML = `
-          <div class="desk-top"><span class="seat-no">${s.seat}</span><span>${s.id}</span></div>
-          <div class="desk-name">${s.name}</div>
-          <div class="badges">${badges || '<span style="font-size:0.7rem;color:#94a3b8;">자습 전일</span>'}</div>
-        `;
-      } else {
-        div.className = 'desk empty';
-        div.innerHTML = `<div style="font-size:0.8rem;">${i}번 · 빈 자리</div>`;
+    let highlightedEl = null;
+
+    for (let row = 0; row < 6; row++) {
+      for (let col = 0; col < 4; col++) {
+        const seatNo = col * 6 + row + 1;
+        const s = bySeat[seatNo];
+        const div = document.createElement('div');
+
+        if (s) {
+          const isTarget = highlightId === s.id;
+          div.className = 'desk' + (isTarget ? ' highlight' : '');
+          if (isTarget) highlightedEl = div;
+
+          let badges = '';
+          if (s.after) badges += `<span class="badge b-after">방:${s.afterShort}</span>`;
+          if (s.weak) badges += `<span class="badge b-weak">약:${s.weak}</span>`;
+          if (!s.meal) badges += `<span class="badge b-nomeal">미급식</span>`;
+
+          div.innerHTML = `
+            <div class="desk-top"><span class="seat-no">${s.seat}</span><span>${s.id}</span></div>
+            <div class="desk-name">${s.name}</div>
+            <div class="badges">${badges || '<span class="b-full">자습 전일</span>'}</div>
+          `;
+        } else {
+          div.className = 'desk empty';
+          div.innerHTML = `<div style="font-size:0.8rem;">${seatNo}번 · 빈 자리</div>`;
+        }
+        grid.appendChild(div);
       }
-      grid.appendChild(div);
     }
+
+    // '내 자리 찾기'에서 이동한 경우, 모바일 가로 스크롤 포함 해당 좌석 중앙으로 자동 이동
+    if (highlightedEl) {
+      requestAnimationFrame(() => {
+        highlightedEl.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+      });
+    }
+  } catch (err) {
+    console.error('좌석표 렌더링 오류:', err);
   }
 }
 
+/**
+ * 학번 또는 이름으로 학생 검색
+ */
 function runSearch() {
-  const q = document.getElementById('search-input').value.trim();
-  const box = document.getElementById('search-results');
-  if (!q) { box.innerHTML = '<div style="color:#64748b;font-size:0.9rem;">학번(예: 20102) 또는 이름을 입력해 주세요.</div>'; return; }
-  const hits = STUDENTS.filter(s => s.name.includes(q) || s.id.includes(q));
-  if (!hits.length) { box.innerHTML = '<div style="color:#ef4444;font-size:0.9rem;">검색 결과가 없습니다.</div>'; return; }
-  box.innerHTML = hits.map(s => `
-    <div class="res-card">
-      <div style="font-size:1.15rem;font-weight:800;color:#1e3a8a;">${s.name} <span style="font-size:0.9rem;color:#64748b;font-weight:600;">(${s.id})</span></div>
-      <div style="margin:8px 0;font-size:0.95rem;"><b>배정 교실:</b> ${s.roomName} (여중 3층)<br><b>좌석 위치:</b> ${s.seat}번 (${s.col}분단 ${s.row}번째)<br><b>급식 신청:</b> ${s.meal ? '신청 (O)' : '미신청 (X)'}</div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-        ${s.after ? `<span class="badge b-after">방과후: ${s.after} (${s.afterRoom})</span>` : ''}
-        ${s.weak ? `<span class="badge b-weak">약점보완: ${s.weak} (${s.weakRoom})</span>` : ''}
+  try {
+    const q = document.getElementById('search-input').value.trim();
+    const box = document.getElementById('search-results');
+
+    if (!q) {
+      box.innerHTML = '<div style="color:#64748b;font-size:0.9rem;">학번(예: 20102) 또는 이름을 입력해 주세요.</div>';
+      return;
+    }
+
+    const hits = STUDENTS.filter(s => s.name.includes(q) || s.id.includes(q));
+    if (!hits.length) {
+      box.innerHTML = '<div style="color:#ef4444;font-size:0.9rem;">검색 결과가 없습니다.</div>';
+      return;
+    }
+
+    box.innerHTML = hits.map(s => `
+      <div class="res-card">
+        <div style="font-size:1.15rem;font-weight:800;color:#1e3a8a;">
+          ${s.name} <span style="font-size:0.9rem;color:#64748b;font-weight:600;">(${s.id})</span>
+        </div>
+        <div style="margin:8px 0;font-size:0.95rem;">
+          <b>배정 교실:</b> ${s.roomName} (여중 3층)<br>
+          <b>좌석 위치:</b> ${s.seat}번 (${s.col}분단 ${s.row}번째)<br>
+          <b>급식 신청:</b> ${s.meal ? '신청 (O)' : '미신청 (X)'}
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+          ${s.after ? `<span class="badge b-after">방과후: ${s.after} (${s.afterRoom})</span>` : ''}
+          ${s.weak ? `<span class="badge b-weak">약점보완: ${s.weak} (${s.weakRoom})</span>` : ''}
+        </div>
+        <button class="room-btn active" style="font-size:0.82rem;padding:5px 10px;" onclick="jumpToSeat(${s.room}, '${s.id}')">교실 좌석표에서 위치 보기</button>
       </div>
-      <button class="room-btn active" style="font-size:0.82rem;padding:5px 10px;" onclick="jumpToSeat(${s.room}, '${s.id}')">교실 좌석표에서 위치 보기</button>
-    </div>
-  `).join('');
+    `).join('');
+  } catch (err) {
+    console.error('학생 검색 오류:', err);
+  }
 }
 
+/**
+ * 검색 결과에서 해당 학생의 교실 좌석표로 즉시 이동 및 하이라이트
+ */
 function jumpToSeat(room, id) {
   currentRoom = room;
   highlightId = id;
@@ -302,19 +848,27 @@ function jumpToSeat(room, id) {
   renderRoom();
 }
 
+/**
+ * 25일 운영 일정표 렌더링
+ */
 function renderSchedule() {
-  document.getElementById('sched-tbody').innerHTML = SCHEDULE.map(s => `
-    <tr>
-      <td>${s.week}</td>
-      <td><b>${s.label}</b></td>
-      <td>${s.supervisor}</td>
-      <td>${s.after ? '<span class="badge b-after">O</span>' : '-'}</td>
-      <td>${s.weak ? '<span class="badge b-weak">O</span>' : '-'}</td>
-      <td>${s.note}</td>
-    </tr>
-  `).join('');
+  try {
+    document.getElementById('sched-tbody').innerHTML = SCHEDULE.map(s => `
+      <tr>
+        <td>${s.week}</td>
+        <td><b>${s.label}</b></td>
+        <td>${s.supervisor}</td>
+        <td>${s.after ? '<span class="badge b-after">O</span>' : '-'}</td>
+        <td>${s.weak ? '<span class="badge b-weak">O</span>' : '-'}</td>
+        <td>${s.note}</td>
+      </tr>
+    `).join('');
+  } catch (err) {
+    console.error('일정표 렌더링 오류:', err);
+  }
 }
 
+// 초기 실행
 initQuoteSelector();
 renderRoom();
 renderSchedule();
